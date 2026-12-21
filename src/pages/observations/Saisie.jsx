@@ -244,7 +244,7 @@ export default function Saisie() {
 
   return (
     <div>
-      <div className="carte" style={{ position: 'sticky', top: 64, zIndex: 15, background: 'var(--bleu)', color: '#fff', borderColor: 'var(--bleu)' }}>
+      <div className="carte" style={{ position: 'sticky', top: 82, zIndex: 15, background: 'var(--bleu)', color: '#fff', borderColor: 'var(--bleu)' }}>
         <div className="ligne entre">
           <div>
             <strong style={{ fontSize: '1.1rem' }}>{classe?.nom} · {ev.copieCriteres?.activite?.nom}</strong><br />

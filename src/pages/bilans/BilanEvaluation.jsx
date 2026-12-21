@@ -61,7 +61,7 @@ function Statistiques({ ev, eleves, resultats, groupes }) {
         <div key={t.competenceId} className="carte">
           <div className="ligne entre"><strong>{t.nom}</strong><strong>{t.taux === null ? '—' : `${t.taux} %`}</strong></div>
           <div className="barre-progres" style={{ margin: '6px 0' }}><div style={{ width: `${t.taux || 0}%` }} /></div>
-          <div className="ligne petit" style={{ gap: 6 }}>{Object.entries(t.repartition).map(([n, c]) => <span key={n} className={`badge ${classeNiveau(n)}`} style={{ color: 'var(--texte)' }}>{n} : {c}</span>)}</div>
+          <div className="ligne petit" style={{ gap: 6 }}>{Object.entries(t.repartition).map(([n, c]) => <span key={n} className={`badge ${classeNiveau(n)}`} style={{ color: 'var(--texte-fort)' }}>{n} : {c}</span>)}</div>
         </div>
       ))}
       {usages.length > 0 && (
@@ -174,7 +174,7 @@ export default function BilanEvaluation() {
               <div key={e.id} className="carte">
                 <div className="ligne entre"><Link to={`/eleves/${e.id}`}><strong>{e.nom} {e.prenom}</strong></Link><strong>{r ? fNote(r.note, ev.noteMax) : '—'}{r?.verrouille && ' 🔒'}</strong></div>
                 <div className="ligne" style={{ gap: 6, marginTop: 6 }}>
-                  {competences.map((c) => { const s = r?.scoresCompetences?.[c.id]; return <span key={c.id} className={`badge ${classeNiveau(s?.niveau)}`} style={{ color: 'var(--texte)' }}>{c.nom} : {s?.niveau || '—'}</span>; })}
+                  {competences.map((c) => { const s = r?.scoresCompetences?.[c.id]; return <span key={c.id} className={`badge ${classeNiveau(s?.niveau)}`} style={{ color: 'var(--texte-fort)' }}>{c.nom} : {s?.niveau || '—'}</span>; })}
                 </div>
                 {r?.motif && <div className="petit muet">{r.motif}</div>}
                 {ecriture && r && <button type="button" className="btn discret" onClick={() => { setAjuste(r.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Ajuster la note</button>}

@@ -67,7 +67,7 @@ export default function FicheEleve() {
           <div className="ligne" style={{ marginTop: 6, gap: 6 }}>
             {(e.copieCriteres?.competences || []).map((c) => {
               const s = r?.scoresCompetences?.[c.id];
-              return <span key={c.id} className={`badge ${classeNiveau(s?.niveau)}`} style={{ color: 'var(--texte)' }}>{c.nom} : {s?.niveau || '—'}</span>;
+              return <span key={c.id} className={`badge ${classeNiveau(s?.niveau)}`} style={{ color: 'var(--texte-fort)' }}>{c.nom} : {s?.niveau || '—'}</span>;
             })}
           </div>
         </Link>
