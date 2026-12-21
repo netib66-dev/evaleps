@@ -18,8 +18,8 @@ Comptes de démonstration (écran de connexion) :
 | Compte | Profil | Ce qu’il voit |
 |---|---|---|
 | admin@demo.fr | Administrateur | tout ; utilisateurs, réattribution des classes, journal, suppression d’une année |
-| prof@demo.fr | Enseignant | ses classes 4e B et 3e A, l’activité Demi-fond, 3 évaluations |
-| collegue@demo.fr | Enseignant | la 3e A en lecture seule (partagée) ; le modèle Demi-fond |
+| prof@demo.fr | Enseignant | ses classes 4e B et 3e B, l’activité Demi-fond, 3 évaluations |
+| collegue@demo.fr | Enseignant | la 3e B en lecture seule (partagée) ; le modèle Demi-fond |
 | coord@demo.fr | Consultation | les bilans de la 4e B (lecture seule, sans observations détaillées ni exports) |
 
 L’administrateur peut réinitialiser les données de démonstration depuis « Mon compte ».
