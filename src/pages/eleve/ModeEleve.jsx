@@ -8,6 +8,7 @@ import { useToast } from '../../outils/useDonnees.js';
 import { envoyerFichier, nomFichier } from '../../outils/fichiers.js';
 import ControleSaisie from '../observations/ControleSaisie.jsx';
 import Toast from '../../composants/Toast.jsx';
+import CodeQr from '../../composants/CodeQr.jsx';
 
 const nomComplet = (e) => (e ? `${e.prenom} ${e.nom}` : '');
 
@@ -162,6 +163,7 @@ function PanneauEnseignant({ etat, fermer }) {
 function ActionsEnseignant({ etat, fermer }) {
   const [message, setMessage] = useState(null);
   const [nomTablette, setNomTablette] = useState(etat.tablette?.nom || '');
+  const [qr, setQr] = useState(null);
   const p = etat.paquet;
   const nom = (id) => nomComplet(p.eleves.find((e) => e.id === id)) || '—';
   const parObservateur = Object.entries(etat.saisies.reduce((acc, s) => ({ ...acc, [s.observateurEleveId]: (acc[s.observateurEleveId] || 0) + 1 }), {}));
@@ -173,6 +175,13 @@ function ActionsEnseignant({ etat, fermer }) {
       const f = modeEleve.exporterSaisies();
       const mode = await envoyerFichier(nomFichier('saisies', p.classe.nom, nomTablette || 'tablette', new Date().toISOString().slice(0, 10)), f, 'Saisies ÉvalEPS');
       setMessage({ type: 'ok', texte: mode === 'partage' ? 'Fichier envoyé.' : 'Fichier téléchargé : transmettez-le à l’enseignant.' });
+    } catch (err) { setMessage({ type: 'erreur', texte: err.message }); }
+  };
+
+  const montrerQr = async () => {
+    try {
+      modeEleve.nommerTablette(nomTablette);
+      setQr({ parties: await modeEleve.encoderSaisiesQr(modeEleve.exporterSaisies()), index: 0 });
     } catch (err) { setMessage({ type: 'erreur', texte: err.message }); }
   };
 
@@ -196,6 +205,25 @@ function ActionsEnseignant({ etat, fermer }) {
     modeEleve.terminer();
   };
 
+  if (qr) {
+    const n = qr.parties.length;
+    return (
+      <div className="pile" style={{ textAlign: 'center' }}>
+        <h1 style={{ marginBottom: 0 }}>Saisies de la tablette</h1>
+        <p className="muet" style={{ margin: 0 }}>Scannez {n > 1 ? 'chaque' : 'ce'} QR code dans ÉvalEPS : Mode élève → « Scanner les QR codes des tablettes ».</p>
+        {n > 1 && <strong style={{ fontSize: '1.2rem' }}>QR code {qr.index + 1} sur {n}</strong>}
+        <CodeQr texte={qr.parties[qr.index]} />
+        {n > 1 && (
+          <div className="ligne" style={{ justifyContent: 'center' }}>
+            <button type="button" className="btn" disabled={qr.index === 0} onClick={() => setQr({ ...qr, index: qr.index - 1 })}>‹ Précédent</button>
+            <button type="button" className="btn principal-btn" disabled={qr.index === n - 1} onClick={() => setQr({ ...qr, index: qr.index + 1 })}>Suivant ›</button>
+          </div>
+        )}
+        <button type="button" className="btn plein" onClick={() => setQr(null)}>Terminé</button>
+      </div>
+    );
+  }
+
   return (
     <div className="pile">
       <h1>Espace enseignant</h1>
@@ -211,7 +239,8 @@ function ActionsEnseignant({ etat, fermer }) {
       ) : (
         <>
           <label className="champ"><span>Nom de cette tablette (facultatif)</span><input type="text" value={nomTablette} placeholder="Ex. : Tablette 3" onChange={(e) => setNomTablette(e.target.value)} /></label>
-          <button type="button" className="btn principal-btn plein" onClick={envoyer}>📤 Envoyer les saisies</button>
+          <button type="button" className="btn principal-btn plein" onClick={montrerQr}>🔳 Montrer le QR code des saisies</button>
+          <button type="button" className="btn plein" onClick={envoyer}>📤 Envoyer les saisies par fichier</button>
           <button type="button" className="btn danger plein" onClick={effacer}>Terminer et effacer la séance de cette tablette</button>
         </>
       )}

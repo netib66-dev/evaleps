@@ -6,6 +6,7 @@ import { peutEcrireClasse } from '../../../lib/droits.js';
 import { useEnregistrement, useListe, useUtilisateur, useAction } from '../../outils/useDonnees.js';
 import { envoyerFichier, lireFichierTexte, nomFichier } from '../../outils/fichiers.js';
 import QrSeance from './QrSeance.jsx';
+import ScannerQr from './ScannerQr.jsx';
 
 export default function PreparerModeEleve() {
   const { id } = useParams();
@@ -21,6 +22,7 @@ export default function PreparerModeEleve() {
   const [plan, setPlan] = useState(null);
   const [exclues, setExclues] = useState([]);
   const [qr, setQr] = useState(null);
+  const [scan, setScan] = useState(null); // { assembleur, lots: [...] }
 
   const nom = (eid) => { const e = eleves.find((x) => x.id === eid); return e ? `${e.prenom} ${e.nom}` : 'Élève inconnu'; };
 
@@ -67,13 +69,32 @@ export default function PreparerModeEleve() {
     setQr(adresse);
   });
 
-  const choisirFichiers = (liste) => executer(async () => {
-    const fichiers = [];
-    for (const f of liste) fichiers.push(modeEleve.lireFichierSaisies(await lireFichierTexte(f)));
+  const preparerPlan = (fichiers) => {
     const p = modeEleve.planifierImport(fichiers, { evaluation: ev, eleves, observations });
     setPlan(p);
     setExclues(p.alertes.flatMap((a) => a.tablettes.slice(1)));
+  };
+  const choisirFichiers = (liste) => executer(async () => {
+    const fichiers = [];
+    for (const f of liste) fichiers.push(modeEleve.lireFichierSaisies(await lireFichierTexte(f)));
+    preparerPlan(fichiers);
   });
+
+  const commencerScan = () => { setPlan(null); setScan({ assembleur: modeEleve.creerAssembleur(), lots: [], message: null }); };
+  const lireQr = async (texte) => {
+    const a = scan?.assembleur;
+    if (!a) return;
+    try {
+      const r = await a.ajouter(texte);
+      const nom = r.fichier ? (r.fichier.tablette?.nom || 'Tablette sans nom') : null;
+      setScan((s) => ({ ...s, lots: a.etat(), message: { type: 'ok', texte: r.fichier ? `${nom} : ${r.fichier.saisies.length} saisie${r.fichier.saisies.length > 1 ? 's' : ''} reçue${r.fichier.saisies.length > 1 ? 's' : ''} ✓` : `QR code ${r.recues} sur ${r.total} reçu, scannez le suivant` } }));
+    } catch (e) { setScan((s) => ({ ...s, message: { type: 'erreur', texte: e.message } })); }
+  };
+  const terminerScan = () => {
+    const fichiers = scan.lots.filter((l) => l.fichier).map((l) => l.fichier);
+    setScan(null);
+    if (fichiers.length) preparerPlan(fichiers);
+  };
   const importer = () => executer(async () => {
     const n = await importerSaisiesEleves(ev.id, plan, { tablettesExclues: exclues });
     setInfo(`${plan.aEcrire.length} saisie${plan.aEcrire.length > 1 ? 's' : ''} importée${plan.aEcrire.length > 1 ? 's' : ''} (${n} élève${n > 1 ? 's' : ''} recalculé${n > 1 ? 's' : ''}).`);
@@ -104,13 +125,36 @@ export default function PreparerModeEleve() {
             <li><strong>QR code</strong> : affichez-le et scannez-le avec l’appareil photo de chaque tablette. ÉvalEPS s’ouvre directement en mode élève.</li>
             <li>Ou <strong>fichier</strong> : envoyez-le aux tablettes (AirDrop, ENT, e-mail, clé USB…), puis sur chaque tablette touchez <strong>« Je suis élève »</strong> et choisissez le fichier.</li>
             <li>Chaque élève touche son nom, puis observe ses camarades.</li>
-            <li>À la fin, touchez <strong>🔒 Enseignant</strong>, tapez votre code, puis <strong>« Envoyer les saisies »</strong>.</li>
+            <li>À la fin, touchez <strong>🔒 Enseignant</strong>, tapez votre code, puis <strong>« Montrer le QR code des saisies »</strong> et scannez-le ici (ou envoyez le fichier).</li>
           </ol>
         </details>
       </section>
 
       <section className="carte pile">
         <h2 style={{ marginTop: 0 }}>2. Récupérer les saisies des tablettes</h2>
+        {!scan && <button type="button" className="btn principal-btn plein" onClick={commencerScan}>📷 Scanner les QR codes des tablettes</button>}
+        {scan && (
+          <div className="pile">
+            <p className="petit muet" style={{ margin: 0 }}>Sur chaque tablette : 🔒 Enseignant → code → « Montrer le QR code des saisies ». Visez le QR code avec la caméra.</p>
+            <ScannerQr lire={lireQr} />
+            {scan.message && <div className={`message ${scan.message.type === 'ok' ? 'ok' : 'erreur'}`} role="status">{scan.message.texte}</div>}
+            {scan.lots.length > 0 && (
+              <ul className="liste">
+                {scan.lots.map((l) => (
+                  <li key={l.lot} className="element" style={{ cursor: 'default' }}>
+                    <span style={{ flex: 1 }}><strong>{l.fichier ? (l.fichier.tablette?.nom || 'Tablette sans nom') : 'Tablette en cours'}</strong><br />
+                      <span className="petit muet">{l.fichier ? `${l.fichier.saisies.length} saisies` : `QR code ${l.recues} sur ${l.total}`}</span></span>
+                    <span className={`badge ${l.fichier ? 'vert' : 'orange'}`}>{l.fichier ? 'Complet' : 'Incomplet'}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="ligne">
+              <button type="button" className="btn principal-btn" disabled={!scan.lots.some((l) => l.fichier)} onClick={terminerScan}>Terminer le scan ({scan.lots.filter((l) => l.fichier).length} tablette{scan.lots.filter((l) => l.fichier).length > 1 ? 's' : ''})</button>
+              <button type="button" className="btn" onClick={() => setScan(null)}>Annuler</button>
+            </div>
+          </div>
+        )}
         <label className="btn plein" style={{ cursor: 'pointer' }}>
           📥 Choisir les fichiers de saisies
           <input type="file" accept=".json,application/json" multiple hidden onChange={(e) => { choisirFichiers([...e.target.files]); e.target.value = ''; }} />

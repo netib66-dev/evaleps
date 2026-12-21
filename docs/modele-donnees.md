@@ -65,3 +65,4 @@ En mode linéaire, `min` est la valeur qui donne 0 point et `max` celle qui donn
 - `douteuse: true` (tablette exclue) : l'observation reste visible mais ne compte pas dans les notes (`observationsValides`).
 - Sur la tablette, la séance est stockée sous `evaleps:eleve:v1` et effacée à la fin (« Terminer »).
 - **QR code** : le fichier de séance (critères allégés, sans points ni poids) est compressé (deflate) et placé après `#/seance/` dans l'adresse. Cette partie de l'adresse n'est pas envoyée au serveur.
+- **Retour par QR code** : la tablette affiche ses saisies sous forme compacte et compressée, en une ou plusieurs parties (`EVQ1|lot|n|total|données`). L'enseignant les scanne dans n'importe quel ordre (caméra ou photo) ; le lot est importé quand toutes ses parties sont lues.
