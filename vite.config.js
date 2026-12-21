@@ -7,7 +7,9 @@ export default defineConfig({
     react(),
     // Application installable (PWA) : icône sur l'écran d'accueil, plein écran, fonctionnement hors connexion.
     VitePWA({
-      registerType: 'autoUpdate',
+      // « prompt » : la nouvelle version attend que l'utilisateur clique sur « Mettre à jour ».
+      registerType: 'prompt',
+      injectRegister: false,
       includeAssets: ['favicon.png', 'apple-touch-icon.png'],
       manifest: {
         name: 'ÉvalEPS – Évaluations en EPS',
