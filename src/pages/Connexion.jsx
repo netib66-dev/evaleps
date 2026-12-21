@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { connexion, comptesDemo } from '../../lib/accesDonnees.js';
 import { LIBELLES_ROLES } from '../../lib/droits.js';
-import { PiedDePage } from '../composants/Coque.jsx';
 
 export default function Connexion() {
   const [email, setEmail] = useState('');
@@ -12,9 +11,8 @@ export default function Connexion() {
     try { connexion(e, n); } catch (err) { setErreur(err.message); }
   };
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
     <main className="contenu" style={{ maxWidth: 520, paddingTop: 40 }}>
-      <h1 className="marque" style={{ fontSize: '2.4rem', margin: '0 0 8px' }}>ÉvalEPS</h1>
+      <h1 style={{ fontSize: '2rem' }}>ÉvalEPS</h1>
       <p className="muet">Préparer, conduire et exploiter les évaluations en EPS.</p>
       <div className="message alerte petit">Version de démonstration : connexion par e-mail sans mot de passe, données enregistrées dans ce navigateur. Utilisez uniquement des données fictives.</div>
       <h2>Comptes de démonstration</h2>
@@ -37,7 +35,5 @@ export default function Connexion() {
         <p className="muet petit">Un nouveau compte reçoit le rôle Enseignant.</p>
       </form>
     </main>
-    <PiedDePage />
-    </div>
   );
 }

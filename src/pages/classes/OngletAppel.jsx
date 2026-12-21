@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { Plus } from 'lucide-react';
 import { useListe, useAction, useToast } from '../../outils/useDonnees.js';
 import { creer, enregistrerParCle } from '../../../lib/accesDonnees.js';
 import { aujourdhui, dateCourte, LIBELLES_PRESENCE, LIBELLES_APTITUDE } from '../../outils/format.js';
@@ -47,7 +46,7 @@ export default function OngletAppel({ classe, ecriture, seanceInitiale }) {
             {tri.map((s) => <option key={s.id} value={s.id}>{dateCourte(s.date)}{s.date === aujourdhui() ? ' (aujourd’hui)' : ''}</option>)}
           </select>
         </label>
-        {ecriture && !duJour && <button type="button" className="btn principal-btn" onClick={creerSeance}><Plus size={18} aria-hidden />Séance du jour</button>}
+        {ecriture && !duJour && <button type="button" className="btn principal-btn" onClick={creerSeance}>➕ Séance du jour</button>}
       </div>
       {erreur && <div className="message erreur">{erreur}</div>}
       {seance && (

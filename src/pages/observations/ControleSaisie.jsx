@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Mic, Pencil } from 'lucide-react';
 import ChampTemps from '../../composants/ChampTemps.jsx';
 import { ChronoIndividuel } from './Chronos.jsx';
 
-const COULEURS_NIVEAUX = ['#f2f2f2', '#e8eef9', '#d6e3f8', '#bcd2f4', '#9dbdf0'];
+const COULEURS_NIVEAUX = ['#fdecea', '#ffe3c2', '#fff6cc', '#d8f0df', '#a8dcb9'];
 const CLE_COMMENTAIRES = 'evaleps:commentairesRapides';
 const COMMENTAIRES_DEFAUT = ['Très investi', 'Manque d’engagement', 'Bon esprit d’équipe', 'Progrès nets', 'Doit gérer son allure', 'Aide ses camarades'];
 
@@ -55,9 +54,9 @@ function ZoneTexte({ valeur, changer, label }) {
     <div>
       <textarea aria-label={label} value={texte} onChange={(e) => setTexte(e.target.value)} onBlur={() => enregistrer(texte)} />
       <div className="ligne" style={{ marginTop: 6, gap: 6 }}>
-        {Reconnaissance && <button type="button" className={`btn ${ecoute ? 'orange' : ''}`} onClick={dicter}><Mic size={18} aria-hidden />{ecoute ? 'Arrêter' : 'Dicter'}</button>}
+        {Reconnaissance && <button type="button" className={`btn ${ecoute ? 'orange' : ''}`} onClick={dicter}>🎤 {ecoute ? 'Arrêter' : 'Dicter'}</button>}
         {rapides.map((c) => <button key={c} type="button" className="btn" style={{ minHeight: 44, fontWeight: 600 }} onClick={() => ajouter(c)}>{c}</button>)}
-        <button type="button" className="btn discret petit" onClick={() => setEdition(!edition)}><Pencil size={18} aria-hidden />Modifier la liste</button>
+        <button type="button" className="btn discret petit" onClick={() => setEdition(!edition)}>✏️ Modifier la liste</button>
       </div>
       {edition && (
         <label className="champ" style={{ marginTop: 8 }}><span>Commentaires rapides (un par ligne)</span>

@@ -76,7 +76,7 @@ function Progres({ evaluations, classes, resultats, eleves }) {
               const r = res(e.id).find((x) => x.eleveId === eleveId);
               return (
                 <tr key={e.id}><td>{e.nom}<br /><span className="muet petit">{dateCourte(e.dateDebut)}</span></td>
-                  <td><div className="ligne" style={{ gap: 4 }}>{(e.copieCriteres?.competences || []).map((c) => <span key={c.id} className={`badge ${classeNiveau(r?.scoresCompetences?.[c.id]?.niveau)}`} style={{ color: 'var(--texte-fort)' }}>{c.nom} : {r?.scoresCompetences?.[c.id]?.niveau || '—'}</span>)}</div></td>
+                  <td><div className="ligne" style={{ gap: 4 }}>{(e.copieCriteres?.competences || []).map((c) => <span key={c.id} className={`badge ${classeNiveau(r?.scoresCompetences?.[c.id]?.niveau)}`} style={{ color: 'var(--texte)' }}>{c.nom} : {r?.scoresCompetences?.[c.id]?.niveau || '—'}</span>)}</div></td>
                   <td>{r?.note === null || r?.note === undefined ? '—' : String(r.note).replace('.', ',')}</td></tr>
               );
             })}</tbody>
@@ -100,7 +100,7 @@ function Progres({ evaluations, classes, resultats, eleves }) {
           <div className="defile-x"><table className="tableau">
             <thead><tr><th>Élève</th><th>Avant</th><th>Après</th><th>Écart</th></tr></thead>
             <tbody>{comparaison.sort((a, b) => b.ecart - a.ecart).map((c) => (
-              <tr key={c.eleveId}><td>{nom(c.eleveId)}</td><td>{String(c.avant).replace('.', ',')}</td><td>{String(c.apres).replace('.', ',')}</td><td style={{ color: c.ecart > 0 ? 'var(--vert-texte)' : c.ecart < 0 ? 'var(--rouge)' : undefined, fontWeight: 700 }}>{c.ecart > 0 ? '▲ +' : c.ecart < 0 ? '▼ ' : ''}{String(c.ecart).replace('.', ',')}</td></tr>
+              <tr key={c.eleveId}><td>{nom(c.eleveId)}</td><td>{String(c.avant).replace('.', ',')}</td><td>{String(c.apres).replace('.', ',')}</td><td style={{ color: c.ecart > 0 ? 'var(--vert)' : c.ecart < 0 ? 'var(--rouge)' : undefined, fontWeight: 700 }}>{c.ecart > 0 ? '▲ +' : c.ecart < 0 ? '▼ ' : ''}{String(c.ecart).replace('.', ',')}</td></tr>
             ))}</tbody>
           </table></div>
         </>

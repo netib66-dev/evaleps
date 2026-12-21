@@ -29,7 +29,7 @@ export function ChronoIndividuel({ cle, enregistrer }) {
   const ecoule = useTempsEcoule(depart);
   return (
     <div className="carte" style={{ background: 'var(--bleu-clair)', marginBottom: 8 }}>
-      <div style={{ fontSize: '2rem', fontWeight: 700, fontVariantNumeric: 'tabular-nums', textAlign: 'center' }} aria-live="off">{formaterTemps(ecoule)}</div>
+      <div style={{ fontSize: '2rem', fontWeight: 800, fontVariantNumeric: 'tabular-nums', textAlign: 'center' }} aria-live="off">{formaterTemps(ecoule)}</div>
       <div className="ligne" style={{ justifyContent: 'center' }}>
         {!depart && <button type="button" className="btn vert" onClick={() => { setTours([]); setDepart(Date.now()); }}>Démarrer</button>}
         {depart && <button type="button" className="btn" onClick={() => setTours([...tours, arrondi((Date.now() - depart) / 1000)])}>Tour</button>}
@@ -48,7 +48,7 @@ export function ChronoGroupe({ cle, eleves, dejaArrives, enregistrer }) {
     <div className="carte" style={{ borderColor: 'var(--bleu)', borderWidth: 2 }}>
       <div className="ligne entre">
         <strong>Chronomètre de groupe</strong>
-        <span style={{ fontSize: '1.8rem', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{formaterTemps(ecoule)}</span>
+        <span style={{ fontSize: '1.8rem', fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>{formaterTemps(ecoule)}</span>
       </div>
       <div className="ligne" style={{ margin: '8px 0' }}>
         {!depart

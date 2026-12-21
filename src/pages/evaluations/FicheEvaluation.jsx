@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { ChartColumn, Timer } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useEnregistrement, useListe, useUtilisateur, useAction, useToast } from '../../outils/useDonnees.js';
 import { modifier, supprimer } from '../../../lib/accesDonnees.js';
@@ -11,7 +10,7 @@ import { tauxCompletion } from '../../../lib/resultats.js';
 import { LIBELLES_STATUT, COULEUR_STATUT, LIBELLES_TYPE, dateCourte } from '../../outils/format.js';
 import Toast from '../../composants/Toast.jsx';
 
-const LIBELLE_TRANSITION = { en_cours: 'Démarrer (en cours)', cloturee: 'Clôturer', brouillon: 'Repasser en brouillon' };
+const LIBELLE_TRANSITION = { en_cours: '▶ Démarrer (en cours)', cloturee: '■ Clôturer', brouillon: 'Repasser en brouillon' };
 
 export default function FicheEvaluation() {
   const { id } = useParams();
@@ -52,8 +51,8 @@ export default function FicheEvaluation() {
       {erreur && <div className="message erreur">{erreur}</div>}
 
       <div className="grille">
-        {ev.statut === 'en_cours' && ecriture && <Link className="btn vert geant" to={`/observations/${ev.id}`}><Timer size={22} aria-hidden />Observer</Link>}
-        <Link className="btn geant" to={`/bilans/${ev.id}`}><ChartColumn size={22} aria-hidden />Bilan</Link>
+        {ev.statut === 'en_cours' && ecriture && <Link className="btn vert geant" to={`/observations/${ev.id}`}>⏱️ Observer</Link>}
+        <Link className="btn geant" to={`/bilans/${ev.id}`}>📊 Bilan</Link>
       </div>
       {u.role !== 'consultation' && (
         <div className="carte" style={{ marginTop: 12 }}>

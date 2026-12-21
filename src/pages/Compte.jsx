@@ -16,10 +16,10 @@ export default function Compte() {
         <span className="badge">{LIBELLES_ROLES[u.role]}</span>
       </div>
       <ul className="liste">
-        <li><Link className="element" to="/confidentialite">Données et confidentialité</Link></li>
-        {u.role === 'admin' && <li><Link className="element" to="/admin/utilisateurs">Utilisateurs</Link></li>}
-        {u.role === 'admin' && <li><Link className="element" to="/admin/classes">Toutes les classes</Link></li>}
-        {u.role === 'admin' && <li><Link className="element" to="/admin/journal">Journal</Link></li>}
+        <li><Link className="element" to="/confidentialite">🔒 Données et confidentialité</Link></li>
+        {u.role === 'admin' && <li><Link className="element" to="/admin/utilisateurs">🛡️ Utilisateurs</Link></li>}
+        {u.role === 'admin' && <li><Link className="element" to="/admin/classes">🏫 Toutes les classes</Link></li>}
+        {u.role === 'admin' && <li><Link className="element" to="/admin/journal">🧾 Journal</Link></li>}
       </ul>
       {erreur && <div className="message erreur">{erreur}</div>}
       <button type="button" className="btn plein" onClick={deconnexion}>Se déconnecter</button>

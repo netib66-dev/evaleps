@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useListe, useUtilisateur, useAction } from '../../outils/useDonnees.js';
 import { creer } from '../../../lib/accesDonnees.js';
@@ -29,7 +28,7 @@ function Evaluations({ u }) {
   return (
     <div>
       <div className="ligne" style={{ marginBottom: 12 }}>
-        {u.role === 'enseignant' && <Link className="btn principal-btn" to="/evaluations/nouvelle"><Plus size={18} aria-hidden />Nouvelle évaluation</Link>}
+        {u.role === 'enseignant' && <Link className="btn principal-btn" to="/evaluations/nouvelle">➕ Nouvelle évaluation</Link>}
         <select aria-label="Filtrer par statut" value={statut} onChange={(e) => setStatut(e.target.value)} style={{ maxWidth: 220 }}>
           <option value="">Tous les statuts</option>
           {Object.entries(LIBELLES_STATUT).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -74,7 +73,7 @@ function Activites({ u }) {
 
   return (
     <div>
-      {enseignant && !nouvelle && <button type="button" className="btn principal-btn" onClick={() => setNouvelle({ nom: '', champApprentissage: 'CA1', niveau: '' })}><Plus size={18} aria-hidden />Nouvelle activité</button>}
+      {enseignant && !nouvelle && <button type="button" className="btn principal-btn" onClick={() => setNouvelle({ nom: '', champApprentissage: 'CA1', niveau: '' })}>➕ Nouvelle activité</button>}
       {nouvelle && (
         <form className="carte" onSubmit={(e) => { e.preventDefault(); executer(async () => { const a = await creer('Activite', { ...nouvelle, nom: nouvelle.nom.trim(), estModele: false }); navigate(`/activites/${a.id}`); }); }}>
           <label className="champ"><span>Nom (APSA)</span><input required placeholder="ex. Demi-fond" value={nouvelle.nom} onChange={(e) => setNouvelle({ ...nouvelle, nom: e.target.value })} /></label>

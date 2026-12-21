@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { Pencil, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useListe, useAction, useToast } from '../../outils/useDonnees.js';
 import { creer, modifier, supprimer, lister } from '../../../lib/accesDonnees.js';
@@ -69,7 +68,7 @@ export default function OngletEleves({ classe, ecriture }) {
     <div>
       <div className="ligne" style={{ marginBottom: 10 }}>
         <input type="search" placeholder="Rechercher dans la classe…" aria-label="Rechercher dans la classe" value={recherche} onChange={(e) => setRecherche(e.target.value)} style={{ flex: 1, minWidth: 200 }} />
-        {ecriture && !ajout && <button type="button" className="btn principal-btn" onClick={() => setAjout(true)}><Plus size={18} aria-hidden />Ajouter</button>}
+        {ecriture && !ajout && <button type="button" className="btn principal-btn" onClick={() => setAjout(true)}>➕ Ajouter</button>}
       </div>
       <p className="muet petit">{eleves.filter((e) => e.actif !== false).length} élèves actifs · <label><input type="checkbox" checked={inactifs} onChange={(e) => setInactifs(e.target.checked)} style={{ width: 18, height: 18, verticalAlign: 'middle' }} /> afficher les désactivés</label></p>
       {erreur && <div className="message erreur">{erreur}</div>}
@@ -102,7 +101,7 @@ export default function OngletEleves({ classe, ecriture }) {
                   {e.aptitude !== 'apte' && <> <span className={`badge ${e.aptitude === 'inapte' ? 'rouge' : 'orange'}`}>{LIBELLES_APTITUDE[e.aptitude]}</span></>}
                   {e.actif === false && <> <span className="badge">Désactivé</span></>}
                 </Link>
-                {ecriture && <button type="button" className="btn discret" aria-label={`Modifier ${e.nom} ${e.prenom}`} onClick={() => setEdition(e.id)}><Pencil size={18} aria-hidden /></button>}
+                {ecriture && <button type="button" className="btn discret" aria-label={`Modifier ${e.nom} ${e.prenom}`} onClick={() => setEdition(e.id)}>✏️</button>}
               </div>
             )}
           </li>

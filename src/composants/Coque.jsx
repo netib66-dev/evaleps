@@ -1,21 +1,12 @@
 import { NavLink, Link } from 'react-router-dom';
-import { ChartColumn, ClipboardList, House, School, ScrollText, ShieldCheck, Timer, User, Users } from 'lucide-react';
 import Recherche from './Recherche.jsx';
 
-export function PiedDePage() {
-  return (
-    <footer className="pied">
-      <strong style={{ color: '#fff' }}>ÉvalEPS</strong> · Préparer, conduire et exploiter les évaluations en EPS
-    </footer>
-  );
-}
-
 export const ESPACES = [
-  { chemin: '/', libelle: 'Tableau de bord', court: 'Accueil', Ico: House, fin: true },
-  { chemin: '/classes', libelle: 'Mes classes', court: 'Classes', Ico: Users },
-  { chemin: '/evaluations', libelle: 'Mes évaluations', court: 'Évaluations', Ico: ClipboardList },
-  { chemin: '/observations', libelle: 'Observations', court: 'Observer', Ico: Timer },
-  { chemin: '/bilans', libelle: 'Bilans', court: 'Bilans', Ico: ChartColumn },
+  { chemin: '/', libelle: 'Tableau de bord', court: 'Accueil', ico: '🏠', fin: true },
+  { chemin: '/classes', libelle: 'Mes classes', court: 'Classes', ico: '👥' },
+  { chemin: '/evaluations', libelle: 'Mes évaluations', court: 'Évaluations', ico: '📋' },
+  { chemin: '/observations', libelle: 'Observations', court: 'Observer', ico: '⏱️' },
+  { chemin: '/bilans', libelle: 'Bilans', court: 'Bilans', ico: '📊' },
 ];
 
 export default function Coque({ utilisateur, children }) {
@@ -26,28 +17,26 @@ export default function Coque({ utilisateur, children }) {
       <nav className="lateral" aria-label="Navigation principale">
         <div className="marque">ÉvalEPS</div>
         {ESPACES.map((e) => (
-          <NavLink key={e.chemin} to={e.chemin} end={e.fin}><e.Ico size={20} strokeWidth={1.75} aria-hidden />{e.libelle}</NavLink>
+          <NavLink key={e.chemin} to={e.chemin} end={e.fin}><span aria-hidden>{e.ico}</span>{e.libelle}</NavLink>
         ))}
         <div className="sep" />
-        {admin && <NavLink to="/admin/utilisateurs"><ShieldCheck size={20} strokeWidth={1.75} aria-hidden />Utilisateurs</NavLink>}
-        {admin && <NavLink to="/admin/classes"><School size={20} strokeWidth={1.75} aria-hidden />Toutes les classes</NavLink>}
-        {admin && <NavLink to="/admin/journal"><ScrollText size={20} strokeWidth={1.75} aria-hidden />Journal</NavLink>}
-        <NavLink to="/compte"><User size={20} strokeWidth={1.75} aria-hidden />{utilisateur.nom}</NavLink>
+        {admin && <NavLink to="/admin/utilisateurs"><span aria-hidden>🛡️</span>Utilisateurs</NavLink>}
+        {admin && <NavLink to="/admin/classes"><span aria-hidden>🏫</span>Toutes les classes</NavLink>}
+        {admin && <NavLink to="/admin/journal"><span aria-hidden>🧾</span>Journal</NavLink>}
+        <NavLink to="/confidentialite"><span aria-hidden>🔒</span>Données et confidentialité</NavLink>
+        <NavLink to="/compte"><span aria-hidden>👤</span>{utilisateur.nom}</NavLink>
       </nav>
       <div className="principal">
-        <div className="haut">
-          <header className="entete">
-            <span className="marque">ÉvalEPS</span>
-            <Recherche />
-            <Link className="pastille-compte" to="/compte" aria-label="Mon compte">{initiales}</Link>
-          </header>
-          </div>
+        <header className="entete">
+          <span className="marque">ÉvalEPS</span>
+          <Recherche />
+          <Link className="pastille-compte" to="/compte" aria-label="Mon compte">{initiales}</Link>
+        </header>
         <main className="contenu">{children}</main>
-        <PiedDePage />
       </div>
       <nav className="onglets-bas" aria-label="Navigation principale">
         {ESPACES.map((e) => (
-          <NavLink key={e.chemin} to={e.chemin} end={e.fin}><e.Ico className="ico" size={22} strokeWidth={1.75} aria-hidden />{e.court}</NavLink>
+          <NavLink key={e.chemin} to={e.chemin} end={e.fin}><span className="ico" aria-hidden>{e.ico}</span>{e.court}</NavLink>
         ))}
       </nav>
     </div>
