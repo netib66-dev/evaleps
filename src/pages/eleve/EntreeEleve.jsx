@@ -4,8 +4,12 @@ import { lireFichierTexte } from '../../outils/fichiers.js';
 
 /** Sur la page de connexion : ouvrir le fichier de séance reçu de l'enseignant. */
 export default function EntreeEleve() {
-  const [ouvert, setOuvert] = useState(false);
-  const [erreur, setErreur] = useState(null);
+  const [ouvert, setOuvert] = useState(() => !!sessionStorage.getItem('evaleps:erreurSeance'));
+  const [erreur, setErreur] = useState(() => {
+    const e = sessionStorage.getItem('evaleps:erreurSeance');
+    sessionStorage.removeItem('evaleps:erreurSeance');
+    return e;
+  });
   const ouvrir = async (fichier) => {
     setErreur(null);
     try { modeEleve.demarrer(modeEleve.lirePaquet(await lireFichierTexte(fichier))); } catch (e) { setErreur(e.message); }

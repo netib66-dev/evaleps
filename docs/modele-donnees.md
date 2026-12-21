@@ -64,3 +64,4 @@ En mode linéaire, `min` est la valeur qui donne 0 point et `max` celle qui donn
 - À l'import, une saisie ne remplace une observation existante que si elle est plus récente. Un même observateur sur plusieurs tablettes est signalé.
 - `douteuse: true` (tablette exclue) : l'observation reste visible mais ne compte pas dans les notes (`observationsValides`).
 - Sur la tablette, la séance est stockée sous `evaleps:eleve:v1` et effacée à la fin (« Terminer »).
+- **QR code** : le fichier de séance (critères allégés, sans points ni poids) est compressé (deflate) et placé après `#/seance/` dans l'adresse. Cette partie de l'adresse n'est pas envoyée au serveur.

@@ -5,14 +5,23 @@ import App from './App.jsx';
 import BandeauMiseAJour from './composants/BandeauMiseAJour.jsx';
 import './styles.css';
 import { demarrerSynchro } from '../lib/serviceResultats.js';
+import * as modeEleve from '../lib/modeEleve.js';
 
 demarrerSynchro();
 
-createRoot(document.getElementById('racine')).render(
+// Arrivée par le QR code de séance : la tablette passe directement en mode élève.
+async function ouvrirSeanceDepuisAdresse() {
+  if (!window.location.hash.startsWith(modeEleve.PREFIXE_ADRESSE)) return;
+  const donneesQr = window.location.hash.slice(modeEleve.PREFIXE_ADRESSE.length);
+  history.replaceState(null, '', `${window.location.pathname}${window.location.search}#/`);
+  try { modeEleve.demarrer(await modeEleve.decoderPaquet(donneesQr)); } catch (e) { sessionStorage.setItem('evaleps:erreurSeance', e.message); }
+}
+
+ouvrirSeanceDepuisAdresse().finally(() => createRoot(document.getElementById('racine')).render(
   <React.StrictMode>
     <HashRouter>
       <App />
       <BandeauMiseAJour />
     </HashRouter>
   </React.StrictMode>,
-);
+));

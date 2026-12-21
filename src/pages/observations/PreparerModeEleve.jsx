@@ -5,6 +5,7 @@ import { importerSaisiesEleves, exclureTablette } from '../../../lib/serviceResu
 import { peutEcrireClasse } from '../../../lib/droits.js';
 import { useEnregistrement, useListe, useUtilisateur, useAction } from '../../outils/useDonnees.js';
 import { envoyerFichier, lireFichierTexte, nomFichier } from '../../outils/fichiers.js';
+import QrSeance from './QrSeance.jsx';
 
 export default function PreparerModeEleve() {
   const { id } = useParams();
@@ -13,13 +14,13 @@ export default function PreparerModeEleve() {
   const { donnee: classe } = useEnregistrement('Classe', ev?.classeId);
   const classeId = ev?.classeId || '-';
   const { donnees: eleves } = useListe('Eleve', { classeId });
-  const { donnees: groupes } = useListe('Groupe', { classeId });
   const { donnees: observations } = useListe('Observation', { evaluationId: id });
   const { erreur, executer } = useAction();
   const [code, setCode] = useState('');
   const [info, setInfo] = useState(null);
   const [plan, setPlan] = useState(null);
   const [exclues, setExclues] = useState([]);
+  const [qr, setQr] = useState(null);
 
   const nom = (eid) => { const e = eleves.find((x) => x.id === eid); return e ? `${e.prenom} ${e.nom}` : 'Élève inconnu'; };
 
@@ -52,12 +53,18 @@ export default function PreparerModeEleve() {
 
   const paquet = () => {
     if (!modeEleve.codeValide(code)) throw new Error('Choisissez un code de 4 chiffres : il vous permettra de reprendre la main sur la tablette.');
-    return modeEleve.creerPaquet({ evaluation: ev, classe, eleves: elevesActifs, groupes, code });
+    return modeEleve.creerPaquet({ evaluation: ev, classe, eleves: elevesActifs, code });
   };
   const lancerIci = () => executer(async () => { modeEleve.demarrer(await paquet(), { surCetAppareil: true }); });
   const envoyerSeance = () => executer(async () => {
     const mode = await envoyerFichier(nomFichier('seance', classe.nom, ev.nom), await paquet(), 'Séance ÉvalEPS');
     setInfo(mode === 'partage' ? 'Fichier de séance envoyé.' : 'Fichier de séance téléchargé. Transmettez-le aux tablettes (AirDrop, ENT, e-mail, clé USB…).');
+  });
+
+  const afficherQr = () => executer(async () => {
+    const adresse = await modeEleve.adresseSeance(await paquet(), window.location.href.split('#')[0]);
+    if (adresse.length > modeEleve.TAILLE_MAX_QR) throw new Error('Trop d’élèves ou de critères pour un QR code lisible : utilisez le fichier de séance.');
+    setQr(adresse);
   });
 
   const choisirFichiers = (liste) => executer(async () => {
@@ -89,12 +96,13 @@ export default function PreparerModeEleve() {
         </label>
         <p className="petit muet" style={{ margin: 0 }}>Ce code sert à reprendre la main sur la tablette. Il n’est jamais montré aux élèves.</p>
         <button type="button" className="btn principal-btn plein" disabled={!enCours} onClick={lancerIci}>📱 Sur cet appareil (je le passe aux élèves)</button>
+        <button type="button" className="btn plein" disabled={!enCours} onClick={afficherQr}>🔳 QR code pour les tablettes</button>
         <button type="button" className="btn plein" disabled={!enCours} onClick={envoyerSeance}>📤 Fichier de séance pour d’autres tablettes</button>
         <details className="petit">
           <summary style={{ cursor: 'pointer', minHeight: 32 }}>Comment préparer d’autres tablettes ?</summary>
           <ol style={{ paddingLeft: 20 }}>
-            <li>Envoyez le fichier de séance aux tablettes (AirDrop, ENT, e-mail, clé USB…).</li>
-            <li>Sur chaque tablette, ouvrez ÉvalEPS, touchez <strong>« Je suis élève »</strong> et choisissez le fichier.</li>
+            <li><strong>QR code</strong> : affichez-le et scannez-le avec l’appareil photo de chaque tablette. ÉvalEPS s’ouvre directement en mode élève.</li>
+            <li>Ou <strong>fichier</strong> : envoyez-le aux tablettes (AirDrop, ENT, e-mail, clé USB…), puis sur chaque tablette touchez <strong>« Je suis élève »</strong> et choisissez le fichier.</li>
             <li>Chaque élève touche son nom, puis observe ses camarades.</li>
             <li>À la fin, touchez <strong>🔒 Enseignant</strong>, tapez votre code, puis <strong>« Envoyer les saisies »</strong>.</li>
           </ol>
@@ -161,6 +169,7 @@ export default function PreparerModeEleve() {
         )}
         <p className="petit muet">Exclure une tablette garde ses saisies visibles (marquées douteuses) mais elles ne comptent plus dans les notes.</p>
       </section>
+      {qr && <QrSeance adresse={qr} titre={`${classe?.nom} · ${ev.nom}`} fermer={() => setQr(null)} />}
     </div>
   );
 }

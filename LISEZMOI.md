@@ -102,4 +102,4 @@ Le workflow `.github/workflows/pages.yml` lance les tests et la construction à 
 
 1. Dans **Observations**, ouvrez l'évaluation en cours puis **Mode élève (tablettes)** et choisissez un code à 4 chiffres.
 2. **Sur cet appareil** : la tablette se verrouille sur l'écran de saisie ; **🔒 Enseignant** + code pour terminer et intégrer les saisies.
-3. **D'autres tablettes** : envoyez le **fichier de séance** ; sur chaque tablette, **Je suis élève** → ouvrir le fichier. À la fin, **🔒 Enseignant** → **Envoyer les saisies**, puis importez les fichiers sur la page Mode élève.
+3. **D'autres tablettes** : affichez le **QR code** et scannez-le avec l'appareil photo de chaque tablette (ÉvalEPS s'ouvre directement en mode élève), ou envoyez le **fichier de séance** ; sur chaque tablette, **Je suis élève** → ouvrir le fichier. À la fin, **🔒 Enseignant** → **Envoyer les saisies**, puis importez les fichiers sur la page Mode élève.
