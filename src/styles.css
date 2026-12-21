@@ -33,8 +33,8 @@
   --bord-fort: #cfcfcf;
   --fond-doux: #f7f7f7;
   --blanc: #fff;
-  --rayon: 8px;
-  --rayon-btn: 3px;
+  --rayon: 14px;
+  --rayon-btn: 10px;
   --barre: 68px;
   --haut-entete: 69px;
   font-size: 16px;
@@ -55,12 +55,13 @@ h3 { font-size: 1.05rem; margin: 14px 0 8px; }
 .lateral { display: none; }
 .principal { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; padding: 0 0 calc(var(--barre) + env(safe-area-inset-bottom)); }
 .haut { position: sticky; top: 0; z-index: 20; }
+.haut .entete { background: rgba(255,255,255,.72); backdrop-filter: saturate(180%) blur(14px); -webkit-backdrop-filter: saturate(180%) blur(14px); }
 .entete { min-height: var(--haut-entete); background: var(--blanc); color: var(--texte-fort); padding: 10px 20px; display: flex; gap: 10px; align-items: center; border-bottom: 1px solid var(--bord); }
 .marque { font-family: var(--police-titres); font-weight: 700; color: var(--rose); letter-spacing: .2px; white-space: nowrap; font-size: 1.25rem; }
 .contenu { padding: 20px 16px 32px; max-width: 1100px; width: 100%; margin: 0 auto; flex: 1; }
 .pied { background: var(--pied); color: #fff; padding: 16px; font-size: .85rem; letter-spacing: .2px; text-align: center; }
 .pied a { color: #fff; }
-.onglets-bas { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--blanc); border-top: 1px solid var(--bord); padding-bottom: env(safe-area-inset-bottom); }
+.onglets-bas { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 1fr); background: rgba(255,255,255,.8); backdrop-filter: saturate(180%) blur(14px); -webkit-backdrop-filter: saturate(180%) blur(14px); border-top: 1px solid var(--bord); padding-bottom: env(safe-area-inset-bottom); }
 .onglets-bas a { min-height: var(--barre); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: var(--texte); font-size: .75rem; font-weight: 600; text-align: center; padding: 4px 2px; border-top: 3px solid transparent; }
 .onglets-bas a .ico { flex-shrink: 0; }
 .onglets-bas a.active { color: var(--texte-fort); border-top-color: var(--rose); }
@@ -152,7 +153,7 @@ table.tableau th button { all: unset; cursor: pointer; font-weight: 600; }
 .stat { text-align: center; }
 .stat .valeur { font-size: 1.7rem; font-weight: 500; font-family: var(--police-titres); color: var(--texte-fort); }
 .barre-progres { height: 6px; background: #ececec; border-radius: 999px; overflow: hidden; }
-.barre-progres > div { height: 100%; background: var(--action); }
+.barre-progres > div, .barre-progres > span { display: block; height: 100%; background: var(--action); border-radius: 999px; transition: width .4s ease; }
 .niv-0 { background: #f2f2f2; } .niv-1 { background: #e3ecfb; } .niv-2 { background: #c9dbf7; } .niv-3 { background: #a9c6f2; }
 .actions-bas { position: sticky; bottom: calc(var(--barre) + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--fond) 30%); padding: 14px 0 6px; display: flex; gap: 10px; z-index: 10; }
 .actions-bas > * { flex: 1; }
@@ -161,3 +162,66 @@ table.tableau th button { all: unset; cursor: pointer; font-weight: 600; }
 @media (min-width: 700px) { .cache-mobile { display: revert; } .seul-mobile { display: none; } }
 table.tableau a { text-decoration: none; font-weight: 600; }
 table.tableau a:hover { text-decoration: underline; }
+
+/* ---------------------------------------------------------------- Interactions
+   Retour visuel immédiat au survol, au clic et au clavier. */
+a, .btn, .liste .element, .carte.cliquable, .onglets button, .onglets a, .lateral a, .onglets-bas a, input, select, textarea {
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease, transform .1s ease;
+}
+a:not(.btn):not(.element):not(.carte):hover { color: var(--action-fonce); }
+.btn:active:not(:disabled), .liste .element:active, .carte.cliquable:active { transform: scale(.985); }
+.btn.principal-btn, .btn.vert { box-shadow: 0 1px 2px rgba(24,99,220,.25); }
+.btn.principal-btn:hover:not(:disabled), .btn.vert:hover:not(:disabled) { box-shadow: 0 4px 12px rgba(24,99,220,.28); }
+.btn.discret { color: var(--action); }
+.btn.discret:hover:not(:disabled) { background: var(--bleu-clair); border-color: transparent; }
+.btn.petit { min-height: 40px; padding: 0 12px; }
+.liste .element > svg:last-child { color: #b3b3b3; flex-shrink: 0; transition: transform .15s ease, color .15s ease; }
+.liste .element:hover > svg:last-child { color: var(--action); transform: translateX(3px); }
+.liste .element:hover strong { color: var(--action); }
+.onglets button:hover, .onglets a:hover { color: var(--texte-fort); }
+
+/* Tableau de bord */
+.avancement { display: flex; align-items: center; gap: 8px; width: 120px; flex-shrink: 0; color: var(--texte); }
+.avancement .barre-progres { flex: 1; }
+@media (max-width: 480px) { .avancement { width: 70px; } .avancement .barre-progres { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---------------------------------------------------------------- Style moderne
+   Toujours un seul bleu : profondeur par les ombres, le flou et le mouvement. */
+html, body { background: #f6f7f9; }
+.carte, .liste, .defile-x, .vide { box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06); border-color: #ececec; }
+.carte.cliquable:hover, .liste .element:hover { box-shadow: none; }
+.carte.cliquable:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(16,24,40,.10); border-color: #dfe6f3; }
+.liste { overflow: hidden; }
+.liste .element:hover { background: #f5f8fe; }
+.btn { border-radius: var(--rayon-btn); }
+.btn:hover:not(:disabled) { transform: translateY(-1px); }
+.btn.principal-btn, .btn.vert { background: linear-gradient(135deg, #2a74ea 0%, #1863DC 55%, #124fb0 100%); border-color: transparent; }
+.btn.principal-btn:hover:not(:disabled), .btn.vert:hover:not(:disabled) { background: linear-gradient(135deg, #2a74ea 0%, #1863DC 55%, #124fb0 100%); filter: brightness(1.06); box-shadow: 0 8px 22px rgba(24,99,220,.35); }
+.btn.geant { border-radius: var(--rayon); letter-spacing: .2px; }
+.btn.geant svg { transition: transform .4s ease; }
+.btn.geant:hover:not(:disabled) svg { transform: rotate(-20deg) scale(1.1); }
+input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 4px rgba(24,99,220,.14); }
+.recherche input { border-radius: 999px; background: rgba(255,255,255,.9); }
+.pastille-compte:hover { border-color: var(--action); color: var(--action); box-shadow: 0 0 0 4px rgba(24,99,220,.12); }
+.badge { border-radius: 999px; padding: 2px 10px; }
+.barre-progres > div, .barre-progres > span { background: linear-gradient(90deg, #5b94f0, #1863DC); }
+.onglets .actif { border-bottom-color: var(--action); }
+.onglets-bas a.active { border-top-color: var(--action); color: var(--action); }
+.lateral a.active { background: #eef3fd; color: var(--action); }
+.lateral a { border-radius: 10px; }
+table.tableau th { background: #fafbfc; }
+.toast { border-radius: 14px; background: rgba(29,29,29,.92); backdrop-filter: blur(10px); animation: monter .25s ease; }
+
+/* Apparition douce des pages et des listes */
+@keyframes apparaitre { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes monter { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.contenu > * { animation: apparaitre .35s ease both; }
+.accueil > section:nth-of-type(1) { animation: apparaitre .35s ease .05s both; }
+.accueil > section:nth-of-type(2) { animation: apparaitre .35s ease .1s both; }
+.accueil > section:nth-of-type(3) { animation: apparaitre .35s ease .15s both; }
+.liste > li { animation: apparaitre .3s ease both; }
+.liste > li:nth-child(2) { animation-delay: .03s; } .liste > li:nth-child(3) { animation-delay: .06s; }
+.liste > li:nth-child(4) { animation-delay: .09s; } .liste > li:nth-child(5) { animation-delay: .12s; }
+@media (min-width: 900px) { .lateral { background: rgba(255,255,255,.85); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

@@ -1,5 +1,5 @@
 import { NavLink, Link } from 'react-router-dom';
-import { ChartColumn, ClipboardList, House, Lock, School, ScrollText, ShieldCheck, Timer, User, Users } from 'lucide-react';
+import { ChartColumn, ClipboardList, House, School, ScrollText, ShieldCheck, Timer, User, Users } from 'lucide-react';
 import Recherche from './Recherche.jsx';
 
 export function PiedDePage() {
@@ -32,7 +32,6 @@ export default function Coque({ utilisateur, children }) {
         {admin && <NavLink to="/admin/utilisateurs"><ShieldCheck size={20} strokeWidth={1.75} aria-hidden />Utilisateurs</NavLink>}
         {admin && <NavLink to="/admin/classes"><School size={20} strokeWidth={1.75} aria-hidden />Toutes les classes</NavLink>}
         {admin && <NavLink to="/admin/journal"><ScrollText size={20} strokeWidth={1.75} aria-hidden />Journal</NavLink>}
-        <NavLink to="/confidentialite"><Lock size={20} strokeWidth={1.75} aria-hidden />Données et confidentialité</NavLink>
         <NavLink to="/compte"><User size={20} strokeWidth={1.75} aria-hidden />{utilisateur.nom}</NavLink>
       </nav>
       <div className="principal">
