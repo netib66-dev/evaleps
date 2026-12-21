@@ -108,6 +108,8 @@ export default function EditeurBareme({ critere, changer, lectureSeule }) {
                 </div>
               )}
               <Paliers critere={critere} paliers={b[b.distinctsFM ? jeu : 'paliers']} changer={(p) => maj({ [b.distinctsFM ? jeu : 'paliers']: p })} />
+              <label className="champ" style={{ marginTop: 10, maxWidth: 260 }}><span>Noté sur (facultatif)</span><input type="number" step="any" min="0" value={b.pointsSur ?? ''} onChange={(e) => maj({ pointsSur: e.target.value === '' ? undefined : nombre(e.target.value) })} /></label>
+              <p className="muet petit">Vide : le meilleur palier vaut le maximum. À remplir quand ce barème ne peut pas atteindre le maximum du critère (par exemple un contrat plus court, plafonné à 5 points sur 8).</p>
             </div>
           )}
           {b.distinctsFM && <p className="muet petit">Les barèmes filles / garçons ne s’appliquent que dans les évaluations où l’option « barèmes différenciés » est activée.</p>}

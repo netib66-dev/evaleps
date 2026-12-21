@@ -42,6 +42,8 @@ Une Observation est unique pour (evaluationId, eleveId, critereId, essai) : une 
 | score, temps, distance, nombre | `{ mode: "paliers", paliers: [{ de, a, points }], paliersF, paliersM, distinctsFM }` ou `{ mode: "lineaire", min, max, pointsMax, minF, maxF, minM, maxM, distinctsFM }` |
 | texte | `{}` (pas de points) |
 
+En mode paliers, `pointsSur` (facultatif) fixe le maximum du critère quand le meilleur palier ne l’atteint pas (ex. natation : contrat de 6 minutes plafonné à 5 points sur 8). Sans lui, le maximum est le meilleur palier.
+
 En mode linéaire, `min` est la valeur qui donne 0 point et `max` celle qui donne `pointsMax` (pour un temps, `min` est donc le temps le plus lent). Les temps sont stockés en secondes. `paliersF` / `paliersM` (et `minF`… `maxM`) ne servent que si l’évaluation a `baremesSexues`.
 
 ## Format de `copieCriteres`

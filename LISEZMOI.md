@@ -142,3 +142,13 @@ Le rôle Consultation n’a pas accès à la sauvegarde. Le fichier contient des
 Menu **❓ Aide** (barre latérale, ou **Mon compte → ❓ Aide** sur téléphone) : les tutoriels de l’enseignant en chapitres dépliables — déroulé d’une séance, avant le cours, observer soi-même, mode élève sur tablette, récupérer les saisies, fin de séance, codes et sécurité, problèmes fréquents.
 
 Les captures d’écran sont dans `public/aide/` (format WebP, données fictives de démonstration uniquement). Elles sont mises en cache par la PWA : l’aide reste lisible hors connexion. Pour les refaire après un changement d’écran, remplacez le fichier du même nom.
+
+## Évaluation Natation – Nager long (5e)
+
+Référentiel modèle **Natation – Nager long** (CA1, cycle 4) et évaluation en brouillon sur la 4e B de démonstration, à dupliquer vers une classe de 5e. Sur 20 points :
+
+- **Performance (8 pts)** : nombre de longueurs, avec un critère par contrat (6, 9 ou 12 minutes). On ne remplit que le critère du contrat choisi par l’élève ; les deux autres restent vides et ne comptent pas. Chaque contrat est « noté sur 8 » : le contrat de 6 minutes plafonne à 5 points, celui de 9 minutes à 6.
+- **Efficacité de la nage (8 pts)** : utilisation du mur, respiration, équilibre, gestion de l’effort (2 pts chacun, niveaux à 0,5 / 1 / 1,5 / 2).
+- **Respect des règles et sécurité (2 pts)** et **Assumer des rôles (2 pts)**, mêmes niveaux.
+
+Les navigateurs qui avaient déjà les données de démonstration reçoivent ce référentiel une seule fois, au prochain chargement.
