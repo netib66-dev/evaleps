@@ -59,7 +59,7 @@ En mode linéaire, `min` est la valeur qui donne 0 point et `max` celle qui donn
 
 ## Mode élève (sans serveur)
 
-- **Fichier de séance** (`evaleps-seance`) : évaluation (copie figée des critères), classe, élèves (id, nom, prénom), groupes, empreinte SHA-256 salée du code enseignant. Aucune note, aucun barème chiffré, aucune autre donnée personnelle.
+- **Fichier de séance** (`evaleps-seance`) : évaluation (copie figée des critères), classe, élèves (id, prénom, initiale du nom — quelques lettres de plus seulement si deux élèves ont le même prénom et la même initiale), empreinte SHA-256 salée du code enseignant. Aucune note, aucun barème chiffré, aucune autre donnée personnelle.
 - **Fichier de saisies** (`evaleps-saisies`) : saisies de la tablette, chacune avec `observateurEleveId` (élève qui a saisi), `tabletteId` et `saisieLe`.
 - À l'import, une saisie ne remplace une observation existante que si elle est plus récente. Un même observateur sur plusieurs tablettes est signalé.
 - `douteuse: true` (tablette exclue) : l'observation reste visible mais ne compte pas dans les notes (`observationsValides`).
