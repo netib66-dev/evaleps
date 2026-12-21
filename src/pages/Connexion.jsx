@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { connexion, comptesDemo } from '../../lib/accesDonnees.js';
 import { LIBELLES_ROLES } from '../../lib/droits.js';
+import Installer from '../composants/Installer.jsx';
 
 export default function Connexion() {
   const [email, setEmail] = useState('');
@@ -34,6 +35,7 @@ export default function Connexion() {
         <button className="btn principal-btn plein" type="submit">Se connecter</button>
         <p className="muet petit">Un nouveau compte reçoit le rôle Enseignant.</p>
       </form>
+      <Installer />
     </main>
   );
 }
