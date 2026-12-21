@@ -110,8 +110,8 @@ export default function Aide() {
 
         <h3>Par critère</h3>
         <ol>
-          <li>Choisissez le critère (par exemple « Temps au 1000 m »).</li>
-          <li>Pour une course : touchez <strong>Départ</strong> au coup de sifflet, puis le nom de chaque élève à son arrivée. Son temps s’inscrit tout seul.</li>
+          <li>Choisissez le critère (par exemple « Vitesse moyenne – 6 min »).</li>
+          <li>Pour un critère de temps (course chronométrée) : touchez <strong>Départ</strong> au coup de sifflet, puis le nom de chaque élève à son arrivée. Son temps s’inscrit tout seul.</li>
           <li>Vous pouvez aussi taper les valeurs dans la colonne de droite.</li>
         </ol>
         <Capture nom="obs-par-critere" alt="Vue par critère : chronomètre de groupe et temps de chaque élève" />

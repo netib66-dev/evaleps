@@ -143,6 +143,17 @@ Menu **❓ Aide** (barre latérale, ou **Mon compte → ❓ Aide** sur télépho
 
 Les captures d’écran sont dans `public/aide/` (format WebP, données fictives de démonstration uniquement). Elles sont mises en cache par la PWA : l’aide reste lisible hors connexion. Pour les refaire après un changement d’écran, remplacez le fichier du même nom.
 
+## Évaluation Demi-fond – course de durée (cycle 4)
+
+Toutes les évaluations de demi-fond (4e B et 3e B) suivent la fiche « course de durée », sur 20 points :
+
+- **Performance en course (10 pts, AFC CA1-A1)** : vitesse moyenne en km/h, avec un critère par durée (1 min 30, 3, 4 min 30, 6, 9 ou 12 min). On ne remplit que la durée courue par l’élève. Barème filles / garçons : 0 à la vitesse plancher, puis 0,5 point tous les 0,4 km/h (10/10 à plancher + 8 km/h). Une vitesse entre deux lignes du tableau prend la note de la ligne inférieure. Les barèmes sexués sont activés sur les évaluations.
+- **Engagement (3 pts, CA1-A2)** : niveaux à 0,5 / 1 / 2 / 3.
+- **Projet cohérent (5 pts, CA1-A1 + A2)** : niveaux à 0,5 / 2 / 3,5 / 5 selon l’écart entre vitesse projetée et réalisée (plus de 2 km/h, 1 à 2, 0,5 à 1, moins de 0,5).
+- **Mesure, aide et rôles (2 pts, CA1-A1 + A5)** : niveaux à 0,5 / 1 / 1,5 / 2.
+
+La grille « ressenti de l’effort » de la fiche n’est pas notée : elle n’est pas reprise comme critère (le commentaire de saisie peut servir). Les navigateurs qui avaient l’ancien référentiel (temps au 1000 m) reçoivent le nouveau une seule fois : les saisies de démonstration sont remplacées, les autres saisies sur les anciens critères restent stockées mais ne comptent plus, les notes verrouillées ne bougent pas.
+
 ## Évaluation Natation – Nager long (5e)
 
 Référentiel modèle **Natation – Nager long** (CA1, cycle 4) et évaluation en brouillon sur la 4e B de démonstration, à dupliquer vers une classe de 5e. Sur 20 points :
