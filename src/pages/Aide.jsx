@@ -106,7 +106,7 @@ export default function Aide() {
           <li>Remplissez ses critères. Chaque saisie est enregistrée aussitôt : pas de bouton « Enregistrer ».</li>
           <li>Passez au suivant avec <strong>Suivant ›</strong>, ou revenez avec <strong>‹ Liste des élèves</strong>.</li>
         </ol>
-        <Capture nom="obs-fiche-eleve" alt="Fiche d’un élève : chronomètre et essais" />
+        <Capture nom="obs-fiche-eleve" alt="Fiche d’un élève : vitesse moyenne selon la durée courue" />
 
         <h3>Par critère</h3>
         <ol>
@@ -114,7 +114,7 @@ export default function Aide() {
           <li>Pour un critère de temps (course chronométrée) : touchez <strong>Départ</strong> au coup de sifflet, puis le nom de chaque élève à son arrivée. Son temps s’inscrit tout seul.</li>
           <li>Vous pouvez aussi taper les valeurs dans la colonne de droite.</li>
         </ol>
-        <Capture nom="obs-par-critere" alt="Vue par critère : chronomètre de groupe et temps de chaque élève" />
+        <Capture nom="obs-par-critere" alt="Vue par critère : vitesse moyenne de chaque élève" />
 
         <h3>Les types de saisie</h3>
         <div className="defile-x"><table className="tableau">
