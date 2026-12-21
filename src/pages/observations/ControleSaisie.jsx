@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import ChampTemps from '../../composants/ChampTemps.jsx';
 import { ChronoIndividuel } from './Chronos.jsx';
 
@@ -28,33 +28,17 @@ function ChampNombre({ valeur, changer, label, decimal }) {
 
 function ZoneTexte({ valeur, changer, label }) {
   const [texte, setTexte] = useState(valeur ?? '');
-  const [ecoute, setEcoute] = useState(false);
   const [rapides, setRapides] = useState(lireCommentaires);
   const [edition, setEdition] = useState(false);
-  const reco = useRef(null);
   useEffect(() => setTexte(valeur ?? ''), [valeur]);
-  const Reconnaissance = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
 
   const enregistrer = (t) => { if ((t || '') !== (valeur || '')) changer(t.trim() ? t.trim() : null); };
+  // Pas de dictée vocale : la reconnaissance vocale des navigateurs peut envoyer la voix à leur éditeur (RGPD).
   const ajouter = (morceau) => { const t = texte ? `${texte.replace(/[\s.]*$/, '')}. ${morceau}` : morceau; setTexte(t); enregistrer(t); };
-  const dicter = () => {
-    if (ecoute) { reco.current?.stop(); return; }
-    const r = new Reconnaissance();
-    r.lang = 'fr-FR';
-    r.interimResults = false;
-    r.onresult = (e) => ajouter(e.results[0][0].transcript);
-    r.onend = () => setEcoute(false);
-    r.onerror = () => setEcoute(false);
-    reco.current = r;
-    setEcoute(true);
-    r.start();
-  };
-
   return (
     <div>
       <textarea aria-label={label} value={texte} onChange={(e) => setTexte(e.target.value)} onBlur={() => enregistrer(texte)} />
       <div className="ligne" style={{ marginTop: 6, gap: 6 }}>
-        {Reconnaissance && <button type="button" className={`btn ${ecoute ? 'orange' : ''}`} onClick={dicter}>🎤 {ecoute ? 'Arrêter' : 'Dicter'}</button>}
         {rapides.map((c) => <button key={c} type="button" className="btn" style={{ minHeight: 44, fontWeight: 600 }} onClick={() => ajouter(c)}>{c}</button>)}
         <button type="button" className="btn discret petit" onClick={() => setEdition(!edition)}>✏️ Modifier la liste</button>
       </div>

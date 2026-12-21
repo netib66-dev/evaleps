@@ -91,7 +91,7 @@ Chaque saisie est écrite dans une file IndexedDB avec un `idClient`, puis envoy
 ## Limites connues
 
 - Pas de vrai serveur ni de vrai mot de passe : données locales au navigateur.
-- La dictée vocale dépend du navigateur (Chrome, Edge, Safari récents).
+- Pas de dictée vocale intégrée : la reconnaissance vocale des navigateurs peut envoyer la voix à leur éditeur (Google, Microsoft, Apple). Elle a été retirée pour que rien ne sorte de l’appareil.
 - Pas encore de mode « application installable » (PWA) : la page doit avoir été ouverte en ligne une première fois.
 
 ## Publication sur GitHub Pages
