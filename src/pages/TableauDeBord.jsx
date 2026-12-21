@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Plus, Timer, Upload } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useListe, useUtilisateur } from '../outils/useDonnees.js';
 import { tauxCompletion } from '../../lib/resultats.js';
@@ -37,7 +38,7 @@ export default function TableauDeBord() {
       {!lecteur && (
         <section>
           <button type="button" className="btn vert geant" onClick={demarrer} disabled={!enCours.length}>
-            ⏱️ Démarrer une observation
+            <Timer size={22} aria-hidden /> Démarrer une observation
           </button>
           {!enCours.length && <p className="muet petit">Aucune évaluation en cours. Passez une évaluation au statut « En cours » pour observer.</p>}
           {choix && enCours.length > 1 && (
@@ -108,9 +109,9 @@ export default function TableauDeBord() {
         <section>
           <h2>Raccourcis</h2>
           <div className="grille">
-            <Link className="btn" to="/classes?nouvelle=1">➕ Nouvelle classe</Link>
-            <Link className="btn" to="/evaluations/nouvelle">➕ Nouvelle évaluation</Link>
-            <Link className="btn" to="/import">📥 Importer des élèves</Link>
+            <Link className="btn" to="/classes?nouvelle=1"><Plus size={18} aria-hidden />Nouvelle classe</Link>
+            <Link className="btn" to="/evaluations/nouvelle"><Plus size={18} aria-hidden />Nouvelle évaluation</Link>
+            <Link className="btn" to="/import"><Upload size={18} aria-hidden />Importer des élèves</Link>
           </div>
         </section>
       )}

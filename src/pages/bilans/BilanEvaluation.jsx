@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { FileText, Lock, LockOpen, RefreshCw, Sheet } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { useEnregistrement, useListe, useUtilisateur, useAction, useToast } from '../../outils/useDonnees.js';
 import { peutEcrireClasse, peutExporter } from '../../../lib/droits.js';
@@ -126,17 +127,17 @@ export default function BilanEvaluation() {
 
       {ecriture && (
         <div className="ligne" style={{ marginBottom: 10 }}>
-          <button type="button" className="btn" disabled={enCours} onClick={() => executer(async () => { await recalculerEvaluation(ev.id); afficher('Notes recalculées'); })}>↻ Recalculer</button>
-          {ev.statut === 'cloturee' && !verrouillees && <button type="button" className="btn orange" onClick={() => window.confirm('Verrouiller toutes les notes ? Elles ne seront plus recalculées.') && executer(async () => { await verrouillerNotes(ev.id, true); afficher('Notes verrouillées'); })}>🔒 Verrouiller les notes</button>}
-          {verrouillees && <button type="button" className="btn discret" onClick={() => window.confirm('Déverrouiller les notes ? Elles seront recalculées (ajustements manuels perdus).') && executer(async () => { await verrouillerNotes(ev.id, false); await recalculerEvaluation(ev.id); afficher('Notes déverrouillées'); })}>🔓 Déverrouiller</button>}
+          <button type="button" className="btn" disabled={enCours} onClick={() => executer(async () => { await recalculerEvaluation(ev.id); afficher('Notes recalculées'); })}><RefreshCw size={18} aria-hidden />Recalculer</button>
+          {ev.statut === 'cloturee' && !verrouillees && <button type="button" className="btn orange" onClick={() => window.confirm('Verrouiller toutes les notes ? Elles ne seront plus recalculées.') && executer(async () => { await verrouillerNotes(ev.id, true); afficher('Notes verrouillées'); })}><Lock size={18} aria-hidden />Verrouiller les notes</button>}
+          {verrouillees && <button type="button" className="btn discret" onClick={() => window.confirm('Déverrouiller les notes ? Elles seront recalculées (ajustements manuels perdus).') && executer(async () => { await verrouillerNotes(ev.id, false); await recalculerEvaluation(ev.id); afficher('Notes déverrouillées'); })}><LockOpen size={18} aria-hidden />Déverrouiller</button>}
           {ev.statut !== 'cloturee' && <span className="muet petit">Le verrouillage est proposé à la clôture.</span>}
         </div>
       )}
       {exportable && (
         <div className="ligne" style={{ marginBottom: 10 }}>
-          <button type="button" className="btn" onClick={() => executer(() => pdfIndividuels(donneesExport))}>📄 PDF individuels</button>
-          <button type="button" className="btn" onClick={() => executer(() => pdfSynthese(donneesExport))}>📄 PDF de synthèse</button>
-          <button type="button" className="btn" onClick={() => executer(() => exporterExcel(donneesExport))}>📊 Excel</button>
+          <button type="button" className="btn" onClick={() => executer(() => pdfIndividuels(donneesExport))}><FileText size={18} aria-hidden />PDF individuels</button>
+          <button type="button" className="btn" onClick={() => executer(() => pdfSynthese(donneesExport))}><FileText size={18} aria-hidden />PDF de synthèse</button>
+          <button type="button" className="btn" onClick={() => executer(() => exporterExcel(donneesExport))}><Sheet size={18} aria-hidden />Excel</button>
         </div>
       )}
 
@@ -158,7 +159,7 @@ export default function BilanEvaluation() {
                   <tr key={e.id}>
                     <td><Link to={`/eleves/${e.id}`}>{e.nom} {e.prenom}</Link></td>
                     {competences.map((c) => { const s = r?.scoresCompetences?.[c.id]; return <td key={c.id} className={classeNiveau(s?.niveau)}>{s?.niveau || '—'}{s ? <span className="muet petit"> ({String(s.pourcentage).replace('.', ',')} %)</span> : ''}</td>; })}
-                    <td><strong>{r ? fNote(r.note, ev.noteMax) : '—'}</strong>{r?.verrouille && ' 🔒'}{r?.ajusteManuellement && <div className="petit muet">ajustée : {r.motifAjustement}</div>}{r?.motif && !r.ajusteManuellement && <div className="petit muet">{r.motif}</div>}</td>
+                    <td><strong>{r ? fNote(r.note, ev.noteMax) : '—'}</strong>{r?.verrouille && <Lock size={14} aria-label="Note verrouillée" style={{ marginLeft: 4, verticalAlign: '-2px' }} />}{r?.ajusteManuellement && <div className="petit muet">ajustée : {r.motifAjustement}</div>}{r?.motif && !r.ajusteManuellement && <div className="petit muet">{r.motif}</div>}</td>
                     {ecriture && <td>{r && <button type="button" className="btn discret" onClick={() => { setAjuste(r.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Ajuster</button>}</td>}
                   </tr>
                 ))}
@@ -172,7 +173,7 @@ export default function BilanEvaluation() {
             </select>
             {lignes.map(({ e, r }) => (
               <div key={e.id} className="carte">
-                <div className="ligne entre"><Link to={`/eleves/${e.id}`}><strong>{e.nom} {e.prenom}</strong></Link><strong>{r ? fNote(r.note, ev.noteMax) : '—'}{r?.verrouille && ' 🔒'}</strong></div>
+                <div className="ligne entre"><Link to={`/eleves/${e.id}`}><strong>{e.nom} {e.prenom}</strong></Link><strong>{r ? fNote(r.note, ev.noteMax) : '—'}{r?.verrouille && <Lock size={14} aria-label="Note verrouillée" style={{ marginLeft: 4, verticalAlign: '-2px' }} />}</strong></div>
                 <div className="ligne" style={{ gap: 6, marginTop: 6 }}>
                   {competences.map((c) => { const s = r?.scoresCompetences?.[c.id]; return <span key={c.id} className={`badge ${classeNiveau(s?.niveau)}`} style={{ color: 'var(--texte-fort)' }}>{c.nom} : {s?.niveau || '—'}</span>; })}
                 </div>

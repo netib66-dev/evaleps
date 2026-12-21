@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Plus, Upload } from 'lucide-react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { useListe, useUtilisateur, useAction } from '../../outils/useDonnees.js';
 import { creer } from '../../../lib/accesDonnees.js';
@@ -41,7 +42,7 @@ export default function ListeClasses() {
     <div>
       <div className="ligne entre">
         <h1>Mes classes</h1>
-        {u.role === 'enseignant' && !formulaire && <button type="button" className="btn principal-btn" onClick={() => setParams({ nouvelle: '1' })}>➕ Nouvelle classe</button>}
+        {u.role === 'enseignant' && !formulaire && <button type="button" className="btn principal-btn" onClick={() => setParams({ nouvelle: '1' })}><Plus size={18} aria-hidden />Nouvelle classe</button>}
       </div>
 
       {formulaire && (
@@ -68,7 +69,7 @@ export default function ListeClasses() {
           {annees.map((a) => <option key={a} value={a}>{a}</option>)}
         </select>
         <label className="case"><input type="checkbox" checked={archivees} onChange={(e) => setArchivees(e.target.checked)} />Afficher les classes archivées</label>
-        {u.role === 'enseignant' && <Link className="btn" to="/import">📥 Importer des élèves</Link>}
+        {u.role === 'enseignant' && <Link className="btn" to="/import"><Upload size={18} aria-hidden />Importer des élèves</Link>}
       </div>
 
       {visibles.length === 0 && <div className="vide">Aucune classe. {u.role === 'enseignant' && 'Créez une classe ou importez un fichier d’élèves.'}</div>}

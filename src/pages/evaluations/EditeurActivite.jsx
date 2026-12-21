@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Plus } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useEnregistrement, useListe, useUtilisateur, useAction, useToast } from '../../outils/useDonnees.js';
 import { creer, modifier, supprimer, lister } from '../../../lib/accesDonnees.js';
@@ -132,7 +133,7 @@ function BlocCompetence({ competence, criteres, pourcentage, lectureSeule, gliss
           </li>
         ))}
       </ul>
-      {!lectureSeule && <button type="button" className="btn" style={{ marginTop: 8 }} onClick={ajouter}>➕ Critère</button>}
+      {!lectureSeule && <button type="button" className="btn" style={{ marginTop: 8 }} onClick={ajouter}><Plus size={18} aria-hidden />Critère</button>}
     </div>
   );
 }
@@ -185,7 +186,7 @@ export default function EditeurActivite() {
         <button type="button" className="btn principal-btn" onClick={() => executer(async () => {
           const n = (await lister('Competence', { activiteId: activite.id })).length;
           await creer('Competence', { activiteId: activite.id, nom: `Compétence ${n + 1}`, description: '', poids: 1, ordre: n + 1 });
-        })}>➕ Compétence</button>
+        })}><Plus size={18} aria-hidden />Compétence</button>
       )}
       <Toast toast={toast} fermer={fermer} />
     </div>

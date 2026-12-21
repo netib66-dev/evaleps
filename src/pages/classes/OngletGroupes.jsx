@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Plus, Shuffle } from 'lucide-react';
 import { useListe, useAction, useToast } from '../../outils/useDonnees.js';
 import { creer, modifier, supprimer } from '../../../lib/accesDonnees.js';
 import { genererGroupesAleatoires, deplacerEleve } from '../../../lib/groupes.js';
@@ -90,8 +91,8 @@ export default function OngletGroupes({ classe, ecriture }) {
             <select value={usage} onChange={(e) => setUsage(e.target.value)}>{usages.map((x) => <option key={x}>{x}</option>)}</select>
           </label>
         )}
-        {ecriture && <button type="button" className="btn" onClick={() => setNouveau({ nom: '', usage: usage || '' })}>➕ Groupe</button>}
-        {ecriture && <button type="button" className="btn principal-btn" onClick={() => setAleatoire({ usage: usage || 'Équipes', critere: 'nbGroupes', valeur: 4, equilibrer: true })}>🎲 Groupes aléatoires</button>}
+        {ecriture && <button type="button" className="btn" onClick={() => setNouveau({ nom: '', usage: usage || '' })}><Plus size={18} aria-hidden />Groupe</button>}
+        {ecriture && <button type="button" className="btn principal-btn" onClick={() => setAleatoire({ usage: usage || 'Équipes', critere: 'nbGroupes', valeur: 4, equilibrer: true })}><Shuffle size={18} aria-hidden />Groupes aléatoires</button>}
       </div>
       {erreur && <div className="message erreur">{erreur}</div>}
 

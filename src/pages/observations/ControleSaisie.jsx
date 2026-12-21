@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Mic, Pencil } from 'lucide-react';
 import ChampTemps from '../../composants/ChampTemps.jsx';
 import { ChronoIndividuel } from './Chronos.jsx';
 
@@ -54,9 +55,9 @@ function ZoneTexte({ valeur, changer, label }) {
     <div>
       <textarea aria-label={label} value={texte} onChange={(e) => setTexte(e.target.value)} onBlur={() => enregistrer(texte)} />
       <div className="ligne" style={{ marginTop: 6, gap: 6 }}>
-        {Reconnaissance && <button type="button" className={`btn ${ecoute ? 'orange' : ''}`} onClick={dicter}>🎤 {ecoute ? 'Arrêter' : 'Dicter'}</button>}
+        {Reconnaissance && <button type="button" className={`btn ${ecoute ? 'orange' : ''}`} onClick={dicter}><Mic size={18} aria-hidden />{ecoute ? 'Arrêter' : 'Dicter'}</button>}
         {rapides.map((c) => <button key={c} type="button" className="btn" style={{ minHeight: 44, fontWeight: 600 }} onClick={() => ajouter(c)}>{c}</button>)}
-        <button type="button" className="btn discret petit" onClick={() => setEdition(!edition)}>✏️ Modifier la liste</button>
+        <button type="button" className="btn discret petit" onClick={() => setEdition(!edition)}><Pencil size={18} aria-hidden />Modifier la liste</button>
       </div>
       {edition && (
         <label className="champ" style={{ marginTop: 8 }}><span>Commentaires rapides (un par ligne)</span>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Plus } from 'lucide-react';
 import { NIVEAUX_ECHELLE_DEFAUT, pointsDepuisValeur, pointsMaxCritere, TYPES_NUMERIQUES } from '../../../lib/bareme.js';
 import { lireTemps } from '../../../lib/temps.js';
 import ChampTemps from '../../composants/ChampTemps.jsx';
@@ -30,7 +31,7 @@ function Paliers({ critere, paliers, changer }) {
           </tbody>
         </table>
       </div>
-      <button type="button" className="btn" style={{ marginTop: 8 }} onClick={() => changer([...liste, { de: liste.at(-1)?.a ?? 0, a: '', points: 0 }])}>➕ Ligne</button>
+      <button type="button" className="btn" style={{ marginTop: 8 }} onClick={() => changer([...liste, { de: liste.at(-1)?.a ?? 0, a: '', points: 0 }])}><Plus size={18} aria-hidden />Ligne</button>
     </div>
   );
 }
@@ -77,7 +78,7 @@ export default function EditeurBareme({ critere, changer, lectureSeule }) {
               <button type="button" className="btn discret danger" aria-label="Supprimer le niveau" onClick={() => maj({ niveaux: tous.filter((_, j) => j !== i) })}>✕</button>
             </div>
           ))}
-          <button type="button" className="btn" onClick={() => { const t = b.niveaux || NIVEAUX_ECHELLE_DEFAUT; maj({ niveaux: [...t, { libelle: `Niveau ${t.length + 1}`, points: (t.at(-1)?.points ?? 0) + 1 }] }); }}>➕ Niveau</button>
+          <button type="button" className="btn" onClick={() => { const t = b.niveaux || NIVEAUX_ECHELLE_DEFAUT; maj({ niveaux: [...t, { libelle: `Niveau ${t.length + 1}`, points: (t.at(-1)?.points ?? 0) + 1 }] }); }}><Plus size={18} aria-hidden />Niveau</button>
         </div>
       )}
       {numerique && (

@@ -1,4 +1,5 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Upload } from 'lucide-react';
 import { useEnregistrement, useUtilisateur, useAction } from '../../outils/useDonnees.js';
 import { accesClasse, peutEcrireClasse } from '../../../lib/droits.js';
 import { modifier } from '../../../lib/accesDonnees.js';
@@ -43,7 +44,7 @@ export default function FicheClasse() {
           <div className="muet">{classe.niveau} · {classe.anneeScolaire} · <span className="badge">{LIBELLES_ACCES[accesClasse(u, classe)]}</span> {classe.archivee && <span className="badge orange">Archivée (lecture seule)</span>}</div>
         </div>
         <div className="ligne">
-          {ecriture && <Link className="btn" to={`/import?classe=${classe.id}`}>📥 Importer</Link>}
+          {ecriture && <Link className="btn" to={`/import?classe=${classe.id}`}><Upload size={18} aria-hidden />Importer</Link>}
           {proprietaire && (
             <button type="button" className="btn discret" onClick={() => executer(() => modifier('Classe', classe.id, { archivee: !classe.archivee }))}>
               {classe.archivee ? 'Désarchiver' : 'Archiver'}
