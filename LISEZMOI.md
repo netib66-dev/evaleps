@@ -97,3 +97,9 @@ Chaque saisie est écrite dans une file IndexedDB avec un `idClient`, puis envoy
 ## Publication sur GitHub Pages
 
 Le workflow `.github/workflows/pages.yml` lance les tests et la construction à chaque envoi sur `main`, puis publie `dist/`. Pour l’activer : dans le dépôt, **Settings → Pages → Source : GitHub Actions**.
+
+## Mode élève (tablettes, sans serveur)
+
+1. Dans **Observations**, ouvrez l'évaluation en cours puis **Mode élève (tablettes)** et choisissez un code à 4 chiffres.
+2. **Sur cet appareil** : la tablette se verrouille sur l'écran de saisie ; **🔒 Enseignant** + code pour terminer et intégrer les saisies.
+3. **D'autres tablettes** : envoyez le **fichier de séance** ; sur chaque tablette, **Je suis élève** → ouvrir le fichier. À la fin, **🔒 Enseignant** → **Envoyer les saisies**, puis importez les fichiers sur la page Mode élève.

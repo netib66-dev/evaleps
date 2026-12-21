@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { connexion, comptesDemo } from '../../lib/accesDonnees.js';
 import { LIBELLES_ROLES } from '../../lib/droits.js';
 import Installer from '../composants/Installer.jsx';
+import EntreeEleve from './eleve/EntreeEleve.jsx';
 
 export default function Connexion() {
   const [email, setEmail] = useState('');
@@ -15,6 +16,7 @@ export default function Connexion() {
     <main className="contenu" style={{ maxWidth: 520, paddingTop: 40 }}>
       <h1 style={{ fontSize: '2rem' }}>ÉvalEPS</h1>
       <p className="muet">Préparer, conduire et exploiter les évaluations en EPS.</p>
+      <EntreeEleve />
       <div className="message alerte petit">Version de démonstration : connexion par e-mail sans mot de passe, données enregistrées dans ce navigateur. Utilisez uniquement des données fictives.</div>
       <h2>Comptes de démonstration</h2>
       <ul className="liste">

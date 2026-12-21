@@ -8,6 +8,7 @@ import { saisirObservation, annulerSaisie } from '../../../lib/serviceResultats.
 import * as file from '../../../lib/fileSynchro.js';
 import { aujourdhui, valeurObservation, LIBELLES_APTITUDE, LIBELLES_PRESENCE, note as formaterNote } from '../../outils/format.js';
 import ControleSaisie from './ControleSaisie.jsx';
+import { observationsValides } from '../../../lib/modeEleve.js';
 import { ChronoGroupe } from './Chronos.jsx';
 import Onglets from '../../composants/Onglets.jsx';
 import Toast from '../../composants/Toast.jsx';
@@ -61,13 +62,19 @@ export default function Saisie() {
   const statutDuJour = useCallback((eid) => presences.find((p) => p.eleveId === eid)?.statut || 'present', [presences]);
   const notes = useMemo(() => {
     if (!ev) return {};
-    return Object.fromEntries(eleves.map((e) => [e.id, noteFinale(ev, observations.filter((o) => o.eleveId === e.id), e)]));
+    return Object.fromEntries(eleves.map((e) => [e.id, noteFinale(ev, observationsValides(observations.filter((o) => o.eleveId === e.id)), e)]));
   }, [ev, eleves, observations]);
 
   if (chargement) return null;
   if (!ev) return <div className="vide">Évaluation introuvable.</div>;
   const ecriture = classe && peutEcrireClasse(u, classe) && ev.statut === 'en_cours' && u.role !== 'consultation';
 
+  const parEleveObservateur = (eid, kid, essai = 1) => {
+    const o = observations.find((x) => x.eleveId === eid && x.critereId === kid && (Number(x.essai) || 1) === essai);
+    if (!o?.observateurEleveId) return null;
+    const obs = eleves.find((x) => x.id === o.observateurEleveId);
+    return <div className="petit muet" style={{ marginTop: 4 }}>🎓 Saisi par {obs ? `${obs.prenom} ${obs.nom}` : 'un élève'}{o.douteuse ? ' · exclu du calcul' : ''}</div>;
+  };
   const valeurDe = (eid, kid, essai = 1) => observations.find((o) => o.eleveId === eid && o.critereId === kid && (Number(o.essai) || 1) === essai)?.valeur ?? null;
   const grise = (e) => e.aptitude === 'inapte' || ['absent', 'dispense'].includes(statutDuJour(e.id));
   const completion = tauxCompletion(eleves, observations);
@@ -115,6 +122,7 @@ export default function Saisie() {
           <div key={essai} style={{ marginTop: essai > 1 ? 10 : 0 }}>
             {essais > 1 && <div className="petit muet" style={{ fontWeight: 700 }}>Essai {essai}</div>}
             <ControleSaisie critere={k} valeur={valeurDe(e.id, k.id, essai)} cleChrono={`${ev.id}:${e.id}:${k.id}:${essai}`} changer={(v) => saisir([e], k, essai, v)} />
+            {parEleveObservateur(e.id, k.id, essai)}
           </div>
         ))}
       </div>
@@ -254,6 +262,7 @@ export default function Saisie() {
         </div>
       </div>
       {!ecriture && <div className="message alerte">Saisie impossible : {ev.statut !== 'en_cours' ? 'l’évaluation n’est pas en cours.' : 'classe en lecture seule.'}</div>}
+      {ecriture && <Link className="btn plein" style={{ marginBottom: 10 }} to={`/observations/${ev.id}/eleves`}>🎓 Mode élève (tablettes)</Link>}
       <div className="ligne entre">
         <Onglets onglets={[{ cle: 'eleve', libelle: 'Par élève' }, { cle: 'critere', libelle: 'Par critère' }, { cle: 'groupe', libelle: 'Par groupe' }]} actif={mode} changer={setMode} />
         <label className="case petit"><input type="checkbox" checked={notesVisibles} onChange={basculerNotes} />Notes provisoires</label>

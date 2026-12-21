@@ -1,0 +1,221 @@
+import { useMemo, useRef, useState } from 'react';
+import * as modeEleve from '../../../lib/modeEleve.js';
+import * as donnees from '../../../lib/accesDonnees.js';
+import { importerSaisiesEleves } from '../../../lib/serviceResultats.js';
+import { criteresDeCopie } from '../../../lib/bareme.js';
+import { useModeEleve } from '../../outils/useModeEleve.js';
+import { useToast } from '../../outils/useDonnees.js';
+import { envoyerFichier, nomFichier } from '../../outils/fichiers.js';
+import ControleSaisie from '../observations/ControleSaisie.jsx';
+import Toast from '../../composants/Toast.jsx';
+
+const nomComplet = (e) => (e ? `${e.prenom} ${e.nom}` : '');
+
+// ---------------------------------------------------------------- Écran élève
+export default function ModeEleve() {
+  const etat = useModeEleve();
+  const [enseignant, setEnseignant] = useState(false);
+  const [camaradeId, setCamaradeId] = useState(null);
+  const { toast, afficher, fermer } = useToast();
+  const p = etat.paquet;
+  const eleves = p?.eleves || [];
+  const observateur = eleves.find((e) => e.id === etat.observateurId);
+  const criteres = useMemo(() => criteresDeCopie(p?.evaluation?.copieCriteres), [p]);
+
+  if (!p) return null;
+
+  const entete = (
+    <header className="entete" style={{ justifyContent: 'space-between' }}>
+      <span><strong>ÉvalEPS · Mode élève</strong><br /><span className="petit" style={{ opacity: 0.85 }}>{p.classe.nom} · {p.evaluation.nom}</span></span>
+      <button type="button" className="btn petit" style={{ minHeight: 44, background: 'transparent', color: '#fff', borderColor: 'rgba(255,255,255,.5)' }} onClick={() => setEnseignant(true)}>🔒 Enseignant</button>
+    </header>
+  );
+
+  if (enseignant) {
+    return (<div className="mode-eleve">{entete}<main className="contenu" style={{ maxWidth: 640 }}><PanneauEnseignant etat={etat} fermer={() => setEnseignant(false)} /></main></div>);
+  }
+
+  let corps;
+  if (!observateur) {
+    corps = (
+      <div>
+        <h1>Qui es-tu ?</h1>
+        <p className="muet">Touche ton nom pour commencer. Tes saisies seront enregistrées à ton nom.</p>
+        <div className="grille-noms">
+          {eleves.map((e) => (
+            <button key={e.id} type="button" className="btn" onClick={() => { modeEleve.choisirObservateur(e.id); setCamaradeId(null); }}>
+              <span><strong>{e.prenom}</strong> {e.nom}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  } else {
+    const camarades = eleves.filter((e) => e.id !== observateur.id);
+    const valeurDe = (eid, kid, essai = 1) => etat.saisies.find((s) => s.eleveId === eid && s.critereId === kid && s.essai === essai)?.valeur ?? null;
+    const nbSaisis = (eid) => new Set(etat.saisies.filter((s) => s.eleveId === eid && s.valeur !== null && s.valeur !== '').map((s) => s.critereId)).size;
+    const index = camarades.findIndex((e) => e.id === camaradeId);
+    const camarade = camarades[index];
+    const saisir = (k, essai, v) => {
+      try { modeEleve.saisir({ eleveId: camarade.id, critereId: k.id, essai, valeur: v }); afficher('Enregistré'); } catch (err) { afficher(err.message); }
+    };
+
+    corps = (
+      <div>
+        <div className="carte ligne entre" style={{ background: 'var(--bleu-clair)', borderColor: 'var(--bleu-clair)' }}>
+          <span>Observateur : <strong>{nomComplet(observateur)}</strong></span>
+          <button type="button" className="btn discret petit" onClick={() => { if (window.confirm('Changer d’observateur ?')) { modeEleve.choisirObservateur(null); setCamaradeId(null); } }}>Ce n’est pas moi</button>
+        </div>
+
+        {!camarade && (
+          <>
+            <h1>Qui observes-tu ?</h1>
+            <ul className="liste">
+              {camarades.map((e) => (
+                <li key={e.id}>
+                  <button type="button" className="element" onClick={() => { setCamaradeId(e.id); window.scrollTo(0, 0); }}>
+                    <span style={{ flex: 1 }}><strong>{e.prenom}</strong> {e.nom}</span>
+                    <span className={`badge ${nbSaisis(e.id) === criteres.length ? 'vert' : ''}`}>{nbSaisis(e.id)}/{criteres.length}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        {camarade && (
+          <div>
+            <button type="button" className="btn discret" onClick={() => setCamaradeId(null)}>‹ Liste des camarades</button>
+            <h1 style={{ marginTop: 6 }}>{nomComplet(camarade)}</h1>
+            {(p.evaluation.copieCriteres?.competences || []).map((c) => (
+              <section key={c.id}>
+                <h3>{c.nom}</h3>
+                {c.criteres.map((k) => {
+                  const essais = Math.max(1, Number(k.nbEssais) || 1);
+                  return (
+                    <div key={k.id} className="carte">
+                      <strong>{k.libelle}</strong>
+                      {Array.from({ length: essais }, (_, i) => i + 1).map((essai) => (
+                        <div key={essai} style={{ marginTop: 8 }}>
+                          {essais > 1 && <div className="petit muet" style={{ fontWeight: 700 }}>Essai {essai}</div>}
+                          <ControleSaisie critere={k} valeur={valeurDe(camarade.id, k.id, essai)} cleChrono={`eleve:${p.id}:${camarade.id}:${k.id}:${essai}`} changer={(v) => saisir(k, essai, v)} />
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })}
+              </section>
+            ))}
+            <div className="actions-bas" style={{ bottom: 0 }}>
+              <button type="button" className="btn" disabled={index <= 0} onClick={() => { setCamaradeId(camarades[index - 1].id); window.scrollTo(0, 0); }}>‹ Précédent</button>
+              <button type="button" className="btn principal-btn" onClick={() => { const n = camarades[index + 1]; setCamaradeId(n ? n.id : null); window.scrollTo(0, 0); }}>{index < camarades.length - 1 ? 'Suivant ›' : 'Terminé ✓'}</button>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="mode-eleve">
+      {entete}
+      <main className="contenu" style={{ maxWidth: 760, paddingBottom: 100 }}>{corps}</main>
+      <Toast toast={toast} fermer={fermer} />
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Accès enseignant (code à 4 chiffres)
+function PanneauEnseignant({ etat, fermer }) {
+  const [ouvert, setOuvert] = useState(false);
+  const [code, setCode] = useState('');
+  const [message, setMessage] = useState(null);
+  const echecs = useRef({ nombre: 0, jusqua: 0 });
+
+  const valider = async (e) => {
+    e.preventDefault();
+    const maintenant = Date.now();
+    if (echecs.current.jusqua > maintenant) { setMessage(`Trop d’essais. Réessayez dans ${Math.ceil((echecs.current.jusqua - maintenant) / 1000)} s.`); return; }
+    if (await modeEleve.verifierCode(etat.paquet, code)) { setOuvert(true); setMessage(null); echecs.current.nombre = 0; return; }
+    echecs.current.nombre += 1;
+    if (echecs.current.nombre >= 5) { echecs.current = { nombre: 0, jusqua: maintenant + 30000 }; }
+    setCode('');
+    setMessage('Code incorrect.');
+  };
+
+  if (!ouvert) {
+    return (
+      <form className="carte pile" onSubmit={valider} style={{ maxWidth: 360, margin: '20px auto' }}>
+        <h2 style={{ marginTop: 0 }}>Accès enseignant</h2>
+        <label className="champ"><span>Code à 4 chiffres</span>
+          <input type="password" inputMode="numeric" pattern="\d{4}" maxLength={4} autoComplete="off" autoFocus value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} style={{ fontSize: '1.6rem', letterSpacing: 12, textAlign: 'center' }} />
+        </label>
+        {message && <div className="message erreur">{message}</div>}
+        <button type="submit" className="btn principal-btn plein">Valider</button>
+        <button type="button" className="btn plein" onClick={fermer}>Retour au mode élève</button>
+      </form>
+    );
+  }
+  return <ActionsEnseignant etat={etat} fermer={fermer} />;
+}
+
+function ActionsEnseignant({ etat, fermer }) {
+  const [message, setMessage] = useState(null);
+  const [nomTablette, setNomTablette] = useState(etat.tablette?.nom || '');
+  const p = etat.paquet;
+  const nom = (id) => nomComplet(p.eleves.find((e) => e.id === id)) || '—';
+  const parObservateur = Object.entries(etat.saisies.reduce((acc, s) => ({ ...acc, [s.observateurEleveId]: (acc[s.observateurEleveId] || 0) + 1 }), {}));
+  const nonEnvoye = etat.saisies.some((s) => !etat.exporteLe || s.saisieLe > etat.exporteLe);
+
+  const envoyer = async () => {
+    try {
+      modeEleve.nommerTablette(nomTablette);
+      const f = modeEleve.exporterSaisies();
+      const mode = await envoyerFichier(nomFichier('saisies', p.classe.nom, nomTablette || 'tablette', new Date().toISOString().slice(0, 10)), f, 'Saisies ÉvalEPS');
+      setMessage({ type: 'ok', texte: mode === 'partage' ? 'Fichier envoyé.' : 'Fichier téléchargé : transmettez-le à l’enseignant.' });
+    } catch (err) { setMessage({ type: 'erreur', texte: err.message }); }
+  };
+
+  const integrerIci = async () => {
+    try {
+      const u = donnees.utilisateurCourant();
+      if (!u) throw new Error('Aucun enseignant connecté sur cet appareil : utilisez « Envoyer les saisies ».');
+      const evaluation = await donnees.lire('Evaluation', p.evaluation.id);
+      if (!evaluation) throw new Error('Évaluation introuvable sur cet appareil.');
+      const eleves = await donnees.lister('Eleve', { classeId: evaluation.classeId });
+      const observations = await donnees.lister('Observation', { evaluationId: evaluation.id });
+      const plan = modeEleve.planifierImport([modeEleve.exporterSaisies()], { evaluation, eleves, observations });
+      await importerSaisiesEleves(evaluation.id, plan);
+      modeEleve.terminer();
+      window.location.hash = `#/observations/${evaluation.id}/eleves`;
+    } catch (err) { setMessage({ type: 'erreur', texte: err.message }); }
+  };
+
+  const effacer = () => {
+    if (nonEnvoye && !window.confirm('Des saisies n’ont pas été envoyées. Les effacer quand même ?')) return;
+    modeEleve.terminer();
+  };
+
+  return (
+    <div className="pile">
+      <h1>Espace enseignant</h1>
+      <div className="carte">
+        <strong>{etat.saisies.length} saisie{etat.saisies.length > 1 ? 's' : ''}</strong> sur cette tablette
+        {parObservateur.length > 0 && <ul className="petit" style={{ margin: '6px 0 0', paddingLeft: 20 }}>{parObservateur.map(([id, n]) => <li key={id}>{nom(id)} : {n}</li>)}</ul>}
+        {etat.exporteLe && <p className="petit muet" style={{ margin: '6px 0 0' }}>Dernier envoi : {new Date(etat.exporteLe).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}{nonEnvoye ? ' · nouvelles saisies depuis' : ''}</p>}
+      </div>
+      {message && <div className={`message ${message.type === 'ok' ? 'ok' : 'erreur'}`}>{message.texte}</div>}
+
+      {etat.surCetAppareil ? (
+        <button type="button" className="btn principal-btn plein" onClick={integrerIci}>Terminer et intégrer les saisies</button>
+      ) : (
+        <>
+          <label className="champ"><span>Nom de cette tablette (facultatif)</span><input type="text" value={nomTablette} placeholder="Ex. : Tablette 3" onChange={(e) => setNomTablette(e.target.value)} /></label>
+          <button type="button" className="btn principal-btn plein" onClick={envoyer}>📤 Envoyer les saisies</button>
+          <button type="button" className="btn danger plein" onClick={effacer}>Terminer et effacer la séance de cette tablette</button>
+        </>
+      )}
+      <button type="button" className="btn plein" onClick={fermer}>Reprendre le mode élève</button>
+    </div>
+  );
+}

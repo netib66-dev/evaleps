@@ -14,6 +14,9 @@ import NouvelleEvaluation from './pages/evaluations/NouvelleEvaluation.jsx';
 import FicheEvaluation from './pages/evaluations/FicheEvaluation.jsx';
 import ChoixObservation from './pages/observations/ChoixObservation.jsx';
 import Saisie from './pages/observations/Saisie.jsx';
+import PreparerModeEleve from './pages/observations/PreparerModeEleve.jsx';
+import ModeEleve from './pages/eleve/ModeEleve.jsx';
+import { useModeEleve } from './outils/useModeEleve.js';
 import EspaceBilans from './pages/bilans/EspaceBilans.jsx';
 import BilanEvaluation from './pages/bilans/BilanEvaluation.jsx';
 import Utilisateurs from './pages/admin/Utilisateurs.jsx';
@@ -23,6 +26,9 @@ import Confidentialite from './pages/Confidentialite.jsx';
 
 export default function App() {
   const utilisateur = useUtilisateur();
+  const modeEleve = useModeEleve();
+  // Mode élève actif : l'appareil est verrouillé sur l'écran de saisie (sortie avec le code enseignant).
+  if (modeEleve.actif) return <ModeEleve />;
   if (!utilisateur) return <Connexion />;
   const admin = utilisateur.role === 'admin';
   return (
@@ -39,6 +45,7 @@ export default function App() {
         <Route path="/activites/:id" element={<EditeurActivite />} />
         <Route path="/observations" element={<ChoixObservation />} />
         <Route path="/observations/:id" element={<Saisie />} />
+        <Route path="/observations/:id/eleves" element={<PreparerModeEleve />} />
         <Route path="/bilans" element={<EspaceBilans />} />
         <Route path="/bilans/:id" element={<BilanEvaluation />} />
         <Route path="/compte" element={<Compte />} />

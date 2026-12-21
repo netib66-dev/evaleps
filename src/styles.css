@@ -126,3 +126,9 @@ table.tableau th button { all: unset; cursor: pointer; font-weight: 700; }
 .bandeau-maj .maj { background: #fff; color: var(--bleu); }
 .bandeau-maj .plus-tard { background: transparent; color: #dfe9f5; }
 @media (max-width: 420px) { .bandeau-maj { font-size: .9rem; gap: 4px; } .bandeau-maj button { padding: 0 10px; } }
+
+/* Mode élève */
+.mode-eleve .entete { position: sticky; top: 0; z-index: 20; }
+.grille-noms { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.grille-noms .btn { min-height: 64px; font-size: 1.05rem; }
+.mode-eleve .toast { bottom: 90px; }

@@ -27,7 +27,7 @@ Journal n──1 Utilisateur
 | Competence | activiteId, nom, description, poids, ordre |
 | Critere | competenceId, libelle, typeSaisie (case, echelle, score, temps, distance, nombre, texte), unite, sens (plus_haut, plus_bas), poids, ordre, bareme (JSON), nbEssais, essaiRetenu (meilleur, dernier, moyenne) |
 | Evaluation | nom, activiteId, classeId, dateDebut, dateFin, mode (individuel, collectif), statut (brouillon, en_cours, cloturee), noteMax, pasArrondi, baremesSexues, copieCriteres (JSON) |
-| Observation | evaluationId, eleveId, groupeId, critereId, valeur, essai, commentaire, saisieLe, saisiePar, idClient |
+| Observation | evaluationId, eleveId, groupeId, critereId, valeur, essai, commentaire, saisieLe, saisiePar, idClient, observateurEleveId, tabletteId, douteuse |
 | Resultat | evaluationId, eleveId, note, nonEvaluable, motif, scoresCompetences (JSON), commentaire, calculeLe, verrouille, ajusteManuellement, motifAjustement |
 | Journal | utilisateurId, action, entite, entiteId, details, date |
 
@@ -56,3 +56,11 @@ En mode linéaire, `min` est la valeur qui donne 0 point et `max` celle qui donn
   ]
 }
 ```
+
+## Mode élève (sans serveur)
+
+- **Fichier de séance** (`evaleps-seance`) : évaluation (copie figée des critères), classe, élèves (id, nom, prénom), groupes, empreinte SHA-256 salée du code enseignant. Aucune note, aucun barème chiffré, aucune autre donnée personnelle.
+- **Fichier de saisies** (`evaleps-saisies`) : saisies de la tablette, chacune avec `observateurEleveId` (élève qui a saisi), `tabletteId` et `saisieLe`.
+- À l'import, une saisie ne remplace une observation existante que si elle est plus récente. Un même observateur sur plusieurs tablettes est signalé.
+- `douteuse: true` (tablette exclue) : l'observation reste visible mais ne compte pas dans les notes (`observationsValides`).
+- Sur la tablette, la séance est stockée sous `evaleps:eleve:v1` et effacée à la fin (« Terminer »).
