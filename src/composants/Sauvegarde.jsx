@@ -1,0 +1,105 @@
+import { useState } from 'react';
+import * as sv from '../../lib/sauvegarde.js';
+import { exporterTout, restaurer, restaurationAnnulable, annulerRestauration, utilisateurCourant } from '../../lib/accesDonnees.js';
+import { envoyerFichier, nomFichier } from '../outils/fichiers.js';
+
+const CLE_DERNIERE = 'evaleps:derniereSauvegarde:v1';
+const date = (iso) => new Date(iso).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
+const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+const texteResume = (r) => [pluriel(r.classes, 'classe'), pluriel(r.eleves, 'élève'), pluriel(r.evaluations, 'évaluation'), pluriel(r.observations, 'observation')].join(' · ');
+
+export default function Sauvegarde() {
+  const [motDePasse, setMotDePasse] = useState('');
+  const [message, setMessage] = useState(null);
+  const [occupe, setOccupe] = useState(false);
+  const [derniere, setDerniere] = useState(() => localStorage.getItem(CLE_DERNIERE));
+  const [fichier, setFichier] = useState(null); // { texte, entete }
+  const [mdpRestauration, setMdpRestauration] = useState('');
+  const [annulable, setAnnulable] = useState(() => restaurationAnnulable());
+
+  const agir = async (fn) => {
+    setOccupe(true); setMessage(null);
+    try { await fn(); } catch (e) { setMessage({ type: 'erreur', texte: e.message }); } finally { setOccupe(false); }
+  };
+
+  const sauvegarder = () => agir(async () => {
+    const donnees = await exporterTout();
+    const f = await sv.creerSauvegarde(donnees, { auteur: utilisateurCourant(), motDePasse });
+    const jour = new Date().toISOString().slice(0, 10);
+    const mode = await envoyerFichier(nomFichier('sauvegarde', 'evaleps', jour), f, 'Sauvegarde ÉvalEPS');
+    const maintenant = new Date().toISOString();
+    localStorage.setItem(CLE_DERNIERE, maintenant); setDerniere(maintenant);
+    setMotDePasse('');
+    setMessage({ type: 'ok', texte: `Sauvegarde ${mode === 'partage' ? 'envoyée' : 'téléchargée'} (${texteResume(f.resume)})${f.chiffre ? ', protégée par mot de passe' : ''}. Rangez-la en lieu sûr (clé USB, espace de l’ENT…).` });
+  });
+
+  const choisir = (f) => agir(async () => {
+    setFichier(null); setMdpRestauration('');
+    if (!f) return;
+    if (f.size > 20 * 1024 * 1024) throw new Error('Fichier trop volumineux.');
+    const texte = await f.text();
+    setFichier({ texte, entete: sv.lireEntete(texte), nom: f.name });
+  });
+
+  const lancerRestauration = () => agir(async () => {
+    const { donnees } = await sv.ouvrirSauvegarde(fichier.texte, { motDePasse: mdpRestauration });
+    if (!window.confirm('Restaurer cette sauvegarde ? Les éléments de la sauvegarde remplaceront ceux qui portent le même identifiant ; le reste est conservé. Vous pourrez annuler juste après.')) return;
+    const b = await restaurer(donnees);
+    setFichier(null); setMdpRestauration(''); setAnnulable(restaurationAnnulable());
+    setMessage({ type: 'ok', texte: `Restauration terminée : ${pluriel(b.ajoutes, 'élément')} ajouté${b.ajoutes > 1 ? 's' : ''}, ${b.remplaces} remplacé${b.remplaces > 1 ? 's' : ''}${b.ignores ? `, ${b.ignores} ignoré${b.ignores > 1 ? 's' : ''} (vous n’avez pas les droits nécessaires)` : ''}.` });
+  });
+
+  const annuler = () => agir(async () => {
+    if (!window.confirm('Revenir aux données d’avant la dernière restauration ?')) return;
+    await annulerRestauration();
+    setAnnulable(null);
+    setMessage({ type: 'ok', texte: 'Restauration annulée : les données d’avant sont revenues.' });
+  });
+
+  const ancienne = !derniere || Date.now() - Date.parse(derniere) > 14 * 864e5;
+
+  return (
+    <details className="carte" data-sauvegarde>
+      <summary style={{ cursor: 'pointer', minHeight: 40, fontWeight: 700 }}>💾 Sauvegarder / restaurer mes données</summary>
+      <div className="pile" style={{ marginTop: 10 }}>
+        <p className="petit muet" style={{ margin: 0 }}>Vos données sont enregistrées dans ce navigateur, sur cet appareil seulement. Une sauvegarde les protège (navigateur effacé, appareil perdu) et permet de les retrouver sur un autre appareil.</p>
+        <p className={`petit ${ancienne ? '' : 'muet'}`} style={{ margin: 0, color: ancienne ? '#8a5a00' : undefined }}>
+          {derniere ? `Dernière sauvegarde sur cet appareil : ${date(derniere)}.` : 'Aucune sauvegarde faite depuis cet appareil.'}{ancienne ? ' Pensez à en faire une.' : ''}
+        </p>
+
+        <h3 style={{ margin: '6px 0 0' }}>Sauvegarder</h3>
+        <label className="champ"><span>Mot de passe de la sauvegarde (conseillé, 8 caractères minimum)</span>
+          <input type="password" autoComplete="new-password" value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} placeholder="Laisser vide pour ne pas protéger" />
+        </label>
+        <p className="petit muet" style={{ margin: 0 }}>Le fichier contient les noms et les notes de vos élèves : protégez-le par un mot de passe, surtout sur une clé USB ou par e-mail. Sans ce mot de passe, la sauvegarde ne pourra pas être rouverte.</p>
+        <button type="button" className="btn principal-btn plein" disabled={occupe} onClick={sauvegarder}>💾 Sauvegarder mes données</button>
+
+        <h3 style={{ margin: '6px 0 0' }}>Restaurer</h3>
+        <label className="btn plein" style={{ cursor: 'pointer' }}>
+          📂 Choisir un fichier de sauvegarde
+          <input type="file" accept=".json,application/json" hidden onChange={(e) => { choisir(e.target.files[0]); e.target.value = ''; }} />
+        </label>
+        {fichier && (
+          <div className="pile">
+            <div className="message info">
+              <strong>{fichier.nom}</strong><br />
+              Sauvegarde du {date(fichier.entete.creeLe)} · {texteResume(fichier.entete.resume || {})}{fichier.entete.chiffre ? ' · 🔒 protégée' : ''}
+            </div>
+            {fichier.entete.chiffre && (
+              <label className="champ"><span>Mot de passe de la sauvegarde</span>
+                <input type="password" autoComplete="off" value={mdpRestauration} onChange={(e) => setMdpRestauration(e.target.value)} />
+              </label>
+            )}
+            <div className="ligne">
+              <button type="button" className="btn principal-btn" disabled={occupe || (fichier.entete.chiffre && !mdpRestauration)} onClick={lancerRestauration}>Restaurer</button>
+              <button type="button" className="btn" onClick={() => setFichier(null)}>Annuler</button>
+            </div>
+          </div>
+        )}
+        {annulable && <button type="button" className="btn plein" disabled={occupe} onClick={annuler}>↩️ Annuler la restauration du {date(annulable)}</button>}
+        <p className="petit muet" style={{ margin: 0 }}>Sur un autre appareil : connectez-vous avec la même adresse e-mail, puis restaurez. Les classes, élèves, évaluations et notes s’ajoutent à celles déjà présentes.</p>
+        {message && <div className={`message ${message.type === 'ok' ? 'ok' : 'erreur'}`} role="status">{message.texte}</div>}
+      </div>
+    </details>
+  );
+}

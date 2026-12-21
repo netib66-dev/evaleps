@@ -124,3 +124,13 @@ Fonctionnement :
 - le serveur ne reçoit **aucun nom** : seulement des identifiants (élève, critère, tablette) et des valeurs. Les tables sont fermées (RLS sans règle) ; tout passe par des fonctions qui vérifient le secret.
 
 Un projet gratuit Supabase se met en pause après 7 jours sans activité : relancez-le depuis le tableau de bord Supabase. Le QR code et le fichier restent utilisables sans wifi.
+
+## Sauvegarder / restaurer mes données
+
+Les données sont enregistrées dans le navigateur, sur un seul appareil. Dans **Mon compte → 💾 Sauvegarder / restaurer mes données** :
+
+- **Sauvegarder** : produit un fichier `sauvegarde-evaleps-AAAA-MM-JJ.json` avec toutes les données que vous pouvez consulter (classes, élèves, évaluations, observations, résultats, activités). Un **mot de passe** (8 caractères minimum, conseillé) chiffre le fichier (AES-GCM 256 bits, clé dérivée par PBKDF2). Sans le mot de passe, le fichier ne peut pas être rouvert. Un rappel s’affiche si la dernière sauvegarde a plus de 14 jours.
+- **Restaurer** : sur le même appareil ou sur un autre, connectez-vous avec la **même adresse e-mail** puis choisissez le fichier. Les éléments de la sauvegarde remplacent ceux qui ont le même identifiant ; le reste est conservé. Les comptes sont reconnus par leur e-mail. Les règles d’accès s’appliquent : un élément que vous n’avez pas le droit d’écrire est ignoré, et un compte ajouté ne reçoit jamais le rôle administrateur.
+- **Annuler la restauration** : une copie des données d’avant est gardée jusqu’à la restauration suivante.
+
+Le rôle Consultation n’a pas accès à la sauvegarde. Le fichier contient des données personnelles d’élèves : protégez-le par un mot de passe et rangez-le dans un espace validé par l’établissement.
