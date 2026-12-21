@@ -1,0 +1,73 @@
+import { useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useListe, useUtilisateur, useAction } from '../../outils/useDonnees.js';
+import { peutEcrireClasse } from '../../../lib/droits.js';
+import { creerEvaluation } from '../../../lib/serviceReferentiel.js';
+import { aujourdhui } from '../../outils/format.js';
+
+export default function NouvelleEvaluation() {
+  const u = useUtilisateur();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const { donnees: classesToutes } = useListe('Classe', { archivee: false });
+  const { donnees: activites } = useListe('Activite');
+  const classes = classesToutes.filter((c) => peutEcrireClasse(u, c));
+  const [f, setF] = useState({
+    classeId: params.get('classe') || '', activiteId: '', nom: '', dateDebut: aujourdhui(), dateFin: aujourdhui(),
+    mode: 'individuel', noteMax: 20, pasArrondi: 0.5, baremesSexues: false,
+  });
+  const { erreur, executer, enCours } = useAction();
+  if (u.role !== 'enseignant') return <div className="vide">Réservé aux enseignants.</div>;
+
+  const nomParDefaut = () => {
+    const a = activites.find((x) => x.id === f.activiteId)?.nom;
+    const c = classes.find((x) => x.id === f.classeId)?.nom;
+    return [a, c].filter(Boolean).join(' – ');
+  };
+
+  const valider = (e) => {
+    e.preventDefault();
+    executer(async () => {
+      const ev = await creerEvaluation({ ...f, nom: f.nom.trim() || nomParDefaut(), noteMax: Number(f.noteMax), pasArrondi: Number(f.pasArrondi) });
+      navigate(`/evaluations/${ev.id}`);
+    });
+  };
+
+  return (
+    <form onSubmit={valider} style={{ maxWidth: 720 }}>
+      <p className="petit"><Link to="/evaluations">‹ Mes évaluations</Link></p>
+      <h1>Nouvelle évaluation</h1>
+      <div className="carte">
+        <label className="champ"><span>Classe</span>
+          <select required value={f.classeId} onChange={(e) => setF({ ...f, classeId: e.target.value })}>
+            <option value="">Choisir…</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.nom} ({c.anneeScolaire})</option>)}
+          </select>
+        </label>
+        <label className="champ"><span>Activité</span>
+          <select required value={f.activiteId} onChange={(e) => setF({ ...f, activiteId: e.target.value })}>
+            <option value="">Choisir…</option>
+            {activites.map((a) => <option key={a.id} value={a.id}>{a.nom}{a.enseignantId !== u.id ? ' (modèle)' : ''}</option>)}
+          </select>
+        </label>
+        <label className="champ"><span>Nom</span><input placeholder={nomParDefaut() || 'ex. Demi-fond – évaluation finale'} value={f.nom} onChange={(e) => setF({ ...f, nom: e.target.value })} /></label>
+        <div className="grille">
+          <label className="champ"><span>Début</span><input type="date" required value={f.dateDebut} onChange={(e) => setF({ ...f, dateDebut: e.target.value })} /></label>
+          <label className="champ"><span>Fin</span><input type="date" required min={f.dateDebut} value={f.dateFin} onChange={(e) => setF({ ...f, dateFin: e.target.value })} /></label>
+          <label className="champ"><span>Mode</span>
+            <select value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value })}><option value="individuel">Individuel</option><option value="collectif">Collectif (par groupes)</option></select>
+          </label>
+          <label className="champ"><span>Note maximale</span><input type="number" min="1" step="any" value={f.noteMax} onChange={(e) => setF({ ...f, noteMax: e.target.value })} /></label>
+          <label className="champ"><span>Arrondi</span>
+            <select value={f.pasArrondi} onChange={(e) => setF({ ...f, pasArrondi: e.target.value })}>
+              <option value={0.01}>Au centième</option><option value={0.1}>Au dixième</option><option value={0.25}>Au quart de point</option><option value={0.5}>Au demi-point</option><option value={1}>Au point</option>
+            </select>
+          </label>
+        </div>
+        <label className="case"><input type="checkbox" checked={f.baremesSexues} onChange={(e) => setF({ ...f, baremesSexues: e.target.checked })} />Appliquer les barèmes différenciés filles / garçons</label>
+        <p className="muet petit">Les critères et barèmes de l’activité sont copiés dans l’évaluation : modifier l’activité ensuite ne changera pas les notes de cette évaluation.</p>
+      </div>
+      {erreur && <div className="message erreur">{erreur}</div>}
+      <div className="actions-bas"><button className="btn vert" type="submit" disabled={enCours}>Créer l’évaluation</button></div>
+    </form>
+  );
+}

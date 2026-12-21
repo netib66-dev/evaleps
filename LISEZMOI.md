@@ -1,0 +1,99 @@
+# ÉvalEPS
+
+Application web responsive pour les enseignants d’EPS : préparer, conduire et exploiter les évaluations (ordinateur, tablette, smartphone). Interface en français.
+
+> **Version de démonstration.** Les données sont enregistrées dans le navigateur (localStorage) et la connexion se fait par e-mail, sans mot de passe. Utilisez uniquement des données fictives. Pour un usage réel, branchez un vrai back-end avec authentification (voir [docs/migration.md](docs/migration.md)).
+
+## Lancer l’application
+
+```bash
+npm install
+npm run dev        # développement : http://localhost:5173
+npm test           # tests unitaires des fonctions de /lib
+npm run build      # version statique dans dist/ (hébergeable sur GitHub Pages)
+```
+
+Comptes de démonstration (écran de connexion) :
+
+| Compte | Profil | Ce qu’il voit |
+|---|---|---|
+| admin@demo.fr | Administrateur | tout ; utilisateurs, réattribution des classes, journal, suppression d’une année |
+| prof@demo.fr | Enseignant | ses classes 4e B et 3e A, l’activité Demi-fond, 3 évaluations |
+| collegue@demo.fr | Enseignant | la 3e A en lecture seule (partagée) ; le modèle Demi-fond |
+| coord@demo.fr | Consultation | les bilans de la 4e B (lecture seule, sans observations détaillées ni exports) |
+
+L’administrateur peut réinitialiser les données de démonstration depuis « Mon compte ».
+
+## Structure des dossiers
+
+```
+lib/                      logique métier, sans interface
+  bareme.js               calcul des points, des compétences et de la note finale
+  statistiques.js         moyenne, médiane, écart-type, histogramme, réussite, progression
+  importCsv.js            décodage, séparateur, colonnes, anomalies, plan d'import
+  resultats.js            résultats d'une évaluation, taux de complétion
+  groupes.js              groupes aléatoires, déplacement d'un élève
+  temps.js, arrondi.js    temps mm:ss,cc et arrondi au pas
+  droits.js               règles d'accès par profil
+  accesDonnees.js         SEUL module qui lit et écrit les données
+  fileSynchro.js          file locale (IndexedDB) des saisies, envoi au retour du réseau
+  serviceResultats.js     observations -> résultats, verrouillage, ajustements
+  serviceReferentiel.js   activités, duplication, création et statuts des évaluations
+  serviceConfidentialite.js  archivage, suppression d'une année, export d'un élève
+  exports.js              PDF (jsPDF) et Excel (SheetJS) générés dans le navigateur
+  donneesFictives.js      jeu de démonstration (élèves aux noms inventés)
+  tests/                  tests unitaires (Vitest)
+src/
+  App.jsx                 routes
+  composants/             navigation, recherche globale, graphiques, champs communs
+  pages/                  un dossier par espace : classes, evaluations, observations, bilans, admin
+  outils/                 crochets React (useListe…) et formatage d'affichage
+docs/
+  modele-donnees.md       entités, champs et relations
+  migration.md            quitter le stockage local pour un back-end
+```
+
+Règles d’architecture :
+
+- Les calculs sont dans `/lib` et ne dépendent pas de l’interface.
+- Les écrans n’accèdent aux données que par `lib/accesDonnees.js` (directement ou via les `service*.js`).
+- Les noms d’entités, de champs, de fichiers et de fonctions sont en français, sans accents.
+
+## Entités
+
+Utilisateur, Etablissement, Classe, Eleve, Groupe, Seance, Presence, Activite, Competence, Critere, Evaluation, Observation, Resultat, Journal. Détail des champs dans [docs/modele-donnees.md](docs/modele-donnees.md).
+
+## Règles d’accès
+
+Appliquées dans `accesDonnees.js` à chaque lecture et écriture (`lib/droits.js`), pas seulement en masquant des boutons.
+
+| Profil | Peut faire | Ne peut pas faire |
+|---|---|---|
+| Administrateur | tout : utilisateurs et rôles, toutes les classes, réattribuer une classe, journal | — |
+| Enseignant | tout sur ses classes et celles partagées en modification ; lecture des classes partagées en lecture ; ses activités ; lecture des activités modèles | voir les classes des autres sans partage ; réattribuer une classe |
+| Consultation | lire les classes partagées avec lui : élèves, groupes, évaluations, résultats | saisir, modifier, voir les observations détaillées, exporter |
+
+Le Journal enregistre les suppressions, partages, ajustements de notes, verrouillages, réouvertures, réattributions, changements de rôle, archivages et exports de données d’élève.
+
+## Calcul des notes
+
+- Points d’un critère selon son barème : case à cocher, échelle de niveaux, paliers ou linéaire (score, temps, distance, nombre), barèmes filles / garçons si l’évaluation les active. Essais multiples : meilleur, dernier ou moyenne.
+- Score d’une compétence : moyenne pondérée des critères observés (points / points max), avec un niveau : Non atteint < 25 % ≤ Partiellement < 50 % ≤ Atteint < 75 % ≤ Dépassé.
+- Note finale : moyenne pondérée des compétences, ramenée à la note maximale et arrondie au pas choisi.
+- Un critère non observé est exclu (il ne vaut pas zéro). Si moins de 50 % du poids total est observé, la note est « Non évaluable ». Exceptions : un élève en aptitude partielle est noté sur les critères observés ; un élève inapte est « Non évaluable ».
+- Les observations qualitatives (texte) n’entrent pas dans la note.
+- Le calcul utilise toujours la copie des critères figée dans l’évaluation (`copieCriteres`).
+
+## Saisie hors ligne
+
+Chaque saisie est écrite dans une file IndexedDB avec un `idClient`, puis envoyée. En cas d’échec ou hors réseau, elle repart au retour de la connexion (et toutes les 15 s). L’indicateur de l’écran Observations est vert (enregistré), orange (en attente) ou rouge (erreur). Il propose aussi « Simuler le mode hors ligne » pour tester. **Testez la saisie dans un gymnase avant une vraie évaluation.**
+
+## Limites connues
+
+- Pas de vrai serveur ni de vrai mot de passe : données locales au navigateur.
+- La dictée vocale dépend du navigateur (Chrome, Edge, Safari récents).
+- Pas encore de mode « application installable » (PWA) : la page doit avoir été ouverte en ligne une première fois.
+
+## Publication sur GitHub Pages
+
+Le workflow `.github/workflows/pages.yml` lance les tests et la construction à chaque envoi sur `main`, puis publie `dist/`. Pour l’activer : dans le dépôt, **Settings → Pages → Source : GitHub Actions**.

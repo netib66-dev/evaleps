@@ -1,0 +1,58 @@
+# Modèle de données
+
+Chaque enregistrement a `id`, `dateCreation` et `enseignantId` (propriétaire), ajoutés par `accesDonnees.creer`. `modifieLe` est ajouté à chaque modification.
+
+```
+Etablissement 1──n Classe 1──n Eleve
+                     │  1──n Groupe (eleveIds)
+                     │  1──n Seance 1──n Presence n──1 Eleve
+                     │  1──n Evaluation n──1 Activite
+                     │          │ 1──n Observation n──1 Eleve, n──1 Critere (dans copieCriteres)
+                     │          │ 1──n Resultat    n──1 Eleve
+Activite 1──n Competence 1──n Critere
+Utilisateur : propriétaire (enseignantId) et partages (partageModificationIds, partageLectureIds)
+Journal n──1 Utilisateur
+```
+
+| Entité | Champs |
+|---|---|
+| Utilisateur | email, nom, role (admin, enseignant, consultation) |
+| Etablissement | nom, ville, uai |
+| Classe | nom, anneeScolaire, niveau (6e, 5e, 4e, 3e, 2nde, 1re, Tle, autre), etablissementId, enseignantId, partageModificationIds[], partageLectureIds[], archivee |
+| Eleve | idInterne, idExterne, nom, prenom, sexe (F, M, non_renseigne), classeId, groupeId, aptitude (apte, partielle, inapte), actif |
+| Groupe | nom, classeId, eleveIds[], usage |
+| Seance | classeId, date, activiteId, evaluationId, notes |
+| Presence | seanceId, eleveId, statut (present, absent, dispense, retard), commentaire |
+| Activite | nom, champApprentissage (CA1 à CA5), niveau, enseignantId, estModele |
+| Competence | activiteId, nom, description, poids, ordre |
+| Critere | competenceId, libelle, typeSaisie (case, echelle, score, temps, distance, nombre, texte), unite, sens (plus_haut, plus_bas), poids, ordre, bareme (JSON), nbEssais, essaiRetenu (meilleur, dernier, moyenne) |
+| Evaluation | nom, activiteId, classeId, dateDebut, dateFin, mode (individuel, collectif), statut (brouillon, en_cours, cloturee), noteMax, pasArrondi, baremesSexues, copieCriteres (JSON) |
+| Observation | evaluationId, eleveId, groupeId, critereId, valeur, essai, commentaire, saisieLe, saisiePar, idClient |
+| Resultat | evaluationId, eleveId, note, nonEvaluable, motif, scoresCompetences (JSON), commentaire, calculeLe, verrouille, ajusteManuellement, motifAjustement |
+| Journal | utilisateurId, action, entite, entiteId, details, date |
+
+Une Observation est unique pour (evaluationId, eleveId, critereId, essai) : une nouvelle saisie la remplace.
+
+## Format de `bareme`
+
+| typeSaisie | bareme |
+|---|---|
+| case | `{ points }` |
+| echelle | `{ niveaux: [{ libelle, points }] }` |
+| score, temps, distance, nombre | `{ mode: "paliers", paliers: [{ de, a, points }], paliersF, paliersM, distinctsFM }` ou `{ mode: "lineaire", min, max, pointsMax, minF, maxF, minM, maxM, distinctsFM }` |
+| texte | `{}` (pas de points) |
+
+En mode linéaire, `min` est la valeur qui donne 0 point et `max` celle qui donne `pointsMax` (pour un temps, `min` est donc le temps le plus lent). Les temps sont stockés en secondes. `paliersF` / `paliersM` (et `minF`… `maxM`) ne servent que si l’évaluation a `baremesSexues`.
+
+## Format de `copieCriteres`
+
+```json
+{
+  "activite": { "id": "…", "nom": "Demi-fond", "champApprentissage": "CA1" },
+  "figeLe": "2026-12-20T10:00:00.000Z",
+  "competences": [
+    { "id": "…", "nom": "…", "poids": 2, "ordre": 1,
+      "criteres": [ { "id": "…", "libelle": "…", "typeSaisie": "temps", "sens": "plus_bas", "poids": 2, "bareme": { }, "nbEssais": 1, "essaiRetenu": "meilleur" } ] }
+  ]
+}
+```
