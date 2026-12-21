@@ -104,6 +104,8 @@ Le workflow `.github/workflows/pages.yml` lance les tests et la construction à 
 2. **Sur cet appareil** : la tablette se verrouille sur l'écran de saisie ; **🔒 Enseignant** + code pour terminer et intégrer les saisies.
 3. **D'autres tablettes** : affichez le **QR code** et scannez-le avec l'appareil photo de chaque tablette (ÉvalEPS s'ouvre directement en mode élève), ou envoyez le **fichier de séance** ; sur chaque tablette, **Je suis élève** → ouvrir le fichier. À la fin, **🔒 Enseignant** → **Montrer le QR code des saisies**, que vous scannez sur la page Mode élève (**Scanner les QR codes des tablettes**) ; ou **Envoyer les saisies par fichier**, puis importez les fichiers.
 
+**Tablettes partagées entre enseignants** : quand une tablette reçoit le QR code d’une autre séance, elle bascule tout de suite si toutes ses saisies ont été récupérées (QR code des saisies, fichier ou wifi). Sinon, la nouvelle séance est **mise en attente** : la tablette garde la séance en cours et affiche le nombre de saisies non récupérées. L’enseignant concerné tape son code, récupère les saisies puis termine la séance, et la nouvelle séance démarre aussitôt. Le code d’un autre enseignant ne permet pas de les effacer.
+
 Sur les tablettes, le QR code et le fichier de séance, les élèves apparaissent sous la forme **prénom + initiale du nom** (« Zoé B. »). Le nom complet reste uniquement sur l’appareil de l’enseignant.
 
 ## Synchronisation wifi (Supabase, facultative)

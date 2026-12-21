@@ -123,8 +123,22 @@ export default function ModeEleve() {
   return (
     <div className="mode-eleve">
       {entete}
-      <main className="contenu" style={{ maxWidth: 760, paddingBottom: 100 }}>{corps}</main>
+      <main className="contenu" style={{ maxWidth: 760, paddingBottom: 100 }}>{etat.enAttente && <SeanceEnAttente etat={etat} />}{corps}</main>
       <Toast toast={toast} fermer={fermer} />
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Nouvelle séance bloquée par des saisies non récupérées
+function SeanceEnAttente({ etat }) {
+  const n = modeEleve.saisiesNonRecuperees(etat);
+  const a = etat.enAttente, p = etat.paquet;
+  return (
+    <div className="message alerte" role="alert" data-en-attente style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
+      <div>⏳ <strong>Nouvelle séance en attente : {a.classe.nom} · {a.evaluation.nom}.</strong></div>
+      <div>Cette tablette contient encore {n > 0 ? `${n} saisie${n > 1 ? 's' : ''} non récupérée${n > 1 ? 's' : ''}` : 'des saisies'} de {p.classe.nom} · {p.evaluation.nom}.</div>
+      <div>Enseignant de {p.classe.nom} : touchez <strong>🔒 Enseignant</strong>, récupérez les saisies, puis terminez la séance. La nouvelle séance démarrera aussitôt.</div>
+      <button type="button" className="btn petit" style={{ alignSelf: 'flex-start' }} onClick={() => modeEleve.abandonnerSeanceEnAttente()}>Ignorer la nouvelle séance</button>
     </div>
   );
 }
@@ -183,6 +197,7 @@ function ActionsEnseignant({ etat, synchro, fermer }) {
   const nom = (id) => nomComplet(p.eleves.find((e) => e.id === id)) || '—';
   const parObservateur = Object.entries(etat.saisies.reduce((acc, s) => ({ ...acc, [s.observateurEleveId]: (acc[s.observateurEleveId] || 0) + 1 }), {}));
   const nonEnvoye = etat.saisies.some((s) => !etat.exporteLe || s.saisieLe > etat.exporteLe);
+  const nonRecuperees = modeEleve.saisiesNonRecuperees(etat);
 
   const envoyer = async () => {
     try {
@@ -210,13 +225,13 @@ function ActionsEnseignant({ etat, synchro, fermer }) {
       const observations = await donnees.lister('Observation', { evaluationId: evaluation.id });
       const plan = modeEleve.planifierImport([modeEleve.exporterSaisies()], { evaluation, eleves, observations });
       await importerSaisiesEleves(evaluation.id, plan);
-      modeEleve.terminer();
+      modeEleve.terminer({ suivante: false });
       window.location.hash = `#/observations/${evaluation.id}/eleves`;
     } catch (err) { setMessage({ type: 'erreur', texte: err.message }); }
   };
 
   const effacer = () => {
-    if (nonEnvoye && !window.confirm('Des saisies n’ont pas été envoyées. Les effacer quand même ?')) return;
+    if (nonRecuperees && !window.confirm(`${nonRecuperees} saisie${nonRecuperees > 1 ? 's n’ont' : ' n’a'} pas été récupérée${nonRecuperees > 1 ? 's' : ''}. Effacer quand même ?`)) return;
     modeEleve.terminer();
   };
 
@@ -253,6 +268,7 @@ function ActionsEnseignant({ etat, synchro, fermer }) {
         {synchro?.actif && synchro.exclue && <p className="petit" style={{ margin: '6px 0 0', color: '#b3261e' }}>⚠ Cette tablette a été exclue dans le suivi en direct : ses saisies ne comptent pas dans les notes.</p>}
         {etat.exporteLe && <p className="petit muet" style={{ margin: '6px 0 0' }}>Dernier envoi : {new Date(etat.exporteLe).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}{nonEnvoye ? ' · nouvelles saisies depuis' : ''}</p>}
       </div>
+      {etat.enAttente && <div className="message info">⏳ Nouvelle séance en attente : {etat.enAttente.classe.nom} · {etat.enAttente.evaluation.nom}. Elle démarrera quand vous aurez terminé cette séance.</div>}
       {message && <div className={`message ${message.type === 'ok' ? 'ok' : 'erreur'}`}>{message.texte}</div>}
 
       {etat.surCetAppareil ? (
@@ -262,7 +278,7 @@ function ActionsEnseignant({ etat, synchro, fermer }) {
           <label className="champ"><span>Nom de cette tablette (facultatif)</span><input type="text" value={nomTablette} placeholder="Ex. : Tablette 3" onChange={(e) => setNomTablette(e.target.value)} /></label>
           <button type="button" className="btn principal-btn plein" onClick={montrerQr}>🔳 Montrer le QR code des saisies</button>
           <button type="button" className="btn plein" onClick={envoyer}>📤 Envoyer les saisies par fichier</button>
-          <button type="button" className="btn danger plein" onClick={effacer}>Terminer et effacer la séance de cette tablette</button>
+          <button type="button" className="btn danger plein" onClick={effacer}>{etat.enAttente ? 'Terminer, effacer et passer à la nouvelle séance' : 'Terminer et effacer la séance de cette tablette'}</button>
         </>
       )}
       <button type="button" className="btn plein" onClick={fermer}>Reprendre le mode élève</button>

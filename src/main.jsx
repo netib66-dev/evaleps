@@ -14,8 +14,13 @@ async function ouvrirSeanceDepuisAdresse() {
   if (!window.location.hash.startsWith(modeEleve.PREFIXE_ADRESSE)) return;
   const donneesQr = window.location.hash.slice(modeEleve.PREFIXE_ADRESSE.length);
   history.replaceState(null, '', `${window.location.pathname}${window.location.search}#/`);
-  try { modeEleve.demarrer(await modeEleve.decoderPaquet(donneesQr)); } catch (e) { sessionStorage.setItem('evaleps:erreurSeance', e.message); }
+  try { modeEleve.proposerSeance(await modeEleve.decoderPaquet(donneesQr)); } catch (e) { sessionStorage.setItem('evaleps:erreurSeance', e.message); }
 }
+
+// Application déjà ouverte : un QR code de séance scanné ne change que la fin de l'adresse.
+window.addEventListener('hashchange', () => {
+  if (window.location.hash.startsWith(modeEleve.PREFIXE_ADRESSE)) ouvrirSeanceDepuisAdresse();
+});
 
 ouvrirSeanceDepuisAdresse().finally(() => createRoot(document.getElementById('racine')).render(
   <React.StrictMode>
