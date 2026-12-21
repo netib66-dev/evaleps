@@ -146,3 +146,20 @@ table.tableau th button { all: unset; cursor: pointer; font-weight: 700; }
 /* Voyant de synchronisation wifi (tablette élève) */
 .voyant-synchro { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 700; white-space: nowrap; margin-left: auto; margin-right: 10px; }
 .voyant-synchro > span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+/* Rubrique Aide */
+.aide-sommaire { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+.aide-chapitre { scroll-margin-top: 84px; }
+.aide-chapitre > summary { cursor: pointer; font-weight: 700; font-size: 1.1rem; color: var(--bleu); min-height: 32px; display: flex; align-items: center; }
+.aide-chapitre[open] > summary { margin-bottom: 8px; }
+.aide-corps h3 { margin: 18px 0 6px; }
+.aide-corps li + li { margin-top: 4px; }
+.aide-capture { margin: 12px 0; }
+.aide-capture img { display: block; max-width: 100%; height: auto; border: 1px solid var(--bord); border-radius: 10px; background: #fff; }
+.aide-capture.tablette img { max-width: min(100%, 380px); }
+.aide-capture figcaption { font-size: .85rem; color: var(--texte-2); margin-top: 4px; }
+.aide-galerie { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.aide-galerie .aide-capture { flex: 1 1 260px; min-width: 0; }
+.aide-coches { list-style: none; padding-left: 0; }
+.aide-coches li { padding-left: 28px; position: relative; }
+.aide-coches li::before { content: '☐'; position: absolute; left: 4px; color: var(--bleu); }

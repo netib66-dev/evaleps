@@ -19,6 +19,7 @@ export default function Compte() {
         <span className="badge">{LIBELLES_ROLES[u.role]}</span>
       </div>
       <ul className="liste">
+        <li><Link className="element" to="/aide">❓ Aide : tutoriels pas à pas</Link></li>
         <li><Link className="element" to="/confidentialite">🔒 Données et confidentialité</Link></li>
         {u.role === 'admin' && <li><Link className="element" to="/admin/utilisateurs">🛡️ Utilisateurs</Link></li>}
         {u.role === 'admin' && <li><Link className="element" to="/admin/classes">🏫 Toutes les classes</Link></li>}

@@ -136,3 +136,9 @@ Les données sont enregistrées dans le navigateur, sur un seul appareil. Dans *
 - **Annuler la restauration** : une copie des données d’avant est gardée jusqu’à la restauration suivante.
 
 Le rôle Consultation n’a pas accès à la sauvegarde. Le fichier contient des données personnelles d’élèves : protégez-le par un mot de passe et rangez-le dans un espace validé par l’établissement.
+
+## Rubrique Aide
+
+Menu **❓ Aide** (barre latérale, ou **Mon compte → ❓ Aide** sur téléphone) : les tutoriels de l’enseignant en chapitres dépliables — déroulé d’une séance, avant le cours, observer soi-même, mode élève sur tablette, récupérer les saisies, fin de séance, codes et sécurité, problèmes fréquents.
+
+Les captures d’écran sont dans `public/aide/` (format WebP, données fictives de démonstration uniquement). Elles sont mises en cache par la PWA : l’aide reste lisible hors connexion. Pour les refaire après un changement d’écran, remplacez le fichier du même nom.

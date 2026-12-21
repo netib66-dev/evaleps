@@ -23,6 +23,7 @@ export default function Coque({ utilisateur, children }) {
         {admin && <NavLink to="/admin/utilisateurs"><span aria-hidden>🛡️</span>Utilisateurs</NavLink>}
         {admin && <NavLink to="/admin/classes"><span aria-hidden>🏫</span>Toutes les classes</NavLink>}
         {admin && <NavLink to="/admin/journal"><span aria-hidden>🧾</span>Journal</NavLink>}
+        <NavLink to="/aide"><span aria-hidden>❓</span>Aide</NavLink>
         <NavLink to="/confidentialite"><span aria-hidden>🔒</span>Données et confidentialité</NavLink>
         <NavLink to="/compte"><span aria-hidden>👤</span>{utilisateur.nom}</NavLink>
       </nav>
