@@ -142,3 +142,7 @@ table.tableau th button { all: unset; cursor: pointer; font-weight: 700; }
 .scanner video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .scanner-cadre { position: absolute; inset: 12%; border: 3px solid rgba(255,255,255,.85); border-radius: 12px; box-shadow: 0 0 0 9999px rgba(0,0,0,.25); }
 .scanner-info { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; color: #fff; font-weight: 700; }
+
+/* Voyant de synchronisation wifi (tablette élève) */
+.voyant-synchro { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 700; white-space: nowrap; margin-left: auto; margin-right: 10px; }
+.voyant-synchro > span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }

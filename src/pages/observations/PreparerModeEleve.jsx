@@ -7,6 +7,8 @@ import { useEnregistrement, useListe, useUtilisateur, useAction } from '../../ou
 import { envoyerFichier, lireFichierTexte, nomFichier } from '../../outils/fichiers.js';
 import QrSeance from './QrSeance.jsx';
 import ScannerQr from './ScannerQr.jsx';
+import PanneauDirect from './PanneauDirect.jsx';
+import * as sd from '../../../lib/synchroDirect.js';
 
 export default function PreparerModeEleve() {
   const { id } = useParams();
@@ -23,6 +25,8 @@ export default function PreparerModeEleve() {
   const [exclues, setExclues] = useState([]);
   const [qr, setQr] = useState(null);
   const [scan, setScan] = useState(null); // { assembleur, lots: [...] }
+  const [direct, setDirect] = useState(() => !!sd.seanceDirecte(id));
+  const config = sd.lireConfig();
 
   const nom = (eid) => { const e = eleves.find((x) => x.id === eid); return e ? `${e.prenom} ${e.nom}` : 'Élève inconnu'; };
 
@@ -55,7 +59,18 @@ export default function PreparerModeEleve() {
 
   const paquet = () => {
     if (!modeEleve.codeValide(code)) throw new Error('Choisissez un code de 4 chiffres : il vous permettra de reprendre la main sur la tablette.');
-    return modeEleve.creerPaquet({ evaluation: ev, classe, eleves: elevesActifs, code });
+    return (async () => {
+      let infos = null;
+      if (config) {
+        try {
+          infos = sd.infosTablette(await sd.ouvrirSeance(config, ev.id));
+          setDirect(true);
+        } catch (e) {
+          setInfo(`Synchronisation wifi indisponible (${e.message}). La séance fonctionne quand même : récupérez les saisies par QR code ou fichier.`);
+        }
+      }
+      return modeEleve.creerPaquet({ evaluation: ev, classe, eleves: elevesActifs, code, direct: infos });
+    })();
   };
   const lancerIci = () => executer(async () => { modeEleve.demarrer(await paquet(), { surCetAppareil: true }); });
   const envoyerSeance = () => executer(async () => {
@@ -130,8 +145,11 @@ export default function PreparerModeEleve() {
         </details>
       </section>
 
+      {direct && <PanneauDirect key={ev.id} ev={ev} eleves={eleves} observations={observations} nom={nom} fermee={() => { setDirect(false); setInfo('Séance fermée : les données ont été effacées du serveur.'); }} />}
+      {!config && <p className="petit muet" style={{ margin: 0 }}>📶 Astuce : avec le wifi, les saisies peuvent arriver toutes seules. Activez la synchronisation dans <Link to="/compte">Mon compte</Link>.</p>}
+
       <section className="carte pile">
-        <h2 style={{ marginTop: 0 }}>2. Récupérer les saisies des tablettes</h2>
+        <h2 style={{ marginTop: 0 }}>{direct ? 'Sans wifi : récupérer' : '2. Récupérer'} les saisies des tablettes</h2>
         {!scan && <button type="button" className="btn principal-btn plein" onClick={commencerScan}>📷 Scanner les QR codes des tablettes</button>}
         {scan && (
           <div className="pile">

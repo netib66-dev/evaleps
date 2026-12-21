@@ -66,3 +66,17 @@ En mode linéaire, `min` est la valeur qui donne 0 point et `max` celle qui donn
 - Sur la tablette, la séance est stockée sous `evaleps:eleve:v1` et effacée à la fin (« Terminer »).
 - **QR code** : le fichier de séance (critères allégés, sans points ni poids) est compressé (deflate) et placé après `#/seance/` dans l'adresse. Cette partie de l'adresse n'est pas envoyée au serveur.
 - **Retour par QR code** : la tablette affiche ses saisies sous forme compacte et compressée, en une ou plusieurs parties (`EVQ1|lot|n|total|données`). L'enseignant les scanne dans n'importe quel ordre (caméra ou photo) ; le lot est importé quand toutes ses parties sont lues.
+
+## Synchronisation wifi (Supabase)
+
+Script : `docs/supabase.sql` (idempotent). Tables avec RLS active et sans règle, donc inaccessibles directement :
+
+- `evaleps_seances(id, secret_hash, cree_le, expire_le, fermee)`
+- `evaleps_tablettes(seance_id, tablette_id, nom, observateur_id, vu_le, exclue)`
+- `evaleps_saisies(seance_id, tablette_id, eleve_id, critere_id, essai, valeur, saisie_le, observateur_id, recu_le)`. La saisie la plus récente (`saisie_le`) gagne.
+
+Fonctions (security definer) : `evaleps_ping`, `evaleps_creer_seance`, `evaleps_envoyer` (tablettes, sans secret), `evaleps_lire`, `evaleps_exclure`, `evaleps_fermer` (avec le secret de l’enseignant).
+
+Le paquet de séance contient alors `direct: { url, cle, seance }` (sans le secret). Stockage local :
+- `evaleps:supabase:v1` contient la configuration ;
+- `evaleps:seancesDirectes:v1` contient les séances ouvertes par évaluation, avec le secret et la date de dernière lecture.

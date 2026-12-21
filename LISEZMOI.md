@@ -103,3 +103,22 @@ Le workflow `.github/workflows/pages.yml` lance les tests et la construction à 
 1. Dans **Observations**, ouvrez l'évaluation en cours puis **Mode élève (tablettes)** et choisissez un code à 4 chiffres.
 2. **Sur cet appareil** : la tablette se verrouille sur l'écran de saisie ; **🔒 Enseignant** + code pour terminer et intégrer les saisies.
 3. **D'autres tablettes** : affichez le **QR code** et scannez-le avec l'appareil photo de chaque tablette (ÉvalEPS s'ouvre directement en mode élève), ou envoyez le **fichier de séance** ; sur chaque tablette, **Je suis élève** → ouvrir le fichier. À la fin, **🔒 Enseignant** → **Montrer le QR code des saisies**, que vous scannez sur la page Mode élève (**Scanner les QR codes des tablettes**) ; ou **Envoyer les saisies par fichier**, puis importez les fichiers.
+
+## Synchronisation wifi (Supabase, facultative)
+
+Avec le wifi, les saisies des tablettes arrivent en direct chez l’enseignant, sans scanner de QR code de retour.
+
+1. Créez un projet gratuit sur supabase.com (région Europe).
+2. Dans **SQL Editor**, collez le script `docs/supabase.sql` (bouton « Copier le script » dans **Mon compte**) puis **Run**.
+3. Dans **Project Settings → API**, recopiez la **Project URL** et la clé **anon public** dans **Mon compte → Synchronisation wifi**, puis « Tester et enregistrer ».
+
+Ne saisissez jamais la clé `service_role` ni le mot de passe de la base. L’adresse et la clé sont gardées sur l’appareil (localStorage), jamais dans le code.
+
+Fonctionnement :
+- en lançant la séance (QR code ou fichier), ÉvalEPS ouvre une séance sur le serveur pour 12 h. Le secret de lecture reste sur l’appareil de l’enseignant : seule son empreinte est envoyée ;
+- les tablettes envoient leurs saisies toutes les 5 s et après chaque saisie, avec un voyant (Envoyé / En attente / Hors ligne). Sans réseau, elles gardent tout et réessaient ;
+- la page « Mode élève » affiche le panneau **En direct** : tablettes connectées, alerte « même nom sur plusieurs tablettes », bouton Exclure, intégration automatique des saisies ;
+- « Fermer la séance et effacer du serveur » bloque les envois et efface tout côté serveur. Les séances expirées depuis 7 jours sont purgées ;
+- le serveur ne reçoit **aucun nom** : seulement des identifiants (élève, critère, tablette) et des valeurs. Les tables sont fermées (RLS sans règle) ; tout passe par des fonctions qui vérifient le secret.
+
+Un projet gratuit Supabase se met en pause après 7 jours sans activité : relancez-le depuis le tableau de bord Supabase. Le QR code et le fichier restent utilisables sans wifi.

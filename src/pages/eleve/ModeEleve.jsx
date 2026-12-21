@@ -4,6 +4,7 @@ import * as donnees from '../../../lib/accesDonnees.js';
 import { importerSaisiesEleves } from '../../../lib/serviceResultats.js';
 import { criteresDeCopie } from '../../../lib/bareme.js';
 import { useModeEleve } from '../../outils/useModeEleve.js';
+import { useSynchroTablette } from '../../outils/useSynchroTablette.js';
 import { useToast } from '../../outils/useDonnees.js';
 import { envoyerFichier, nomFichier } from '../../outils/fichiers.js';
 import ControleSaisie from '../observations/ControleSaisie.jsx';
@@ -18,6 +19,7 @@ export default function ModeEleve() {
   const [enseignant, setEnseignant] = useState(false);
   const [camaradeId, setCamaradeId] = useState(null);
   const { toast, afficher, fermer } = useToast();
+  const synchro = useSynchroTablette(etat);
   const p = etat.paquet;
   const eleves = p?.eleves || [];
   const observateur = eleves.find((e) => e.id === etat.observateurId);
@@ -28,12 +30,13 @@ export default function ModeEleve() {
   const entete = (
     <header className="entete" style={{ justifyContent: 'space-between' }}>
       <span><strong>ÉvalEPS · Mode élève</strong><br /><span className="petit" style={{ opacity: 0.85 }}>{p.classe.nom} · {p.evaluation.nom}</span></span>
+      {synchro.actif && <VoyantSynchro synchro={synchro} />}
       <button type="button" className="btn petit" style={{ minHeight: 44, background: 'transparent', color: '#fff', borderColor: 'rgba(255,255,255,.5)' }} onClick={() => setEnseignant(true)}>🔒 Enseignant</button>
     </header>
   );
 
   if (enseignant) {
-    return (<div className="mode-eleve">{entete}<main className="contenu" style={{ maxWidth: 640 }}><PanneauEnseignant etat={etat} fermer={() => setEnseignant(false)} /></main></div>);
+    return (<div className="mode-eleve">{entete}<main className="contenu" style={{ maxWidth: 640 }}><PanneauEnseignant etat={etat} synchro={synchro} fermer={() => setEnseignant(false)} /></main></div>);
   }
 
   let corps;
@@ -126,8 +129,20 @@ export default function ModeEleve() {
   );
 }
 
+// ---------------------------------------------------------------- Voyant de synchronisation wifi
+const TEXTES_SYNCHRO = { ok: 'Envoyé', attente: 'Envoi…', hors_ligne: 'Hors connexion', fermee: 'Séance fermée', inactif: '' };
+function VoyantSynchro({ synchro }) {
+  const couleur = synchro.etat === 'ok' ? '#3fbf73' : synchro.etat === 'attente' ? '#f0b400' : '#ff8a80';
+  const texte = synchro.restant && synchro.etat !== 'ok' ? `${TEXTES_SYNCHRO[synchro.etat]} · ${synchro.restant} en attente` : TEXTES_SYNCHRO[synchro.etat];
+  return (
+    <span className="voyant-synchro" role="status" aria-live="polite">
+      <span style={{ background: couleur }} aria-hidden />{texte}
+    </span>
+  );
+}
+
 // ---------------------------------------------------------------- Accès enseignant (code à 4 chiffres)
-function PanneauEnseignant({ etat, fermer }) {
+function PanneauEnseignant({ etat, synchro, fermer }) {
   const [ouvert, setOuvert] = useState(false);
   const [code, setCode] = useState('');
   const [message, setMessage] = useState(null);
@@ -157,10 +172,10 @@ function PanneauEnseignant({ etat, fermer }) {
       </form>
     );
   }
-  return <ActionsEnseignant etat={etat} fermer={fermer} />;
+  return <ActionsEnseignant etat={etat} synchro={synchro} fermer={fermer} />;
 }
 
-function ActionsEnseignant({ etat, fermer }) {
+function ActionsEnseignant({ etat, synchro, fermer }) {
   const [message, setMessage] = useState(null);
   const [nomTablette, setNomTablette] = useState(etat.tablette?.nom || '');
   const [qr, setQr] = useState(null);
@@ -230,6 +245,12 @@ function ActionsEnseignant({ etat, fermer }) {
       <div className="carte">
         <strong>{etat.saisies.length} saisie{etat.saisies.length > 1 ? 's' : ''}</strong> sur cette tablette
         {parObservateur.length > 0 && <ul className="petit" style={{ margin: '6px 0 0', paddingLeft: 20 }}>{parObservateur.map(([id, n]) => <li key={id}>{nom(id)} : {n}</li>)}</ul>}
+        {synchro?.actif && (
+          <p className="petit" style={{ margin: '6px 0 0' }}>
+            📶 Séance en direct : {synchro.etat === 'ok' ? 'toutes les saisies sont arrivées chez l’enseignant.' : synchro.etat === 'fermee' ? 'séance fermée par l’enseignant.' : `${synchro.restant} saisie${synchro.restant > 1 ? 's' : ''} en attente d’envoi${synchro.etat === 'hors_ligne' ? ' (pas de connexion)' : ''}.`}
+          </p>
+        )}
+        {synchro?.actif && synchro.exclue && <p className="petit" style={{ margin: '6px 0 0', color: '#b3261e' }}>⚠ Cette tablette a été exclue dans le suivi en direct : ses saisies ne comptent pas dans les notes.</p>}
         {etat.exporteLe && <p className="petit muet" style={{ margin: '6px 0 0' }}>Dernier envoi : {new Date(etat.exporteLe).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}{nonEnvoye ? ' · nouvelles saisies depuis' : ''}</p>}
       </div>
       {message && <div className={`message ${message.type === 'ok' ? 'ok' : 'erreur'}`}>{message.texte}</div>}
