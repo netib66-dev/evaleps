@@ -147,12 +147,14 @@ Les captures d’écran sont dans `public/aide/` (format WebP, données fictives
 
 Toutes les évaluations de demi-fond (4e B et 3e B) suivent la fiche « course de durée », sur 20 points :
 
-- **Performance en course (10 pts, AFC CA1-A1)** : vitesse moyenne en km/h, avec un critère par durée (1 min 30, 3, 4 min 30, 6, 9 ou 12 min). On ne remplit que la durée courue par l’élève. Barème filles / garçons : 0 à la vitesse plancher, puis 0,5 point tous les 0,4 km/h (10/10 à plancher + 8 km/h). Une vitesse entre deux lignes du tableau prend la note de la ligne inférieure. Les barèmes sexués sont activés sur les évaluations.
+- **Performance en course (10 pts, AFC CA1-A1)** : vitesse moyenne en km/h, avec un critère par durée (1 min 30, 3, 4 min 30, 6, 9 ou 12 min). On ne remplit que la durée courue par l’élève : la compétence est « au choix », les durées vides ne comptent pas comme manquantes (si deux durées sont remplies, la meilleure compte). Barème filles / garçons : 0 à la vitesse plancher, puis 0,5 point tous les 0,4 km/h (10/10 à plancher + 8 km/h). Une vitesse entre deux lignes du tableau prend la note de la ligne inférieure. Les barèmes sexués sont activés sur les évaluations.
 - **Engagement (3 pts, CA1-A2)** : niveaux à 0,5 / 1 / 2 / 3.
-- **Projet cohérent (5 pts, CA1-A1 + A2)** : niveaux à 0,5 / 2 / 3,5 / 5 selon l’écart entre vitesse projetée et réalisée (plus de 2 km/h, 1 à 2, 0,5 à 1, moins de 0,5).
+- **Projet cohérent (5 pts, CA1-A1 + A2)** : on saisit la **vitesse projetée** ; l’application calcule l’écart avec la vitesse réalisée (la durée remplie) et l’affiche sous le champ. Moins de 0,5 km/h : 5 pts ; de 0,5 à 1 : 3,5 ; plus de 1 jusqu’à 2 : 2 ; plus de 2 : 0,5. Tant que la vitesse réalisée n’est pas saisie, le projet n’est pas encore évalué (il ne vaut pas zéro).
 - **Mesure, aide et rôles (2 pts, CA1-A1 + A5)** : niveaux à 0,5 / 1 / 1,5 / 2.
 
-La grille « ressenti de l’effort » de la fiche n’est pas notée : elle n’est pas reprise comme critère (le commentaire de saisie peut servir). Les navigateurs qui avaient l’ancien référentiel (temps au 1000 m) reçoivent le nouveau une seule fois : les saisies de démonstration sont remplacées, les autres saisies sur les anciens critères restent stockées mais ne comptent plus, les notes verrouillées ne bougent pas.
+La grille « ressenti de l’effort » de la fiche n’est pas notée : elle n’est pas reprise comme critère (le commentaire de saisie peut servir). Deux réglages génériques de l’éditeur de référentiel servent ici : « Un seul critère à remplir, au choix » sur une compétence, et « Noter l’écart avec un autre critère » dans le barème d’un critère numérique (les paliers s’appliquent alors à l’écart). La performance en natation (contrats 6, 9 ou 12 min) est aussi passée « au choix ».
+
+Les navigateurs qui avaient un ancien référentiel (temps au 1000 m, ou projet noté par niveaux) reçoivent le nouveau une seule fois : les saisies de démonstration sont remplacées, les autres saisies sur les anciens critères restent stockées mais ne comptent plus, les notes verrouillées ne bougent pas.
 
 ## Évaluation Natation – Nager long (5e)
 

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useEnregistrement, useListe, useUtilisateur, useToast } from '../../outils/useDonnees.js';
 import { peutEcrireClasse } from '../../../lib/droits.js';
-import { noteFinale, criteresDeCopie, valeurRetenue } from '../../../lib/bareme.js';
+import { noteFinale, criteresDeCopie, valeurRetenue, estCritereEcart, ecartEntre, valeurReference, pointsCritere, pointsMaxCritere } from '../../../lib/bareme.js';
 import { fusionnerEnAttente, tauxCompletion } from '../../../lib/resultats.js';
 import { saisirObservation, annulerSaisie } from '../../../lib/serviceResultats.js';
 import * as file from '../../../lib/fileSynchro.js';
@@ -110,6 +110,27 @@ export default function Saisie() {
     toucher.current = null;
   };
 
+  const criteresParId = Object.fromEntries(criteres.map((k) => [k.id, k]));
+  // Critère « écart » (ex. vitesse projetée) : écart calculé avec la valeur réalisée et points obtenus.
+  const infoEcart = (e, k) => {
+    if (!estCritereEcart(k)) return null;
+    const obsEleve = observationsValides(observations.filter((o) => o.eleveId === e.id));
+    const reference = valeurReference(k, obsEleve, criteresParId);
+    const saisie = valeurRetenue(k, obsEleve.filter((o) => o.critereId === k.id));
+    const unite = k.unite ? ` ${k.unite}` : '';
+    const nombre = (x) => String(x).replace('.', ',');
+    if (reference === null) return <p className="muet petit" style={{ margin: '6px 0 0' }}>Écart calculé dès que la valeur réalisée est saisie.</p>;
+    const ecart = ecartEntre(saisie, reference);
+    if (ecart === null) return <p className="muet petit" style={{ margin: '6px 0 0' }}>Réalisé : {nombre(reference)}{unite}</p>;
+    const r = pointsCritere(k, obsEleve.filter((o) => o.critereId === k.id), e.sexe, !!ev.baremesSexues, reference);
+    return (
+      <p className="petit ecart-calcule" style={{ margin: '6px 0 0' }}>
+        Réalisé : {nombre(reference)}{unite} · <strong>écart : {nombre(ecart)}{unite}</strong>
+        {notesVisibles && r ? ` → ${nombre(r.points)} / ${nombre(pointsMaxCritere(k))} pts` : ''}
+      </p>
+    );
+  };
+
   const blocCritere = (e, k) => {
     const essais = Math.max(1, Number(k.nbEssais) || 1);
     return (
@@ -125,6 +146,7 @@ export default function Saisie() {
             {parEleveObservateur(e.id, k.id, essai)}
           </div>
         ))}
+        {infoEcart(e, k)}
       </div>
     );
   };
@@ -196,6 +218,7 @@ export default function Saisie() {
               <span style={{ minWidth: 140, flex: '1 1 140px' }}><strong>{e.nom}</strong> {e.prenom}</span>
               <div style={{ flex: '2 1 240px' }}>
                 <ControleSaisie compact critere={critere} valeur={valeurDe(e.id, critere.id, essaiActif)} cleChrono={`${ev.id}:${e.id}:${critere.id}:${essaiActif}`} changer={(v) => saisir([e], critere, essaiActif, v)} />
+                {infoEcart(e, critere)}
               </div>
             </div>
           </li>

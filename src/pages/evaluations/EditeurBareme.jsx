@@ -46,7 +46,30 @@ function Lineaire({ critere, b, sexe = '', changer }) {
 }
 
 /** Éditeur du champ bareme selon typeSaisie, avec la zone « Tester le barème ». */
-export default function EditeurBareme({ critere, changer, lectureSeule }) {
+/** Option « barème sur l'écart » : les points dépendent de l'écart avec la valeur d'un autre critère. */
+function OptionEcart({ b, autresCriteres, maj }) {
+  const liste = b.ecartAvec || [];
+  const actif = liste.length > 0;
+  const basculer = (id, oui) => maj({ ecartAvec: oui ? [...liste, id] : liste.filter((x) => x !== id) });
+  return (
+    <div className="carte" style={{ marginBottom: 10 }}>
+      <label className="case"><input type="checkbox" checked={actif} disabled={!autresCriteres.length && !actif}
+        onChange={(e) => maj({ ecartAvec: e.target.checked ? autresCriteres.slice(0, 1).map((x) => x.id) : undefined })} />
+        Noter l’écart avec un autre critère (ex. vitesse projetée / vitesse réalisée)</label>
+      {actif && (
+        <>
+          <p className="muet petit">Les paliers ci-dessous s’appliquent à l’écart (en valeur absolue) entre la valeur saisie et la valeur réalisée. Si plusieurs critères sont cochés, le premier rempli sert de référence.</p>
+          {autresCriteres.map((x) => (
+            <label key={x.id} className="case petit"><input type="checkbox" checked={liste.includes(x.id)} onChange={(e) => basculer(x.id, e.target.checked)} />{x.libelle}</label>
+          ))}
+        </>
+      )}
+      {!autresCriteres.length && !actif && <p className="muet petit">Ajoutez d’abord un critère numérique (la valeur réalisée) dans cette activité.</p>}
+    </div>
+  );
+}
+
+export default function EditeurBareme({ critere, changer, lectureSeule, autresCriteres = [] }) {
   const b = critere.bareme || {};
   const maj = (modifs) => changer({ ...b, ...modifs });
   const numerique = TYPES_NUMERIQUES.includes(critere.typeSaisie);
@@ -82,6 +105,7 @@ export default function EditeurBareme({ critere, changer, lectureSeule }) {
       )}
       {numerique && (
         <div>
+          <OptionEcart b={b} autresCriteres={autresCriteres} maj={maj} />
           <div className="ligne">
             <label className="case"><input type="radio" style={{ width: 24, height: 24 }} checked={b.mode !== 'lineaire'} onChange={() => maj({ mode: 'paliers', paliers: b.paliers || [{ de: 0, a: '', points: 0 }] })} />Paliers</label>
             <label className="case"><input type="radio" style={{ width: 24, height: 24 }} checked={b.mode === 'lineaire'} onChange={() => maj({ mode: 'lineaire', pointsMax: b.pointsMax ?? 4 })} />Linéaire</label>
@@ -129,7 +153,7 @@ export default function EditeurBareme({ critere, changer, lectureSeule }) {
                 <option value="">Choisir…</option>{(b.niveaux || []).map((n, i) => <option key={i} value={i}>{n.libelle}</option>)}
               </select>
             )}
-            {numerique && <input aria-label="Valeur à tester" placeholder={critere.typeSaisie === 'temps' ? 'm:ss,cc' : 'Valeur'} value={test.valeur} onChange={(e) => setTest({ ...test, valeur: e.target.value })} style={{ maxWidth: 180 }} />}
+            {numerique && <input aria-label="Valeur à tester" placeholder={b.ecartAvec?.length ? 'Écart' : critere.typeSaisie === 'temps' ? 'm:ss,cc' : 'Valeur'} value={test.valeur} onChange={(e) => setTest({ ...test, valeur: e.target.value })} style={{ maxWidth: 180 }} />}
             {numerique && b.distinctsFM && (
               <select aria-label="Sexe" value={test.sexe} onChange={(e) => setTest({ ...test, sexe: e.target.value })} style={{ maxWidth: 140 }}>
                 <option value="F">Fille</option><option value="M">Garçon</option><option value="non_renseigne">Non renseigné</option>

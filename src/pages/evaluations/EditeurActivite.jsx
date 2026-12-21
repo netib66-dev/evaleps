@@ -35,7 +35,7 @@ function useGlisser(entite, liste, executer) {
   };
 }
 
-function EditeurCritere({ critere, lectureSeule, fermer, executer, afficher }) {
+function EditeurCritere({ critere, tousCriteres = [], lectureSeule, fermer, executer, afficher }) {
   const [k, setK] = useState(critere);
   useEffect(() => setK(critere), [critere]);
   const enregistrer = () => executer(async () => {
@@ -72,7 +72,7 @@ function EditeurCritere({ critere, lectureSeule, fermer, executer, afficher }) {
           )}
         </div>
       </fieldset>
-      <EditeurBareme critere={k} changer={(bareme) => setK({ ...k, bareme })} lectureSeule={lectureSeule} />
+      <EditeurBareme critere={k} autresCriteres={tousCriteres.filter((x) => x.id !== k.id && TYPES_NUMERIQUES.includes(x.typeSaisie))} changer={(bareme) => setK({ ...k, bareme })} lectureSeule={lectureSeule} />
       <div className="ligne" style={{ marginTop: 12 }}>
         {!lectureSeule && <button type="button" className="btn vert" onClick={enregistrer}>Enregistrer le critère</button>}
         <button type="button" className="btn discret" onClick={fermer}>{lectureSeule ? 'Fermer' : 'Annuler'}</button>
@@ -82,7 +82,7 @@ function EditeurCritere({ critere, lectureSeule, fermer, executer, afficher }) {
   );
 }
 
-function BlocCompetence({ competence, criteres, pourcentage, lectureSeule, glisser, executer, afficher }) {
+function BlocCompetence({ competence, criteres, tousCriteres, pourcentage, lectureSeule, glisser, executer, afficher }) {
   const [ouvert, setOuvert] = useState(null);
   const triees = [...criteres].sort(parOrdre);
   const poidsCrit = repartitionPoids(triees);
@@ -113,11 +113,15 @@ function BlocCompetence({ competence, criteres, pourcentage, lectureSeule, gliss
           </>
         )}
       </div>
+      {(criteres.length > 1 || competence.auChoix) && <label className="case petit" style={{ marginTop: 8 }}>
+        <input type="checkbox" disabled={lectureSeule} checked={!!competence.auChoix} onChange={(e) => executer(() => modifier('Competence', competence.id, { auChoix: e.target.checked }))} />
+        Un seul critère à remplir, au choix (ex. une durée ou un contrat parmi plusieurs) : si plusieurs sont remplis, le meilleur compte
+      </label>}
       <ul className="liste" style={{ marginTop: 10 }}>
         {triees.map((k, i) => (
           <li key={k.id} {...(lectureSeule ? {} : glisserCrit.props(k))}>
             {ouvert === k.id ? (
-              <div style={{ padding: 8 }}><EditeurCritere critere={k} lectureSeule={lectureSeule} fermer={() => setOuvert(null)} executer={executer} afficher={afficher} /></div>
+              <div style={{ padding: 8 }}><EditeurCritere critere={k} tousCriteres={tousCriteres} lectureSeule={lectureSeule} fermer={() => setOuvert(null)} executer={executer} afficher={afficher} /></div>
             ) : (
               <div className="element">
                 {!lectureSeule && <span aria-hidden className="cache-mobile" style={{ cursor: 'grab', fontSize: '1.3rem' }} {...glisserCrit.poignee(k)}>⠿</span>}
@@ -179,7 +183,7 @@ export default function EditeurActivite() {
       <div className="ligne entre"><h2>Compétences et critères</h2><span className="muet petit">Total des poids : {pourcentages.reduce((s, x) => s + x, 0).toFixed(0)} %</span></div>
       {!triees.length && <div className="vide">Aucune compétence.</div>}
       {triees.map((c, i) => (
-        <BlocCompetence key={c.id} competence={c} criteres={criteres.filter((k) => k.competenceId === c.id)} pourcentage={pourcentages[i]} lectureSeule={lectureSeule} glisser={glisser} executer={executer} afficher={afficher} />
+        <BlocCompetence key={c.id} competence={c} criteres={criteres.filter((k) => k.competenceId === c.id)} tousCriteres={criteres} pourcentage={pourcentages[i]} lectureSeule={lectureSeule} glisser={glisser} executer={executer} afficher={afficher} />
       ))}
       {!lectureSeule && (
         <button type="button" className="btn principal-btn" onClick={() => executer(async () => {

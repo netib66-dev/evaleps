@@ -44,6 +44,10 @@ Une Observation est unique pour (evaluationId, eleveId, critereId, essai) : une 
 
 En mode paliers, `pointsSur` (facultatif) fixe le maximum du critère quand le meilleur palier ne l’atteint pas (ex. natation : contrat de 6 minutes plafonné à 5 points sur 8). Sans lui, le maximum est le meilleur palier.
 
+`ecartAvec` (facultatif, critères numériques) : liste d’ids de critères de la même activité. Le barème s’applique alors à l’écart absolu entre la valeur saisie et la valeur retenue du premier de ces critères qui est rempli (ex. vitesse projetée / vitesse réalisée). Sans valeur de référence, le critère n’est pas compté.
+
+Sur une compétence, `auChoix: true` signifie qu’un seul de ses critères est à remplir (ex. une durée parmi six) : elle est entièrement observée dès qu’un critère l’est, et si plusieurs le sont, le meilleur compte.
+
 En mode linéaire, `min` est la valeur qui donne 0 point et `max` celle qui donne `pointsMax` (pour un temps, `min` est donc le temps le plus lent). Les temps sont stockés en secondes. `paliersF` / `paliersM` (et `minF`… `maxM`) ne servent que si l’évaluation a `baremesSexues`.
 
 ## Format de `copieCriteres`
