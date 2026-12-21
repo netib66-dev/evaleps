@@ -25,7 +25,6 @@ export default function Coque({ utilisateur, children }) {
     <div className="coque">
       <nav className="lateral" aria-label="Navigation principale">
         <div className="marque">ÉvalEPS</div>
-        <div className="bande-degrade" aria-hidden />
         {ESPACES.map((e) => (
           <NavLink key={e.chemin} to={e.chemin} end={e.fin}><e.Ico size={20} strokeWidth={1.75} aria-hidden />{e.libelle}</NavLink>
         ))}
@@ -43,8 +42,7 @@ export default function Coque({ utilisateur, children }) {
             <Recherche />
             <Link className="pastille-compte" to="/compte" aria-label="Mon compte">{initiales}</Link>
           </header>
-          <div className="bande-degrade" aria-hidden />
-        </div>
+          </div>
         <main className="contenu">{children}</main>
         <PiedDePage />
       </div>

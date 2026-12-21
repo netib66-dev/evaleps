@@ -2,7 +2,6 @@
 import { useState } from 'react';
 
 const BLEU = '#1863DC';
-const ROSE = '#E62985';
 
 /** Histogramme : barres [{ libelle, valeur }]. */
 export function Histogramme({ donnees, titre, unite = 'élève(s)' }) {
@@ -58,7 +57,7 @@ export function Courbe({ points, max = 20, titre }) {
       {points.map((p, i) => (
         <g key={i} onMouseEnter={() => setActif(i)} onMouseLeave={() => setActif(null)} tabIndex={0} onFocus={() => setActif(i)}>
           <rect x={x(i) - 20} y={h} width="40" height={H - b - h} fill="transparent" />
-          {p.valeur !== null && p.valeur !== undefined && <circle cx={x(i)} cy={y(p.valeur)} r={actif === i ? 6 : 4.5} fill={ROSE} stroke="#fff" strokeWidth="2" />}
+          {p.valeur !== null && p.valeur !== undefined && <circle cx={x(i)} cy={y(p.valeur)} r={actif === i ? 6 : 4.5} fill={BLEU} stroke="#fff" strokeWidth="2" />}
           <text x={x(i)} y={H - 10} fontSize="11" textAnchor="middle" fill="#666666">{p.libelle}</text>
           {actif === i && <text x={Math.min(L - 60, Math.max(70, x(i)))} y={h + 4} fontSize="13" fontWeight="700" textAnchor="middle" fill="#1D1D1D">{p.valeur ?? 'Non évaluable'}{p.detail ? ` · ${p.detail}` : ''}</text>}
           <title>{`${p.libelle} : ${p.valeur ?? 'Non évaluable'}${p.detail ? ` (${p.detail})` : ''}`}</title>

@@ -13,7 +13,6 @@ export default function Connexion() {
   };
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-    <div className="bande-degrade" aria-hidden />
     <main className="contenu" style={{ maxWidth: 520, paddingTop: 40 }}>
       <h1 className="marque" style={{ fontSize: '2.4rem', margin: '0 0 8px' }}>ÉvalEPS</h1>
       <p className="muet">Préparer, conduire et exploiter les évaluations en EPS.</p>

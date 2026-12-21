@@ -3,7 +3,7 @@ import { Mic, Pencil } from 'lucide-react';
 import ChampTemps from '../../composants/ChampTemps.jsx';
 import { ChronoIndividuel } from './Chronos.jsx';
 
-const COULEURS_NIVEAUX = ['#fdecea', '#ffe3c2', '#fff6cc', '#d8f0df', '#a8dcb9'];
+const COULEURS_NIVEAUX = ['#f2f2f2', '#e8eef9', '#d6e3f8', '#bcd2f4', '#9dbdf0'];
 const CLE_COMMENTAIRES = 'evaleps:commentairesRapides';
 const COMMENTAIRES_DEFAUT = ['Très investi', 'Manque d’engagement', 'Bon esprit d’équipe', 'Progrès nets', 'Doit gérer son allure', 'Aide ses camarades'];
 

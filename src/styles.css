@@ -3,36 +3,31 @@
    Toutes les couleurs et polices de l'application sont réglées ici.
    ================================================================ */
 :root {
-  /* Couleurs de la charte */
-  --rose: #E62985;          /* couleur principale */
-  --titre: #0C71C3;         /* titres */
-  --action: #1863DC;        /* boutons et liens */
+  /* Une seule couleur : le bleu. Le reste est en blanc, gris et noir. */
+  --action: #1863DC;        /* couleur principale : boutons, liens, éléments actifs */
   --action-fonce: #124fb0;  /* survol des boutons */
-  --accent-vert: #8AC643;
-  --accent-jaune: #FDBB32;
-  --accent-bleu: #2EA3F2;
+  --titre: #1D1D1D;         /* titres */
   --fond: #FFFFFF;
-  --fond-alt: #E8E8E8;      /* sections alternées */
-  --fond-alt-2: #7EBEC5;    /* sections alternées (variante) */
+  --fond-alt: #E8E8E8;
   --pied: #1D1D1D;          /* pied de page */
   --texte: #666666;         /* texte courant */
   --texte-fort: #1D1D1D;    /* noms, valeurs importantes */
-  --degrade: linear-gradient(90deg, #E82A86 0%, #485EA4 25%, #1E6FB1 50%, #8AC643 75%, #FDBB32 100%);
   --police-titres: "Montserrat", system-ui, sans-serif;
   --police-texte: "Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  /* Teintes dérivées (fonds clairs et textes lisibles sur ces fonds) */
-  --rose-clair: #fde9f3;
-  --bleu: var(--titre);
+  /* Teintes dérivées du bleu et des gris */
+  --rose: var(--action);
+  --rose-clair: #e8effc;
+  --bleu: var(--action);
   --bleu-2: var(--action);
-  --bleu-clair: #e6f3fd;
-  --vert: var(--accent-vert);
-  --vert-texte: #3d6b12;
-  --vert-clair: #eef7e3;
-  --orange: var(--accent-jaune);
-  --orange-texte: #7a5200;
-  --orange-clair: #fff5dc;
-  --rouge: #c62828;
+  --bleu-clair: #e8effc;
+  --vert: var(--action);
+  --vert-texte: #124fb0;
+  --vert-clair: #e8effc;
+  --orange: #4a4a4a;
+  --orange-texte: #1D1D1D;
+  --orange-clair: #f2f2f2;
+  --rouge: #c62828;         /* réservé aux erreurs */
   --rouge-clair: #fdecea;
   --bord: #e3e3e3;
   --bord-fort: #cfcfcf;
@@ -53,15 +48,14 @@ h1, h2, h3 { font-family: var(--police-titres); font-weight: 500; color: var(--t
 h1 { font-size: 1.55rem; margin: 4px 0 14px; letter-spacing: -.2px; }
 h2 { font-size: 1.15rem; margin: 28px 0 12px; }
 h3 { font-size: 1.05rem; margin: 14px 0 8px; }
-:focus-visible { outline: 3px solid var(--accent-jaune); outline-offset: 2px; }
-.bande-degrade { height: 4px; background: var(--degrade); }
+:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
 
 /* Mise en page */
 .coque { min-height: 100vh; display: flex; }
 .lateral { display: none; }
 .principal { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; padding: 0 0 calc(var(--barre) + env(safe-area-inset-bottom)); }
 .haut { position: sticky; top: 0; z-index: 20; }
-.entete { min-height: var(--haut-entete); background: var(--blanc); color: var(--texte-fort); padding: 10px 20px; display: flex; gap: 10px; align-items: center; border-bottom: 1px solid var(--fond-alt); }
+.entete { min-height: var(--haut-entete); background: var(--blanc); color: var(--texte-fort); padding: 10px 20px; display: flex; gap: 10px; align-items: center; border-bottom: 1px solid var(--bord); }
 .marque { font-family: var(--police-titres); font-weight: 700; color: var(--rose); letter-spacing: .2px; white-space: nowrap; font-size: 1.25rem; }
 .contenu { padding: 20px 16px 32px; max-width: 1100px; width: 100%; margin: 0 auto; flex: 1; }
 .pied { background: var(--pied); color: #fff; padding: 16px; font-size: .85rem; letter-spacing: .2px; text-align: center; }
@@ -72,8 +66,7 @@ h3 { font-size: 1.05rem; margin: 14px 0 8px; }
 .onglets-bas a.active { color: var(--texte-fort); border-top-color: var(--rose); }
 @media (min-width: 900px) {
   .lateral { display: flex; flex-direction: column; width: 240px; background: var(--blanc); border-right: 1px solid var(--fond-alt); position: sticky; top: 0; height: 100vh; padding: 0 10px 16px; gap: 4px; flex-shrink: 0; }
-  .lateral .marque { font-size: 1.45rem; height: var(--haut-entete); display: flex; align-items: center; padding: 0 12px; }
-  .lateral .bande-degrade { margin: 0 -10px 12px; }
+  .lateral .marque { font-size: 1.45rem; height: var(--haut-entete); margin-bottom: 12px; display: flex; align-items: center; padding: 0 12px; }
   .lateral a { color: var(--texte); text-decoration: none; padding: 10px 12px; border-radius: var(--rayon-btn); min-height: 46px; display: flex; gap: 12px; align-items: center; font-weight: 600; font-size: .95rem; border-left: 3px solid transparent; }
   .lateral a svg { color: #8c8c8c; flex-shrink: 0; }
   .lateral a:hover { background: var(--fond-doux); color: var(--texte-fort); }
@@ -113,14 +106,13 @@ h3 { font-size: 1.05rem; margin: 14px 0 8px; }
 .btn.principal-btn:hover:not(:disabled) { background: var(--action-fonce); border-color: var(--action-fonce); }
 .btn.vert { background: var(--action); border-color: var(--action); color: #fff; }
 .btn.vert:hover:not(:disabled) { background: var(--action-fonce); border-color: var(--action-fonce); }
-.btn.orange, .btn.orange:hover:not(:disabled) { background: var(--accent-jaune); border-color: var(--accent-jaune); color: var(--texte-fort); }
+.btn.orange, .btn.orange:hover:not(:disabled) { background: var(--texte-fort); border-color: var(--texte-fort); color: #fff; }
 .btn.danger { color: var(--rouge); }
 .btn.plein { width: 100%; }
 .btn.geant { min-height: 64px; font-size: 1.1rem; width: 100%; }
 .btn.discret { border-color: transparent; background: transparent; }
 .btn.danger:hover:not(:disabled) { background: var(--rouge-clair); }
 .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: .8rem; font-weight: 600; background: var(--bleu-clair); color: #0a5a9c; }
-.badge.rose { background: var(--rose-clair); color: #a3165c; }
 .badge.vert { background: var(--vert-clair); color: var(--vert-texte); }
 .badge.orange { background: var(--orange-clair); color: var(--orange-texte); }
 .badge.rouge { background: var(--rouge-clair); color: var(--rouge); }
@@ -154,14 +146,14 @@ table.tableau th button { all: unset; cursor: pointer; font-weight: 600; }
 .message.info { background: var(--bleu-clair); color: #0a5a9c; }
 .message.alerte { background: var(--orange-clair); color: var(--orange-texte); }
 .message.ok { background: var(--vert-clair); color: var(--vert-texte); }
-.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--barre) + 84px + env(safe-area-inset-bottom)); background: var(--pied); color: #fff; border-left: 4px solid var(--accent-vert); padding: 8px 10px 8px 16px; white-space: nowrap; border-radius: var(--rayon); font-weight: 600; z-index: 60; box-shadow: 0 6px 20px rgba(0,0,0,.25); display: flex; gap: 12px; align-items: center; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--barre) + 84px + env(safe-area-inset-bottom)); background: var(--pied); color: #fff; border-left: 4px solid var(--action); padding: 8px 10px 8px 16px; white-space: nowrap; border-radius: var(--rayon); font-weight: 600; z-index: 60; box-shadow: 0 6px 20px rgba(0,0,0,.25); display: flex; gap: 12px; align-items: center; }
 .toast button { background: #fff; color: var(--texte-fort); border: 0; border-radius: var(--rayon-btn); min-height: 40px; padding: 0 14px; font-weight: 600; cursor: pointer; }
 @media (min-width: 900px) { .toast { bottom: 90px; } }
 .stat { text-align: center; }
 .stat .valeur { font-size: 1.7rem; font-weight: 500; font-family: var(--police-titres); color: var(--texte-fort); }
-.barre-progres { height: 6px; background: var(--bleu-clair); border-radius: 999px; overflow: hidden; }
-.barre-progres > div { height: 100%; background: var(--accent-vert); }
-.niv-0 { background: #fdecea; } .niv-1 { background: #fff1e0; } .niv-2 { background: #e3f4ea; } .niv-3 { background: #c6ebd4; }
+.barre-progres { height: 6px; background: #ececec; border-radius: 999px; overflow: hidden; }
+.barre-progres > div { height: 100%; background: var(--action); }
+.niv-0 { background: #f2f2f2; } .niv-1 { background: #e3ecfb; } .niv-2 { background: #c9dbf7; } .niv-3 { background: #a9c6f2; }
 .actions-bas { position: sticky; bottom: calc(var(--barre) + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--fond) 30%); padding: 14px 0 6px; display: flex; gap: 10px; z-index: 10; }
 .actions-bas > * { flex: 1; }
 @media (min-width: 900px) { .actions-bas { bottom: 0; } }
