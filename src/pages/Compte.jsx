@@ -6,6 +6,7 @@ import { DELAI_VERROU_MIN } from '../composants/VerrouAuto.jsx';
 import { LIBELLES_ROLES } from '../../lib/droits.js';
 import { useUtilisateur, useAction } from '../outils/useDonnees.js';
 import Installer from '../composants/Installer.jsx';
+import PartagerApplication from '../composants/PartagerApplication.jsx';
 import MentionAuteur from '../composants/MentionAuteur.jsx';
 import ConfigSynchro from '../composants/ConfigSynchro.jsx';
 import Sauvegarde from '../composants/Sauvegarde.jsx';
@@ -86,6 +87,7 @@ export default function Compte() {
       {u.role !== 'consultation' && <Sauvegarde />}
       {u.role !== 'consultation' && <ConfigSynchro />}
       <Installer />
+      <PartagerApplication />
       {erreur && <div className="message erreur">{erreur}</div>}
       <button type="button" className="btn plein" onClick={deconnexion}>{avecIcone(etablissement ? '🔒 Verrouiller' : 'Se déconnecter')}</button>
       <button type="button" className="btn discret plein" onClick={() => choisirMode(etablissement ? 'demo' : 'etablissement')}>

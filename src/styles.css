@@ -380,3 +380,7 @@ input:focus, select:focus, textarea:focus { border-color: #3b82c4; box-shadow: 0
 .espace-observer, .teinte-observer       { --c: #2d7438; --c2: #67ab3c; --c-clair: #dcefcb; --c-pale: #f2f9ea; --c-nav: #addf84; }
 .espace-bilans, .teinte-bilans           { --c: #6a3a8a; --c2: #b06aa6; --c-clair: #eedbea; --c-pale: #f9f1f7; --c-nav: #e6b6ea; }
 .espace-outils, .teinte-outils           { --c: #0c7187; --c2: #22b5d1; --c-clair: #cff1f7; --c-pale: #ecfafd; --c-nav: #80e6f6; }
+
+/* QR code de connexion (Mon compte) */
+.qr-connexion-app { display: flex; justify-content: center; align-self: center; border-radius: 12px; }
+.qr-connexion-app .qr-image { border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
