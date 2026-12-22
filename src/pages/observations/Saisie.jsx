@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useEnregistrement, useListe, useUtilisateur, useToast } from '../../outils/useDonnees.js';
 import { peutEcrireClasse } from '../../../lib/droits.js';
-import { noteFinale, criteresDeCopie, valeurRetenue, estCritereEcart, ecartEntre, valeurReference, pointsCritere, pointsMaxCritere } from '../../../lib/bareme.js';
+import { noteFinale, criteresDeCopie, valeurRetenue } from '../../../lib/bareme.js';
+import { BadgeEcart, DetailEcart } from '../../composants/Ecart.jsx';
 import { fusionnerEnAttente, tauxCompletion } from '../../../lib/resultats.js';
 import { saisirObservation, annulerSaisie } from '../../../lib/serviceResultats.js';
 import * as file from '../../../lib/fileSynchro.js';
@@ -111,25 +112,9 @@ export default function Saisie() {
   };
 
   const criteresParId = Object.fromEntries(criteres.map((k) => [k.id, k]));
-  // Critère « écart » (ex. vitesse projetée) : écart calculé avec la valeur réalisée et points obtenus.
-  const infoEcart = (e, k) => {
-    if (!estCritereEcart(k)) return null;
-    const obsEleve = observationsValides(observations.filter((o) => o.eleveId === e.id));
-    const reference = valeurReference(k, obsEleve, criteresParId);
-    const saisie = valeurRetenue(k, obsEleve.filter((o) => o.critereId === k.id));
-    const unite = k.unite ? ` ${k.unite}` : '';
-    const nombre = (x) => String(x).replace('.', ',');
-    if (reference === null) return <p className="muet petit" style={{ margin: '6px 0 0' }}>Écart calculé dès que la valeur réalisée est saisie.</p>;
-    const ecart = ecartEntre(saisie, reference);
-    if (ecart === null) return <p className="muet petit" style={{ margin: '6px 0 0' }}>Réalisé : {nombre(reference)}{unite}</p>;
-    const r = pointsCritere(k, obsEleve.filter((o) => o.critereId === k.id), e.sexe, !!ev.baremesSexues, reference);
-    return (
-      <p className="petit ecart-calcule" style={{ margin: '6px 0 0' }}>
-        Réalisé : {nombre(reference)}{unite} · <strong>écart : {nombre(ecart)}{unite}</strong>
-        {notesVisibles && r ? ` → ${nombre(r.points)} / ${nombre(pointsMaxCritere(k))} pts` : ''}
-      </p>
-    );
-  };
+  // Critère « écart » (ex. vitesse projetée) : écart calculé avec la valeur réalisée, points et barème.
+  const propsEcart = (e) => ({ observations: observationsValides(observations.filter((o) => o.eleveId === e.id)), criteresParId, sexe: e.sexe, baremesSexues: !!ev.baremesSexues });
+  const infoEcart = (e, k) => <DetailEcart critere={k} {...propsEcart(e)} points={notesVisibles} />;
 
   const blocCritere = (e, k) => {
     const essais = Math.max(1, Number(k.nbEssais) || 1);
@@ -137,6 +122,7 @@ export default function Saisie() {
       <div key={k.id} className="carte">
         <div className="ligne entre" style={{ marginBottom: 8 }}>
           <strong>{k.libelle}</strong>
+          {notesVisibles && <BadgeEcart critere={k} {...propsEcart(e)} />}
           {essais > 1 && <span className="muet petit">Retenu ({k.essaiRetenu}) : {valeurObservation(k, valeurRetenue(k, observations.filter((o) => o.eleveId === e.id && o.critereId === k.id)))}</span>}
         </div>
         {Array.from({ length: essais }, (_, i) => i + 1).map((essai) => (

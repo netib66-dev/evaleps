@@ -2,7 +2,8 @@ import { useMemo, useRef, useState } from 'react';
 import * as modeEleve from '../../../lib/modeEleve.js';
 import * as donnees from '../../../lib/accesDonnees.js';
 import { importerSaisiesEleves } from '../../../lib/serviceResultats.js';
-import { criteresDeCopie, estCritereEcart, ecartEntre, valeurReference, valeurRetenue, pointsCritere, pointsMaxCritere } from '../../../lib/bareme.js';
+import { criteresDeCopie } from '../../../lib/bareme.js';
+import { BadgeEcart, DetailEcart } from '../../composants/Ecart.jsx';
 import { useModeEleve } from '../../outils/useModeEleve.js';
 import { useSynchroTablette } from '../../outils/useSynchroTablette.js';
 import { useToast } from '../../outils/useDonnees.js';
@@ -13,25 +14,6 @@ import CodeQr from '../../composants/CodeQr.jsx';
 
 const nomComplet = (e) => (e ? `${e.prenom} ${e.nom}` : '');
 
-/** Critère « écart » (ex. vitesse projetée) : écart avec la valeur réalisée saisie sur cette tablette, et points obtenus. */
-function EcartTablette({ critere, saisies, criteresParId }) {
-  if (!estCritereEcart(critere)) return null;
-  const reference = valeurReference(critere, saisies, criteresParId);
-  const saisie = valeurRetenue(critere, saisies.filter((s) => s.critereId === critere.id));
-  const unite = critere.unite ? ` ${critere.unite}` : '';
-  const nombre = (x) => String(x).replace('.', ',');
-  if (reference === null) return <p className="muet petit" style={{ margin: '8px 0 0' }}>L’écart s’affichera quand la valeur réalisée sera saisie.</p>;
-  const ecart = ecartEntre(saisie, reference);
-  const r = ecart === null ? null : pointsCritere(critere, saisies.filter((s) => s.critereId === critere.id), undefined, false, reference);
-  return (
-    <p className="petit ecart-calcule" style={{ margin: '8px 0 0' }}>
-      Réalisé : {nombre(reference)}{unite}{ecart !== null && <> · <strong>écart : {nombre(ecart)}{unite}</strong></>}
-      {r && ` → ${nombre(r.points)} / ${nombre(pointsMaxCritere(critere))} pts`}
-    </p>
-  );
-}
-
-// ---------------------------------------------------------------- Écran élève
 export default function ModeEleve() {
   const etat = useModeEleve();
   const [enseignant, setEnseignant] = useState(false);
@@ -118,14 +100,14 @@ export default function ModeEleve() {
                   const essais = Math.max(1, Number(k.nbEssais) || 1);
                   return (
                     <div key={k.id} className="carte">
-                      <strong>{k.libelle}</strong>
+                      <div className="ligne entre"><strong>{k.libelle}</strong><BadgeEcart critere={k} observations={saisiesDe(camarade.id)} criteresParId={criteresParId} /></div>
                       {Array.from({ length: essais }, (_, i) => i + 1).map((essai) => (
                         <div key={essai} style={{ marginTop: 8 }}>
                           {essais > 1 && <div className="petit muet" style={{ fontWeight: 700 }}>Essai {essai}</div>}
                           <ControleSaisie critere={k} valeur={valeurDe(camarade.id, k.id, essai)} cleChrono={`eleve:${p.id}:${camarade.id}:${k.id}:${essai}`} changer={(v) => saisir(k, essai, v)} />
                         </div>
                       ))}
-                      <EcartTablette critere={k} saisies={saisiesDe(camarade.id)} criteresParId={criteresParId} />
+                      <DetailEcart critere={k} observations={saisiesDe(camarade.id)} criteresParId={criteresParId} />
                     </div>
                   );
                 })}
