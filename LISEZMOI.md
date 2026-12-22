@@ -154,7 +154,7 @@ Pour les vraies classes (`lib/accesDonnees.js`, `lib/codeVerrou.js`, `src/pages/
 
 ## Espace Outils
 
-Menu **🧰 Outils** (`src/pages/outils/`, calculs dans `lib/outils.js`, testés) : chronomètre de course à plusieurs coureurs (tours, temps au tour, vitesse moyenne ; gardé en `sessionStorage`), minuteur de fractionné (bips Web Audio, décompte 3-2-1), calcul de vitesse et de temps de passage (VMA, %, plots), tirage d’équipes (mixité filles / garçons, inaptes exclus d’office), tableau de score. Rien n’est enregistré dans les évaluations ; l’écran reste allumé pendant le chronomètre, le fractionné et le score.
+Menu **🧰 Outils** (`src/pages/outils/`, calculs dans `lib/outils.js`, testés) : chronomètre de course à plusieurs coureurs (tours, temps au tour, vitesse moyenne ; gardé en `sessionStorage`), chronomètre natation à 6 lignes d’eau (bassin 20 à 50 m, contrats 6 / 9 / 12 min arrêtés automatiquement, tableau des résultats de la séance), minuteur de fractionné (bips Web Audio, décompte 3-2-1), calcul de vitesse et de temps de passage (VMA, %, plots), tirage d’équipes (mixité filles / garçons, inaptes exclus d’office), tableau de score. Rien n’est enregistré dans les évaluations ; l’écran reste allumé pendant le chronomètre, le fractionné et le score.
 
 ## Fin d’année : suppression des données
 
