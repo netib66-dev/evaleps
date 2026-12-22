@@ -17,6 +17,11 @@ export function suffixePoints(critere, valeur, sexe, baremesSexues) {
   return { texte: `${nombre(p)} / ${nombre(pointsMaxCritere(critere))} pts`, vert: true };
 }
 
+/** Points à afficher dans la case de saisie : critère « écart » ou valeur notée. */
+export function suffixeSaisie(critere, valeur, observations, criteresParId, sexe, baremesSexues) {
+  return estCritereEcart(critere) ? suffixeEcart(critere, observations, criteresParId, sexe, baremesSexues) : suffixePoints(critere, valeur, sexe, baremesSexues);
+}
+
 /** Sous le champ : valeur réalisée, écart, et rappel du barème de l'écart. */
 export function DetailEcart({ critere, observations, criteresParId, sexe, baremesSexues, points = true, legende: avecLegende = true }) {
   if (!estCritereEcart(critere)) return null;

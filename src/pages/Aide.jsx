@@ -136,7 +136,7 @@ export default function Aide() {
       </Chapitre>
 
       <Chapitre id="eleves" {...p}>
-        <p>Des élèves observateurs saisissent les résultats de leurs camarades sur une tablette. <strong>Aucun compte élève</strong> : chacun touche son nom. Les élèves ne voient ni les notes, ni les bilans, ni les autres classes ; les noms s’affichent en prénom + initiale.</p>
+        <p>Des élèves observateurs saisissent les résultats de leurs camarades sur une tablette. <strong>Aucun compte élève</strong> : chacun touche son nom. Les élèves ne voient ni la note finale, ni les bilans, ni les autres classes ; seuls les points des critères chiffrés (ex. vitesse sur 10, écart au projet) s’affichent dans la case de saisie. Les noms s’affichent en prénom + initiale.</p>
 
         <h3>1. Préparer la séance (vous)</h3>
         <ol>
@@ -244,7 +244,7 @@ export default function Aide() {
       <Chapitre id="securite" {...p}>
         <ul>
           <li><strong>Un seul code à retenir</strong> : votre code enseignant à 4 chiffres, choisi à chaque lancement du mode élève. Sans lui, impossible d’ouvrir l’espace enseignant de la tablette ni d’en récupérer les saisies.</li>
-          <li><strong>Ce qui circule</strong> : le QR code et le fichier de séance contiennent la liste (prénom + initiale) et les critères ; les QR codes et fichiers de saisies ne contiennent aucun nom ni aucune note. Le serveur wifi ne reçoit que des identifiants et des valeurs.</li>
+          <li><strong>Ce qui circule</strong> : le QR code et le fichier de séance contiennent la liste (prénom + initiale, et sexe F / M si l’évaluation a des barèmes filles / garçons), les critères et le barème des critères chiffrés ; les QR codes et fichiers de saisies ne contiennent aucun nom ni aucune note. Le serveur wifi ne reçoit que des identifiants et des valeurs.</li>
           <li><strong>Où sont les données</strong> : sur votre appareil. Faites des sauvegardes régulières et ne videz pas les données du navigateur.</li>
           <li><strong>Pas de dictée vocale</strong> dans l’application, pour qu’aucune voix ne parte vers un service extérieur.</li>
         </ul>

@@ -3,7 +3,7 @@ import * as modeEleve from '../../../lib/modeEleve.js';
 import * as donnees from '../../../lib/accesDonnees.js';
 import { importerSaisiesEleves } from '../../../lib/serviceResultats.js';
 import { criteresDeCopie } from '../../../lib/bareme.js';
-import { DetailEcart, suffixeEcart } from '../../composants/Ecart.jsx';
+import { DetailEcart, suffixeSaisie } from '../../composants/Ecart.jsx';
 import { useModeEleve } from '../../outils/useModeEleve.js';
 import { useSynchroTablette } from '../../outils/useSynchroTablette.js';
 import { useToast } from '../../outils/useDonnees.js';
@@ -23,7 +23,9 @@ export default function ModeEleve() {
   const p = etat.paquet;
   const eleves = p?.eleves || [];
   const observateur = eleves.find((e) => e.id === etat.observateurId);
-  const criteres = useMemo(() => criteresDeCopie(p?.evaluation?.copieCriteres), [p]);
+  // Barèmes dépliés : la tablette calcule les points affichés dans les cases (vitesse, écart au projet).
+  const copie = useMemo(() => modeEleve.deplierBaremes(p?.evaluation?.copieCriteres), [p]);
+  const criteres = useMemo(() => criteresDeCopie(copie), [copie]);
 
   if (!p) return null;
 
@@ -57,6 +59,7 @@ export default function ModeEleve() {
   } else {
     const camarades = eleves.filter((e) => e.id !== observateur.id);
     const criteresParId = Object.fromEntries(criteres.map((k) => [k.id, k]));
+    const sexues = !!p.evaluation.baremesSexues;
     const saisiesDe = (eid) => etat.saisies.filter((x) => x.eleveId === eid);
     const valeurDe = (eid, kid, essai = 1) => etat.saisies.find((s) => s.eleveId === eid && s.critereId === kid && s.essai === essai)?.valeur ?? null;
     const nbSaisis = (eid) => new Set(etat.saisies.filter((s) => s.eleveId === eid && s.valeur !== null && s.valeur !== '').map((s) => s.critereId)).size;
@@ -93,7 +96,7 @@ export default function ModeEleve() {
           <div>
             <button type="button" className="btn discret" onClick={() => setCamaradeId(null)}>‹ Liste des camarades</button>
             <h1 style={{ marginTop: 6 }}>{nomComplet(camarade)}</h1>
-            {(p.evaluation.copieCriteres?.competences || []).map((c) => (
+            {(copie.competences || []).map((c) => (
               <section key={c.id}>
                 <h3>{c.nom}</h3>
                 {c.criteres.map((k) => {
@@ -104,10 +107,10 @@ export default function ModeEleve() {
                       {Array.from({ length: essais }, (_, i) => i + 1).map((essai) => (
                         <div key={essai} style={{ marginTop: 8 }}>
                           {essais > 1 && <div className="petit muet" style={{ fontWeight: 700 }}>Essai {essai}</div>}
-                          <ControleSaisie critere={k} valeur={valeurDe(camarade.id, k.id, essai)} cleChrono={`eleve:${p.id}:${camarade.id}:${k.id}:${essai}`} changer={(v) => saisir(k, essai, v)} suffixe={suffixeEcart(k, saisiesDe(camarade.id), criteresParId)} />
+                          <ControleSaisie critere={k} valeur={valeurDe(camarade.id, k.id, essai)} cleChrono={`eleve:${p.id}:${camarade.id}:${k.id}:${essai}`} changer={(v) => saisir(k, essai, v)} suffixe={suffixeSaisie(k, valeurDe(camarade.id, k.id, essai), saisiesDe(camarade.id), criteresParId, camarade.sexe, sexues)} />
                         </div>
                       ))}
-                      <DetailEcart critere={k} observations={saisiesDe(camarade.id)} criteresParId={criteresParId} />
+                      <DetailEcart critere={k} observations={saisiesDe(camarade.id)} criteresParId={criteresParId} sexe={camarade.sexe} baremesSexues={sexues} />
                     </div>
                   );
                 })}

@@ -106,7 +106,7 @@ Le workflow `.github/workflows/pages.yml` lance les tests et la construction à 
 
 **Tablettes partagées entre enseignants** : quand une tablette reçoit le QR code d’une autre séance, elle bascule tout de suite si toutes ses saisies ont été récupérées (QR code des saisies, fichier ou wifi). Sinon, la nouvelle séance est **mise en attente** : la tablette garde la séance en cours et affiche le nombre de saisies non récupérées. L’enseignant concerné tape son code, récupère les saisies puis termine la séance, et la nouvelle séance démarre aussitôt. Le code d’un autre enseignant ne permet pas de les effacer.
 
-Sur les tablettes, le QR code et le fichier de séance, les élèves apparaissent sous la forme **prénom + initiale du nom** (« Zoé B. »). Le nom complet reste uniquement sur l’appareil de l’enseignant.
+Sur les tablettes, le QR code et le fichier de séance, les élèves apparaissent sous la forme **prénom + initiale du nom** (« Zoé B. »). Le nom complet reste uniquement sur l’appareil de l’enseignant. Pour afficher les points des critères chiffrés dans la case de saisie (ex. vitesse sur 10), le fichier de séance contient le barème de ces critères et, si l’évaluation a des barèmes filles / garçons, le sexe (F / M) de chaque élève. À mentionner dans la fiche DPO.
 
 ## Synchronisation wifi (Supabase, facultative)
 
