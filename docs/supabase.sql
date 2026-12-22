@@ -20,7 +20,7 @@ create table if not exists public.evaleps_tablettes (
   seance_id uuid not null references public.evaleps_seances (id) on delete cascade,
   tablette_id text not null check (length(tablette_id) <= 40),
   nom text not null default '' check (length(nom) <= 40),
-  observateur_id text check (length(observateur_id) <= 60),
+  observateur_id text check (length(observateur_id) <= 80),
   vu_le timestamptz not null default now(),
   exclue boolean not null default false,
   primary key (seance_id, tablette_id)
@@ -39,6 +39,10 @@ create table if not exists public.evaleps_saisies (
   primary key (seance_id, tablette_id, eleve_id, critere_id, essai)
 );
 create index if not exists evaleps_saisies_recu on public.evaleps_saisies (seance_id, recu_le);
+
+-- Binômes d'observateurs (« id1+id2 ») : limite portée à 80 caractères. Sans effet sur une base neuve.
+alter table public.evaleps_tablettes drop constraint if exists evaleps_tablettes_observateur_id_check;
+alter table public.evaleps_tablettes add constraint evaleps_tablettes_observateur_id_check check (length(observateur_id) <= 80);
 
 alter table public.evaleps_seances enable row level security;
 alter table public.evaleps_tablettes enable row level security;
@@ -86,11 +90,11 @@ begin
     raise exception 'saisies invalides';
   end if;
   insert into evaleps_tablettes (seance_id, tablette_id, nom, observateur_id, vu_le)
-  values (p_seance, left(p_tablette, 40), left(coalesce(p_nom, ''), 40), left(p_observateur, 60), now())
+  values (p_seance, left(p_tablette, 40), left(coalesce(p_nom, ''), 40), left(p_observateur, 80), now())
   on conflict (seance_id, tablette_id) do update set nom = excluded.nom, observateur_id = excluded.observateur_id, vu_le = now()
   returning * into t;
   insert into evaleps_saisies as x (seance_id, tablette_id, eleve_id, critere_id, essai, valeur, saisie_le, observateur_id)
-  select p_seance, left(p_tablette, 40), left(e->>'e', 60), left(e->>'k', 60), coalesce((e->>'n')::int, 1), e->'v', (e->>'t')::timestamptz, left(coalesce(e->>'o', p_observateur), 60)
+  select p_seance, left(p_tablette, 40), left(e->>'e', 60), left(e->>'k', 60), coalesce((e->>'n')::int, 1), e->'v', (e->>'t')::timestamptz, left(coalesce(e->>'o', p_observateur), 80)
   from jsonb_array_elements(coalesce(p_saisies, '[]'::jsonb)) e
   on conflict (seance_id, tablette_id, eleve_id, critere_id, essai) do update
     set valeur = excluded.valeur, saisie_le = excluded.saisie_le, observateur_id = excluded.observateur_id, recu_le = now()

@@ -18,11 +18,14 @@ export default function ModeEleve() {
   const etat = useModeEleve();
   const [enseignant, setEnseignant] = useState(false);
   const [camaradeId, setCamaradeId] = useState(null);
+  const [choix, setChoix] = useState([]);
   const { toast, afficher, fermer } = useToast();
   const synchro = useSynchroTablette(etat);
   const p = etat.paquet;
   const eleves = p?.eleves || [];
-  const observateur = eleves.find((e) => e.id === etat.observateurId);
+  // Observateur : un élève seul, ou un binôme qui partage la tablette.
+  const membres = modeEleve.idsObservateur(etat.observateurId).map((id) => eleves.find((e) => e.id === id)).filter(Boolean);
+  const observateur = membres.length ? membres : null;
   // Barèmes dépliés : la tablette calcule les points affichés dans les cases (vitesse, écart au projet).
   const copie = useMemo(() => modeEleve.deplierBaremes(p?.evaluation?.copieCriteres), [p]);
   const criteres = useMemo(() => criteresDeCopie(copie), [copie]);
@@ -45,19 +48,33 @@ export default function ModeEleve() {
   if (!observateur) {
     corps = (
       <div>
-        <h1>Qui es-tu ?</h1>
-        <p className="muet">Touche ton nom pour commencer. Tes saisies seront enregistrées à ton nom.</p>
+        <h1>Qui êtes-vous ?</h1>
+        <p className="muet">Touche ton nom. Vous êtes deux sur la tablette ? Ton binôme touche aussi le sien. Les saisies seront enregistrées à vos noms.</p>
         <div className="grille-noms">
-          {eleves.map((e) => (
-            <button key={e.id} type="button" className="btn" onClick={() => { modeEleve.choisirObservateur(e.id); setCamaradeId(null); }}>
-              <span><strong>{e.prenom}</strong> {e.nom}</span>
-            </button>
-          ))}
+          {eleves.map((e) => {
+            const choisi = choix.includes(e.id);
+            return (
+              <button key={e.id} type="button" className={`btn${choisi ? ' principal-btn' : ''}`} aria-pressed={choisi}
+                onClick={() => setChoix((c) => (c.includes(e.id) ? c.filter((x) => x !== e.id) : [...c, e.id].slice(-2)))}>
+                <span><strong>{e.prenom}</strong> {e.nom}{choisi ? ' ✓' : ''}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="actions-bas" style={{ bottom: 0 }}>
+          <button type="button" className="btn principal-btn" style={{ flex: 1 }} disabled={!choix.length}
+            onClick={() => { modeEleve.choisirObservateur(choix); setChoix([]); setCamaradeId(null); }}>
+            {choix.length === 2 ? 'Commencer à deux' : 'Commencer'}
+          </button>
         </div>
       </div>
     );
   } else {
-    const camarades = eleves.filter((e) => e.id !== observateur.id);
+    // Seul : on n'observe pas soi-même. En binôme : chacun peut observer l'autre, les deux noms viennent en tête.
+    const binome = membres.length === 2;
+    const camarades = binome
+      ? [...membres, ...eleves.filter((e) => !membres.includes(e))]
+      : eleves.filter((e) => e.id !== membres[0].id);
     const criteresParId = Object.fromEntries(criteres.map((k) => [k.id, k]));
     const sexues = !!p.evaluation.baremesSexues;
     const saisiesDe = (eid) => etat.saisies.filter((x) => x.eleveId === eid);
@@ -72,8 +89,8 @@ export default function ModeEleve() {
     corps = (
       <div>
         <div className="carte ligne entre" style={{ background: 'var(--bleu-clair)', borderColor: 'var(--bleu-clair)' }}>
-          <span>Observateur : <strong>{nomComplet(observateur)}</strong></span>
-          <button type="button" className="btn discret petit" onClick={() => { if (window.confirm('Changer d’observateur ?')) { modeEleve.choisirObservateur(null); setCamaradeId(null); } }}>Ce n’est pas moi</button>
+          <span>{binome ? 'Observateurs' : 'Observateur'} : <strong>{membres.map(nomComplet).join(' et ')}</strong></span>
+          <button type="button" className="btn discret petit" onClick={() => { if (window.confirm('Changer d’observateur ?')) { modeEleve.choisirObservateur(null); setCamaradeId(null); } }}>{binome ? 'Ce n’est pas nous' : 'Ce n’est pas moi'}</button>
         </div>
 
         {!camarade && (
@@ -83,7 +100,7 @@ export default function ModeEleve() {
               {camarades.map((e) => (
                 <li key={e.id}>
                   <button type="button" className="element" onClick={() => { setCamaradeId(e.id); window.scrollTo(0, 0); }}>
-                    <span style={{ flex: 1 }}><strong>{e.prenom}</strong> {e.nom}</span>
+                    <span style={{ flex: 1 }}><strong>{e.prenom}</strong> {e.nom}{binome && membres.includes(e) && <span className="badge" style={{ marginLeft: 8 }}>binôme</span>}</span>
                     {(() => { const a = avancement(e.id); return <span className={`badge ${a.faits === a.total ? 'vert' : ''}`}>{a.faits}/{a.total}</span>; })()}
                   </button>
                 </li>
@@ -200,7 +217,7 @@ function ActionsEnseignant({ etat, synchro, fermer }) {
   const [nomTablette, setNomTablette] = useState(etat.tablette?.nom || '');
   const [qr, setQr] = useState(null);
   const p = etat.paquet;
-  const nom = (id) => nomComplet(p.eleves.find((e) => e.id === id)) || '—';
+  const nom = (id) => modeEleve.nomObservateur(id, p.eleves, nomComplet) || '—';
   const parObservateur = Object.entries(etat.saisies.reduce((acc, s) => ({ ...acc, [s.observateurEleveId]: (acc[s.observateurEleveId] || 0) + 1 }), {}));
   const nonEnvoye = etat.saisies.some((s) => !etat.exporteLe || s.saisieLe > etat.exporteLe);
   const nonRecuperees = modeEleve.saisiesNonRecuperees(etat);

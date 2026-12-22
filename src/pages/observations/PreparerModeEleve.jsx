@@ -28,7 +28,7 @@ export default function PreparerModeEleve() {
   const [direct, setDirect] = useState(() => !!sd.seanceDirecte(id));
   const config = sd.lireConfig();
 
-  const nom = (eid) => { const e = eleves.find((x) => x.id === eid); return e ? `${e.prenom} ${e.nom}` : 'Élève inconnu'; };
+  const nom = (eid) => modeEleve.nomObservateur(eid, eleves) || 'Élève inconnu';
 
   // Saisies d'élèves déjà importées, regroupées par tablette et observateur.
   const importees = useMemo(() => {
@@ -42,7 +42,7 @@ export default function PreparerModeEleve() {
   }, [observations]);
   const observateursEnDouble = useMemo(() => {
     const t = new Map();
-    for (const g of importees) { if (!t.has(g.observateurEleveId)) t.set(g.observateurEleveId, new Set()); t.get(g.observateurEleveId).add(g.tabletteId); }
+    for (const g of importees) for (const id of modeEleve.idsObservateur(g.observateurEleveId)) { if (!t.has(id)) t.set(id, new Set()); t.get(id).add(g.tabletteId); }
     return new Set([...t].filter(([, s]) => s.size > 1).map(([k]) => k));
   }, [importees]);
 
@@ -219,7 +219,7 @@ export default function PreparerModeEleve() {
                 <li key={`${g.tabletteId}|${g.observateurEleveId}`}>
                   <div className="element" style={{ cursor: 'default' }}>
                     <span style={{ flex: 1 }}>
-                      <strong>{nom(g.observateurEleveId)}</strong>{observateursEnDouble.has(g.observateurEleveId) && <span className="badge orange" style={{ marginLeft: 6 }}>Nom sur plusieurs tablettes</span>}
+                      <strong>{nom(g.observateurEleveId)}</strong>{modeEleve.idsObservateur(g.observateurEleveId).some((id) => observateursEnDouble.has(id)) && <span className="badge orange" style={{ marginLeft: 6 }}>Nom sur plusieurs tablettes</span>}
                       <br /><span className="petit muet">{numTablette(g.tabletteId)} · {g.nombre} saisie{g.nombre > 1 ? 's' : ''}{exclue ? ' · exclues du calcul' : ''}</span>
                     </span>
                     <button type="button" className={`btn ${exclue ? '' : 'danger'}`} onClick={() => executer(() => exclureTablette(ev.id, g.tabletteId, !exclue))}>{exclue ? 'Réintégrer' : 'Exclure la tablette'}</button>

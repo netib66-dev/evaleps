@@ -139,7 +139,7 @@ export default function Aide() {
       </Chapitre>
 
       <Chapitre id="eleves" {...p}>
-        <p>Des élèves observateurs saisissent les résultats de leurs camarades sur une tablette. <strong>Aucun compte élève</strong> : chacun touche son nom. Les élèves ne voient ni la note finale, ni les bilans, ni les autres classes ; seuls les points des critères chiffrés (ex. vitesse sur 10, écart au projet) s’affichent dans la case de saisie. Les noms s’affichent en prénom + initiale.</p>
+        <p>Des élèves observateurs saisissent les résultats de leurs camarades sur une tablette. <strong>Aucun compte élève</strong> : chacun touche son nom. Une tablette peut servir à <strong>deux élèves</strong> (un binôme). Les élèves ne voient ni la note finale, ni les bilans, ni les autres classes ; seuls les points des critères chiffrés (ex. vitesse sur 10, écart au projet) s’affichent dans la case de saisie. Les noms s’affichent en prénom + initiale.</p>
         <ul>
           <li><strong>Sans internet</strong> : tout fonctionne hors ligne ; le wifi est une option.</li>
           <li><strong>Traçabilité</strong> : chaque saisie est enregistrée au nom de l’élève observateur et de la tablette. Vous pouvez écarter une tablette douteuse.</li>
@@ -163,14 +163,15 @@ export default function Aide() {
 
         <h3>2. Sur la tablette (élèves)</h3>
         <ol>
-          <li><strong>« Qui es-tu ? »</strong> : l’élève observateur touche <strong>son propre nom</strong>.</li>
+          <li><strong>« Qui êtes-vous ? »</strong> : l’élève observateur touche <strong>son propre nom</strong>. À deux sur la tablette, son binôme touche aussi le sien. Puis <strong>Commencer</strong> (ou <strong>Commencer à deux</strong>).</li>
           <li><strong>« Qui observes-tu ? »</strong> : il touche le camarade à observer ; le compteur (ex. 1/4) indique les critères déjà remplis.</li>
           <li>Il saisit (chrono, + / −, niveaux). Chaque touche est enregistrée (« ✓ Enregistré »). Les points des critères chiffrés s’affichent dans la case ; la note finale n’est jamais montrée. <strong>Suivant ›</strong> passe au camarade suivant, <strong>‹ Liste des camarades</strong> revient à la liste.</li>
-          <li>Changement d’observateur : <strong>Ce n’est pas moi</strong>, puis le nouvel élève touche son nom.</li>
+          <li>En binôme, les deux noms apparaissent en tête de la liste (« binôme ») : chacun peut observer l’autre, par exemple l’un court pendant que l’autre saisit. Une saisie sur l’un des deux est enregistrée au nom de l’autre ; une saisie sur un autre camarade, au nom des deux.</li>
+          <li>Changement d’observateur : <strong>Ce n’est pas moi</strong> (ou <strong>Ce n’est pas nous</strong>), puis les nouveaux élèves touchent leur nom.</li>
         </ol>
         <div className="aide-galerie">
-          <Capture tablette nom="el-qui-es-tu" alt="« Qui es-tu ? » : l’élève touche son nom" />
-          <Capture tablette nom="el-liste" alt="« Qui observes-tu ? » : liste des camarades" />
+          <Capture tablette nom="el-qui-es-tu" alt="« Qui êtes-vous ? » : deux élèves choisissent leur nom pour observer en binôme" />
+          <Capture tablette nom="el-liste" alt="« Qui observes-tu ? » : le binôme en tête de liste, puis les camarades" />
         </div>
         <Capture tablette nom="el-criteres" alt="Saisie des critères pour un camarade" />
         <p className="petit muet">À dire aux élèves : « Touche ton vrai nom, n’observe que les camarades qu’on t’a attribués, ne touche pas au bouton Enseignant. »</p>
@@ -178,7 +179,7 @@ export default function Aide() {
         <h3>3. Reprendre la main</h3>
         <ol>
           <li>Touchez <strong>🔒 Enseignant</strong> en haut à droite, tapez votre code, <strong>Valider</strong>. Après 5 erreurs, la tablette se bloque 30 secondes.</li>
-          <li>L’<strong>Espace enseignant</strong> affiche le nombre de saisies par observateur. Donnez un <strong>nom à la tablette</strong> (« Tablette 7 ») : il apparaîtra à l’import.</li>
+          <li>L’<strong>Espace enseignant</strong> affiche le nombre de saisies par observateur ou par binôme. Donnez un <strong>nom à la tablette</strong> (« Tablette 7 ») : il apparaîtra à l’import.</li>
           <li><strong>Reprendre le mode élève</strong> rend la tablette aux élèves sans rien effacer.</li>
         </ol>
         <div className="aide-galerie">
@@ -240,7 +241,7 @@ export default function Aide() {
           <li>Une tablette cochée Exclure est importée quand même, mais ses saisies sont marquées douteuses et ne comptent pas dans les notes.</li>
         </ul>
         <Capture nom="rec-import" alt="Récapitulatif avant import : observateur, tablette, nombre de saisies, case Exclure" />
-        <p>Ensuite, la liste <strong>Saisies des élèves déjà intégrées</strong> permet d’<strong>Exclure la tablette</strong> (saisies visibles mais hors calcul) ou de la <strong>Réintégrer</strong>. Dans l’observation, ces valeurs portent la mention « 🎓 Saisi par … » et se corrigent comme d’habitude. Le badge <strong>Nom sur plusieurs tablettes</strong> signale un observateur utilisé sur deux tablettes. Chaque import, exclusion ou réintégration est inscrit au journal de l’évaluation.</p>
+        <p>Ensuite, la liste <strong>Saisies des élèves déjà intégrées</strong> permet d’<strong>Exclure la tablette</strong> (saisies visibles mais hors calcul) ou de la <strong>Réintégrer</strong>. Dans l’observation, ces valeurs portent la mention « 🎓 Saisi par … » et se corrigent comme d’habitude. Le badge <strong>Nom sur plusieurs tablettes</strong> signale un élève choisi sur deux tablettes, seul ou dans un binôme. Chaque import, exclusion ou réintégration est inscrit au journal de l’évaluation.</p>
         <Capture nom="rec-integrees" alt="Saisies des élèves déjà intégrées, avec le bouton Exclure la tablette" />
       </Chapitre>
 

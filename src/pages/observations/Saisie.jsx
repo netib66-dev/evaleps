@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { nomObservateur } from '../../../lib/modeEleve.js';
 import { Link, useParams } from 'react-router-dom';
 import { useEnregistrement, useListe, useUtilisateur, useToast } from '../../outils/useDonnees.js';
 import { peutEcrireClasse } from '../../../lib/droits.js';
@@ -73,8 +74,8 @@ export default function Saisie() {
   const parEleveObservateur = (eid, kid, essai = 1) => {
     const o = observations.find((x) => x.eleveId === eid && x.critereId === kid && (Number(x.essai) || 1) === essai);
     if (!o?.observateurEleveId) return null;
-    const obs = eleves.find((x) => x.id === o.observateurEleveId);
-    return <div className="petit muet" style={{ marginTop: 4 }}>🎓 Saisi par {obs ? `${obs.prenom} ${obs.nom}` : 'un élève'}{o.douteuse ? ' · exclu du calcul' : ''}</div>;
+    const obs = nomObservateur(o.observateurEleveId, eleves);
+    return <div className="petit muet" style={{ marginTop: 4 }}>🎓 Saisi par {obs || 'un élève'}{o.douteuse ? ' · exclu du calcul' : ''}</div>;
   };
   const valeurDe = (eid, kid, essai = 1) => observations.find((o) => o.eleveId === eid && o.critereId === kid && (Number(o.essai) || 1) === essai)?.valeur ?? null;
   const grise = (e) => e.aptitude === 'inapte' || ['absent', 'dispense'].includes(statutDuJour(e.id));
