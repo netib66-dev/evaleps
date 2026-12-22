@@ -99,7 +99,8 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
     let texte = `${k.libelle} · ${noms[e.id]}`;
     const eq = equipes.A.ids.includes(e.id) ? 'A' : 'B';
     const gardienAdverse = eleves.find((x) => x.id === equipes[eq === 'A' ? 'B' : 'A'].gardien);
-    if (gardienAdverse && estParAction(k)) {
+    // Gardien adverse : seuls les tirs cadrés et les buts comptent (un tir non cadré, à points négatifs, ne compte pas).
+    if (gardienAdverse && estParAction(k) && Number(k.bareme?.points) > 0) {
       if (critTirAdv) await plus1(gardienAdverse, critTirAdv);
       if (critEncaisse && /^but/i.test(k.libelle)) await plus1(gardienAdverse, critEncaisse);
       texte += ` (🧤 ${noms[gardienAdverse.id]})`;
