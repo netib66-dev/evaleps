@@ -61,6 +61,14 @@ function EditeurCritere({ critere, tousCriteres = [], lectureSeule, fermer, exec
               </label>
             </>
           )}
+          {['nombre', 'score'].includes(k.typeSaisie) && (
+            <label className="champ"><span>Saisie</span>
+              <span className="ligne" style={{ gap: 8 }}>
+                <label className="case"><input type="checkbox" checked={!!k.compteur} onChange={(e) => setK({ ...k, compteur: e.target.checked })} />Compteur (gros bouton +1)</label>
+                {k.compteur && <input type="color" aria-label="Couleur du compteur" value={k.couleur || '#2f6fd6'} onChange={(e) => setK({ ...k, couleur: e.target.value })} style={{ width: 48, padding: 2 }} />}
+              </span>
+            </label>
+          )}
           <label className="champ"><span>Poids</span><input type="number" min="0" step="any" value={k.poids} onChange={(e) => setK({ ...k, poids: Number(e.target.value) })} /></label>
           {k.typeSaisie !== 'texte' && (
             <>

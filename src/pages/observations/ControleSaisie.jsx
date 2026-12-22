@@ -62,6 +62,27 @@ function ZoneTexte({ valeur, changer, label }) {
   );
 }
 
+/**
+ * Compteur de match : un gros bouton « +1 » coloré (toute la largeur), le total bien visible,
+ * et un petit « −1 » pour corriger une erreur. Vibration à chaque touche.
+ */
+function Compteur({ critere, valeur, changer, compact, suffixe }) {
+  const couleur = critere.couleur || 'var(--bleu)';
+  const ajouter = () => { try { navigator.vibrate?.(30); } catch { /* sans vibreur */ } changer((valeur ?? 0) + 1); };
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: compact ? '1fr 56px' : '1fr 72px', gap: 8, alignItems: 'stretch', maxWidth: compact ? 360 : 'none' }} data-compteur={critere.id}>
+      <button type="button" aria-label={`${critere.libelle} : plus 1`} onClick={ajouter}
+        style={{ minHeight: compact ? 64 : 96, borderRadius: 16, border: 0, background: couleur, color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 18px', boxShadow: '0 3px 0 rgba(0,0,0,.2)', touchAction: 'manipulation', userSelect: 'none' }}>
+        <span style={{ fontSize: compact ? '1.3rem' : '1.7rem', fontWeight: 800 }}>+1</span>
+        <span style={{ fontSize: compact ? '2rem' : '2.8rem', fontWeight: 900, fontVariantNumeric: 'tabular-nums', lineHeight: 1 }} data-total>{valeur ?? 0}</span>
+        <span style={{ fontSize: '.85rem', fontWeight: 700, background: 'rgba(255,255,255,.25)', borderRadius: 999, padding: '3px 10px', minWidth: 60, textAlign: 'center', visibility: suffixe?.texte ? 'visible' : 'hidden' }}>{suffixe?.texte || '–'}</span>
+      </button>
+      <button type="button" className="btn" aria-label={`${critere.libelle} : moins 1`} disabled={!valeur} onClick={() => changer(Math.max(0, (valeur ?? 0) - 1))}
+        style={{ minHeight: compact ? 64 : 96, fontSize: '1.3rem', fontWeight: 800, borderColor: couleur, color: couleur }}>−1</button>
+    </div>
+  );
+}
+
 /** Contrôle de saisie adapté au typeSaisie du critère. changer(valeur) enregistre aussitôt. */
 export default function ControleSaisie({ critere, valeur, changer, cleChrono, compact = false, suffixe = null }) {
   const label = critere.libelle;
@@ -95,6 +116,7 @@ export default function ControleSaisie({ critere, valeur, changer, cleChrono, co
     case 'score':
     case 'nombre': {
       const v = Number.isFinite(Number(valeur)) && valeur !== null && valeur !== '' ? Number(valeur) : null;
+      if (critere.compteur) return <Compteur critere={critere} valeur={v} changer={changer} compact={compact} suffixe={suffixe} />;
       return (
         <div style={{ display: 'grid', gridTemplateColumns: '64px 1fr 64px', gap: 6, maxWidth: compact ? (suffixe ? 360 : 260) : 'none' }}>
           <button type="button" className="btn" aria-label={`${label} : moins 1`} style={{ fontSize: '1.6rem', minHeight: 56 }} onClick={() => changer(Math.max(0, (v ?? 0) - 1))}>−</button>

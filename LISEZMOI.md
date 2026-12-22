@@ -185,16 +185,15 @@ Les navigateurs qui avaient un ancien référentiel (temps au 1000 m, ou projet 
 
 ## Évaluation Handball – fiche d’observation (cycle 4)
 
-Reprise de la fiche d’observation de l’enseignant (`referentielHandball` dans `lib/donneesFictives.js`). Chaque colonne de la fiche devient un compteur (boutons − / +) rempli pendant le match, sur l’ordinateur ou sur les tablettes du mode élève.
+Reprise de la fiche d’observation de l’enseignant (`referentielHandball` dans `lib/donneesFictives.js`), avec **une seule catégorie de tir**. Chaque colonne devient un **compteur** : un gros bouton « +1 » de la couleur de la colonne, le total en grand et un petit « −1 » pour corriger (option « Compteur (gros bouton +1) » des critères Nombre ou Score dans l’éditeur d’activité, transmise aux tablettes).
 
-| Compétence (points) | Critères | Barème proposé |
+| Compétence (points) | Compteurs | Barème proposé |
 |---|---|---|
-| Tir n°1 (5) | cadré, non cadré, but | cadrés : 0 → 0, 1-2 → 1, 3-4 → 2, 5+ → 3 ; buts : 1 point par but jusqu’à 4 ; non cadrés comptés sans points |
-| Tir n°2 (5) | cadré, non cadré, but | idem Tir n°1 |
-| Conservation de la balle (4) | balles perdues | 0-1 → 3, 2-3 → 2, 4-5 → 1, 6+ → 0 |
-| Défense et gardien (6) | interceptions, arrêts gardien | interceptions : 1 point par interception jusqu’à 3 ; arrêts : 1-2 → 1, 3-4 → 2, 5+ → 3 (à laisser vide pour un joueur de champ : un critère vide ne compte pas) |
+| Tir (10) | tir cadré, tir non cadré, but | cadrés : 0 → 0, 1-2 → 1, 3-4 → 2, 5-6 → 3, 7+ → 4 ; buts : 1 point par but jusqu’à 6 ; non cadrés comptés sans points |
+| Conservation de la balle (4) | balle perdue | 0-1 → 3, 2-3 → 2, 4-5 → 1, 6+ → 0 |
+| Défense et gardien (6) | interception, arrêt gardien | interceptions : 1 point par interception jusqu’à 3 ; arrêts : 1-2 → 1, 3-4 → 2, 5+ → 3 (à laisser vide pour un joueur de champ : un critère vide ne compte pas) |
 
-La fiche ne donnait pas de barème : celui-ci est une proposition, modifiable dans l’éditeur d’activité. L’évaluation de démonstration est en brouillon sur la 3e B ; en mode établissement, l’activité est ajoutée comme modèle au compte du responsable de l’appareil.
+La fiche ne donnait pas de barème : celui-ci est une proposition, modifiable dans l’éditeur d’activité. L’évaluation de démonstration est en brouillon sur la 3e B ; en mode établissement, l’activité est ajoutée comme modèle au compte du responsable de l’appareil. La première version (Tir n°1 / Tir n°2) est remplacée automatiquement (migration `handball:v2`).
 
 ## Évaluation Natation – Nager long (5e)
 
