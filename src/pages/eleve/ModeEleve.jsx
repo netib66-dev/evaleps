@@ -6,6 +6,7 @@ import { criteresDeCopie, avancementSaisie } from '../../../lib/bareme.js';
 import { DetailEcart, suffixeSaisie } from '../../composants/Ecart.jsx';
 import { useModeEleve } from '../../outils/useModeEleve.js';
 import { useSynchroTablette } from '../../outils/useSynchroTablette.js';
+import { useEcranAllume } from '../../outils/useEcranAllume.js';
 import { useToast } from '../../outils/useDonnees.js';
 import { envoyerFichier, nomFichier } from '../../outils/fichiers.js';
 import ControleSaisie from '../observations/ControleSaisie.jsx';
@@ -13,11 +14,19 @@ import Toast from '../../composants/Toast.jsx';
 import CodeQr from '../../composants/CodeQr.jsx';
 
 const nomComplet = (e) => (e ? `${e.prenom} ${e.nom}` : '');
+// Élève en cours d'observation : gardé si la page est rechargée (tablette mise en veille, onglet rouvert).
+const CLE_CAMARADE = 'evaleps:eleve:camarade:v1';
+const lireCamarade = () => { try { return sessionStorage.getItem(CLE_CAMARADE); } catch { return null; } };
 
 export default function ModeEleve() {
   const etat = useModeEleve();
   const [enseignant, setEnseignant] = useState(false);
-  const [camaradeId, setCamaradeId] = useState(null);
+  const [camaradeId, setCamaradeIdBrut] = useState(lireCamarade);
+  const setCamaradeId = (id) => {
+    try { if (id) sessionStorage.setItem(CLE_CAMARADE, id); else sessionStorage.removeItem(CLE_CAMARADE); } catch { /* sans stockage */ }
+    setCamaradeIdBrut(id);
+  };
+  const ecran = useEcranAllume(!!etat.paquet);
   const [choix, setChoix] = useState([]);
   const { toast, afficher, fermer } = useToast();
   const synchro = useSynchroTablette(etat);
@@ -41,7 +50,7 @@ export default function ModeEleve() {
   );
 
   if (enseignant) {
-    return (<div className="mode-eleve">{entete}<main className="contenu" style={{ maxWidth: 640 }}><PanneauEnseignant etat={etat} synchro={synchro} fermer={() => setEnseignant(false)} /></main></div>);
+    return (<div className="mode-eleve">{entete}<main className="contenu" style={{ maxWidth: 640 }}><EtatEcran ecran={ecran} /><PanneauEnseignant etat={etat} synchro={synchro} fermer={() => setEnseignant(false)} /></main></div>);
   }
 
   let corps;
@@ -310,6 +319,16 @@ function ActionsEnseignant({ etat, synchro, fermer }) {
         </>
       )}
       <button type="button" className="btn plein" onClick={fermer}>Reprendre le mode élève</button>
+    </div>
+  );
+}
+
+/** Dans l'espace enseignant de la tablette : l'écran reste-t-il allumé ? */
+function EtatEcran({ ecran }) {
+  if (ecran === 'actif') return <div className="message ok petit" data-etat-ecran="actif">🔆 Écran maintenu allumé : la tablette ne se met pas en veille pendant la séance. Les élèves n’ont aucun code à taper.</div>;
+  return (
+    <div className="message alerte petit" data-etat-ecran={ecran}>
+      🔆 {ecran === 'indisponible' ? 'Ce navigateur ne peut pas garder l’écran allumé.' : 'L’écran n’est pas encore maintenu allumé (il le sera au prochain toucher).'} Pour la séance, réglez la mise en veille de la tablette sur « Jamais » (iPad : Réglages → Luminosité et affichage → Verrouillage automatique ; Android : Paramètres → Affichage → Mise en veille de l’écran).
     </div>
   );
 }

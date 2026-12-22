@@ -160,6 +160,7 @@ export default function Aide() {
         </ol>
         <Capture nom="el-preparer" alt="Page Mode élève : code à 4 chiffres et trois façons de lancer la séance" />
         <div className="message info petit">Les tablettes n’ont ni compte ni mot de passe : à chaque séance, il suffit de scanner le nouveau QR code, qui ouvre directement le mode élève. Ajoutez ÉvalEPS à l’écran d’accueil de chaque tablette et ouvrez-la une fois avec internet : ensuite elle démarre même sans réseau.</div>
+        <div className="message info petit">Pendant la séance, la tablette <strong>ne se verrouille jamais</strong> : le mode élève n’a ni code ni délai, et l’application garde l’écran allumé (vérifiez « 🔆 Écran maintenu allumé » dans l’espace enseignant de la tablette). Si le navigateur ne le permet pas, réglez la mise en veille de la tablette sur « Jamais » le temps du cours. Si la page se recharge, l’élève retrouve son nom et le camarade qu’il observait. Pour empêcher les élèves de quitter l’application : Accès guidé (iPad : Réglages → Accessibilité) ou épinglage de l’écran (Android).</div>
 
         <h3>2. Sur la tablette (élèves)</h3>
         <ol>

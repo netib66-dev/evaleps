@@ -110,6 +110,8 @@ Le workflow `.github/workflows/pages.yml` lance les tests et la construction à 
 
 Sur les tablettes, le QR code et le fichier de séance, les élèves apparaissent sous la forme **prénom + initiale du nom** (« Zoé B. »). Le nom complet reste uniquement sur l’appareil de l’enseignant. Pour afficher les points des critères chiffrés dans la case de saisie (ex. vitesse sur 10), le fichier de séance contient le barème de ces critères et, si l’évaluation a des barèmes filles / garçons, le sexe (F / M) de chaque élève. À mentionner dans la fiche DPO.
 
+Sur la tablette, le mode élève ne se verrouille jamais (pas de code ni de délai pour les élèves) : `src/outils/useEcranAllume.js` garde l’écran allumé avec l’API Screen Wake Lock (redemandée au retour sur la page et au premier toucher). L’élève observé est gardé en `sessionStorage` si la page se recharge. Le verrouillage automatique du mode établissement ne concerne que l’espace enseignant, jamais le mode élève.
+
 ## Synchronisation wifi (Supabase, facultative)
 
 Avec le wifi, les saisies des tablettes arrivent en direct chez l’enseignant, sans scanner de QR code de retour.
