@@ -66,6 +66,7 @@ function EditeurCritere({ critere, tousCriteres = [], lectureSeule, fermer, exec
               <span className="ligne" style={{ gap: 8 }}>
                 <label className="case"><input type="checkbox" checked={!!k.compteur} onChange={(e) => setK({ ...k, compteur: e.target.checked })} />Compteur (gros bouton +1)</label>
                 {k.compteur && <input type="color" aria-label="Couleur du compteur" value={k.couleur || '#2f6fd6'} onChange={(e) => setK({ ...k, couleur: e.target.value })} style={{ width: 48, padding: 2 }} />}
+                {k.compteur && <label className="case" title="Sinon, un compteur non touché vaut 0 dès que l’élève a une saisie"><input type="checkbox" checked={!!k.facultatif} onChange={(e) => setK({ ...k, facultatif: e.target.checked })} />Facultatif (vide = ne compte pas, ex. arrêts du gardien)</label>}
               </span>
             </label>
           )}
@@ -125,6 +126,15 @@ function BlocCompetence({ competence, criteres, tousCriteres, pourcentage, lectu
         <input type="checkbox" disabled={lectureSeule} checked={!!competence.auChoix} onChange={(e) => executer(() => modifier('Competence', competence.id, { auChoix: e.target.checked }))} />
         Un seul critère à remplir, au choix (ex. une durée ou un contrat parmi plusieurs) : si plusieurs sont remplis, le meilleur compte
       </label>}
+      {(Number(competence.cumulMax) > 0 || criteres.some((k) => k.bareme?.mode === 'parAction')) && (
+        <div className="ligne petit" style={{ marginTop: 8, gap: 8 }}>
+          <label className="case"><input type="checkbox" disabled={lectureSeule} checked={Number(competence.cumulMax) > 0} onChange={(e) => executer(() => modifier('Competence', competence.id, { cumulMax: e.target.checked ? 10 : 0 }))} />
+            Additionner les points des actions (critères « points par action »), total entre 0 et</label>
+          <input type="number" min="1" step="any" aria-label="Maximum du total" disabled={lectureSeule || !(Number(competence.cumulMax) > 0)} value={competence.cumulMax || ''} style={{ width: 80 }}
+            onChange={(e) => executer(() => modifier('Competence', competence.id, { cumulMax: Math.max(0, Number(e.target.value) || 0) }))} />
+          <span>points = 100 % de la compétence</span>
+        </div>
+      )}
       <ul className="liste" style={{ marginTop: 10 }}>
         {triees.map((k, i) => (
           <li key={k.id} {...(lectureSeule ? {} : glisserCrit.props(k))}>

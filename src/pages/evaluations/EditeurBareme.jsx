@@ -107,11 +107,17 @@ export default function EditeurBareme({ critere, changer, lectureSeule, autresCr
         <div>
           <OptionEcart b={b} autresCriteres={autresCriteres} maj={maj} />
           <div className="ligne">
-            <label className="case"><input type="radio" style={{ width: 24, height: 24 }} checked={b.mode !== 'lineaire'} onChange={() => maj({ mode: 'paliers', paliers: b.paliers || [{ de: 0, a: '', points: 0 }] })} />Paliers</label>
+            <label className="case"><input type="radio" style={{ width: 24, height: 24 }} checked={!['lineaire', 'parAction'].includes(b.mode)} onChange={() => maj({ mode: 'paliers', paliers: b.paliers || [{ de: 0, a: '', points: 0 }] })} />Paliers</label>
+            <label className="case"><input type="radio" style={{ width: 24, height: 24 }} checked={b.mode === 'parAction'} onChange={() => maj({ mode: 'parAction', points: b.points ?? 1 })} />Points par action</label>
             <label className="case"><input type="radio" style={{ width: 24, height: 24 }} checked={b.mode === 'lineaire'} onChange={() => maj({ mode: 'lineaire', pointsMax: b.pointsMax ?? 4 })} />Linéaire</label>
             <label className="case"><input type="checkbox" checked={!!b.distinctsFM} onChange={(e) => maj({ distinctsFM: e.target.checked })} />Barèmes distincts filles / garçons</label>
           </div>
-          {b.mode === 'lineaire' ? (
+          {b.mode === 'parAction' ? (
+            <div>
+              <label className="champ" style={{ maxWidth: 260 }}><span>Points pour chaque action (négatif possible)</span><input type="number" step="any" value={b.points ?? ''} onChange={(e) => maj({ points: nombre(e.target.value) })} /></label>
+              <p className="muet petit">Ex. handball : tir cadré 1, but 2, tir non cadré −1. Les points des actions s’additionnent dans la compétence : cochez « Additionner les points des actions » sur la compétence et indiquez son maximum.</p>
+            </div>
+          ) : b.mode === 'lineaire' ? (
             <div>
               <label className="champ"><span>Points maximum</span><input type="number" step="any" value={b.pointsMax ?? ''} onChange={(e) => maj({ pointsMax: nombre(e.target.value) })} /></label>
               {b.distinctsFM ? (

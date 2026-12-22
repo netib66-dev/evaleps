@@ -14,6 +14,8 @@ export function suffixePoints(critere, valeur, sexe, baremesSexues) {
   if (estCritereEcart(critere) || !estNote(critere) || valeur === null || valeur === undefined || valeur === '') return null;
   const p = pointsDepuisValeur(critere, valeur, sexe, baremesSexues);
   if (p === null) return null;
+  // Points par action (ex. but +2) : contribution de ce compteur au total de la compétence.
+  if (critere.bareme?.mode === 'parAction') return { texte: `${p > 0 ? '+' : p < 0 ? '−' : ''}${nombre(Math.abs(p))} pt${Math.abs(p) > 1 ? 's' : ''}`, vert: p >= 0 };
   return { texte: `${nombre(p)} / ${nombre(pointsMaxCritere(critere))} pts`, vert: true };
 }
 
