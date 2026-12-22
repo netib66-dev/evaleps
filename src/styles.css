@@ -189,3 +189,99 @@ table.tableau th button { all: unset; cursor: pointer; font-weight: 700; }
 .onglets-bas a.active .ico { color: var(--bleu-2); }
 .lateral a .icone, .lateral .lien-nav .icone { opacity: .9; }
 .lateral .mention-demo { display: flex; align-items: center; gap: 8px; padding: 8px 16px; opacity: .75; }
+
+/* ── Thème couleurs : tons clairs et dégradés ─────────────────────────── */
+:root {
+  --deg-fond: linear-gradient(160deg, #eef5fd 0%, #f4f2fc 45%, #eefaf6 100%);
+  --deg-entete: linear-gradient(110deg, #1d4f86 0%, #2a6fb0 55%, #2f8fb3 100%);
+  --deg-lateral: linear-gradient(185deg, #18406d 0%, #215a92 55%, #22758f 100%);
+  --deg-bleu: linear-gradient(135deg, #2563a6 0%, #3b82c4 100%);
+  --deg-vert: linear-gradient(135deg, #1f8a4c 0%, #34a96a 100%);
+  --deg-orange: linear-gradient(135deg, #c8650a 0%, #e88a2a 100%);
+  --ombre: 0 1px 2px rgba(22,50,79,.06), 0 4px 14px rgba(22,50,79,.06);
+  --bord: #d6e0ec;
+}
+html, body { background: var(--deg-fond) fixed; }
+.entete { background: var(--deg-entete); box-shadow: 0 2px 10px rgba(29,79,134,.18); }
+@media (min-width: 900px) { .lateral { background: var(--deg-lateral); } }
+h1, h2 { color: #1d4f86; }
+
+/* Cartes */
+.carte { border-color: #e1e8f2; box-shadow: var(--ombre); background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%); }
+.carte.cliquable { transition: transform .12s, box-shadow .12s, border-color .12s; }
+.carte.cliquable:hover { border-color: #9cc2e8; box-shadow: 0 6px 20px rgba(37,99,166,.14); transform: translateY(-1px); }
+.carte.tuile-outil { background: linear-gradient(135deg, #ffffff 0%, #f3f8fe 100%); }
+.liste { box-shadow: var(--ombre); border-color: #e1e8f2; }
+.liste .element:hover { background: linear-gradient(90deg, #eef5fd, #f6f3fd); }
+.vide { background: linear-gradient(135deg, #fbfdff, #f5f2fd); border-color: #c9d8ea; }
+.defile-x { box-shadow: var(--ombre); border-color: #e1e8f2; background: #fff; }
+
+/* Boutons */
+.btn { border-color: #2a6fb0; color: #1d4f86; background: #fff; transition: filter .12s, box-shadow .12s, background .12s; }
+.btn:not(:disabled):hover { box-shadow: 0 3px 10px rgba(37,99,166,.15); }
+.btn.principal-btn { background: var(--deg-bleu); border-color: transparent; color: #fff; box-shadow: 0 3px 10px rgba(37,99,166,.25); }
+.btn.vert { background: var(--deg-vert); border-color: transparent; box-shadow: 0 3px 10px rgba(31,138,76,.25); }
+.btn.orange { background: var(--deg-orange); border-color: transparent; box-shadow: 0 3px 10px rgba(200,101,10,.25); }
+.btn.principal-btn:not(:disabled):hover, .btn.vert:not(:disabled):hover, .btn.orange:not(:disabled):hover { filter: brightness(1.06); }
+.btn.danger { background: linear-gradient(135deg, #fff, #fff4f3); }
+.btn.danger.danger { border-color: var(--rouge); color: var(--rouge); }
+.btn.discret { background: transparent; border-color: transparent; box-shadow: none; }
+.btn.discret:not(:disabled):hover { background: #eef5fd; }
+
+/* Badges, messages, onglets */
+.badge { background: linear-gradient(135deg, #e3eefb, #ece8fb); color: #1d4f86; }
+.badge.vert { background: linear-gradient(135deg, #dcf3e5, #e6f7ef); }
+.badge.orange { background: linear-gradient(135deg, #ffecd6, #fff4e6); }
+.badge.rouge { background: linear-gradient(135deg, #fde3e0, #fdeeee); }
+.message { border: 1px solid transparent; }
+.message.info { background: linear-gradient(135deg, #e6f0fb, #efeafc); border-color: #d3e2f4; color: #1d4f86; }
+.message.ok { background: linear-gradient(135deg, #e0f5e8, #eaf8f2); border-color: #c9ebd6; }
+.message.alerte { background: linear-gradient(135deg, #fff0dc, #fff7ec); border-color: #fbe0bd; }
+.message.erreur { background: linear-gradient(135deg, #fde4e1, #fdf0ef); border-color: #f7cdc8; }
+.onglets { border-bottom-color: #dfe7f1; }
+.onglets .actif { color: #1d4f86; border-bottom: 4px solid transparent; border-image: linear-gradient(90deg, #2563a6, #7c5cc4) 1; background: linear-gradient(180deg, transparent 40%, rgba(59,130,196,.08)); }
+.onglets-bas { background: rgba(255,255,255,.94); backdrop-filter: blur(8px); box-shadow: 0 -2px 12px rgba(22,50,79,.06); }
+.onglets-bas a.active { color: #1d4f86; background: linear-gradient(180deg, #e3eefb 0%, #f0ecfc 100%); }
+
+/* Tableaux, progression, notification */
+table.tableau th { background: linear-gradient(180deg, #e8f1fb, #eef0fb); color: #1d4f86; }
+table.tableau tbody tr:hover td { background: #f6f9fe; }
+.barre-progres { background: #e4ecf6; }
+.barre-progres > div { background: linear-gradient(90deg, #34a96a, #2f9fb3); }
+.toast { background: var(--deg-vert); }
+.stat .valeur { background: linear-gradient(135deg, #2563a6, #7c5cc4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* Pastilles d’icônes : dégradés doux */
+.pastille-icone { background: linear-gradient(135deg, #dceafa, #ebe6fb); color: #2563a6; }
+.pastille-icone.vert { background: linear-gradient(135deg, #d6f2e1, #e4f6ef); color: #1f8a4c; }
+.pastille-icone.orange { background: linear-gradient(135deg, #ffe6c9, #fff1e1); color: #c8650a; }
+.pastille-icone.rouge { background: linear-gradient(135deg, #fddcd8, #feeceb); color: #b42318; }
+.pastille-icone.violet { background: linear-gradient(135deg, #e7defa, #f1ecfc); color: #6b3fb5; }
+.pastille-icone.cyan { background: linear-gradient(135deg, #d4f0f3, #e4f6f2); color: #137a87; }
+.titre-section .icone { color: #2a6fb0; }
+
+/* Champs */
+input:focus, select:focus, textarea:focus { border-color: #3b82c4; box-shadow: 0 0 0 3px rgba(59,130,196,.15); }
+
+/* Bandeau de saisie (observation) et mode élève */
+.bandeau-saisie { background: var(--deg-entete) !important; border-color: transparent !important; }
+.mode-eleve { min-height: 100vh; background: var(--deg-fond); }
+.bandeau-maj { background: var(--deg-entete); }
+
+/* Touches de couleur supplémentaires */
+.tuile-outil:has(.pastille-icone.vert) { background: linear-gradient(135deg, #f3fbf6 0%, #e6f6ed 100%); border-color: #cfeedb; }
+.tuile-outil:has(.pastille-icone.cyan) { background: linear-gradient(135deg, #f2fbfc 0%, #e2f4f6 100%); border-color: #c9ebef; }
+.tuile-outil:has(.pastille-icone.orange) { background: linear-gradient(135deg, #fffaf3 0%, #fff0dd 100%); border-color: #fbe2c2; }
+.tuile-outil:has(.pastille-icone.violet) { background: linear-gradient(135deg, #f9f6fe 0%, #eee7fb 100%); border-color: #e0d5f6; }
+.tuile-outil:has(.pastille-icone.bleu) { background: linear-gradient(135deg, #f5f9fe 0%, #e5effb 100%); border-color: #d2e2f5; }
+.grille > .carte.cliquable:nth-child(4n+1) { background: linear-gradient(135deg, #f5f9fe, #e5effb); border-color: #d2e2f5; }
+.grille > .carte.cliquable:nth-child(4n+2) { background: linear-gradient(135deg, #f3fbf6, #e4f5ec); border-color: #cfeedb; }
+.grille > .carte.cliquable:nth-child(4n+3) { background: linear-gradient(135deg, #f9f6fe, #eee7fb); border-color: #e0d5f6; }
+.grille > .carte.cliquable:nth-child(4n+4) { background: linear-gradient(135deg, #fffaf3, #fff0dd); border-color: #fbe2c2; }
+.contenu > .carte, .contenu .carte.cliquable, .contenu .carte.ligne { position: relative; overflow: hidden; }
+.contenu .carte.cliquable::before, .contenu .carte.ligne.entre::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg, #3b82c4, #7c5cc4); }
+.grille > .carte.cliquable::before { display: none; }
+.titre-section:nth-of-type(odd) .icone { color: #1f8a4c; }
+.titre-section:nth-of-type(even) .icone { color: #7c5cc4; }
+.entete .pastille-compte { background: linear-gradient(135deg, #ffffff, #e6f0fb); }
+.liste .element .badge.vert, .liste .badge.vert { box-shadow: inset 0 0 0 1px #cfeedb; }
