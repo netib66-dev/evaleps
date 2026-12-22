@@ -4,15 +4,37 @@ import { useEcranAllume } from '../../outils/useEcranAllume.js';
 import { bip, preparerSon, vibrer } from '../../outils/bip.js';
 
 const CLE = 'evaleps:outil:sixchronos:v1';
-const NB = 6;
-const COULEURS = ['#d64545', '#2f6fd6', '#2e9d5b', '#e0a100', '#8a4fd1', '#1f9aa8'];
-const vide = () => Array.from({ length: NB }, (_, i) => ({ nom: `Chrono ${i + 1}`, depart: null, cumul: 0, tours: [] }));
-const lire = () => { try { const x = JSON.parse(sessionStorage.getItem(CLE)); return Array.isArray(x) && x.length === NB ? x : null; } catch { return null; } };
+export const NB_MAX = 12;
+const COULEURS = ['#d64545', '#2f6fd6', '#2e9d5b', '#e0a100', '#8a4fd1', '#1f9aa8', '#d4682a', '#5a6b7d', '#c2418d', '#3d8b3d', '#2a4f9e', '#9a7b18'];
+const vide = (n) => Array.from({ length: n }, (_, i) => ({ nom: `Chrono ${i + 1}`, depart: null, cumul: 0, tours: [] }));
+const lire = () => { try { const x = JSON.parse(sessionStorage.getItem(CLE)); return Array.isArray(x) && x.length >= 1 && x.length <= NB_MAX ? x : null; } catch { return null; } };
+const utilises = (l) => !!l && l.some((c) => c.depart !== null || c.cumul > 0 || c.tours.length);
+
+/** Choix du nombre de chronos, à chaque ouverture de l’outil. */
+function ChoixNombre({ enCours, choisir, reprendre }) {
+  return (
+    <div className="carte pile" data-choix-nombre>
+      <strong>Combien de chronos ?</strong>
+      <div className="grille" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(64px, 1fr))', gap: 8 }}>
+        {Array.from({ length: NB_MAX }, (_, i) => (
+          <button key={i} type="button" className="btn" data-nombre={i + 1} style={{ minHeight: 60, fontSize: '1.3rem', fontWeight: 800, borderTop: `5px solid ${COULEURS[i]}` }} onClick={() => choisir(i + 1)}>{i + 1}</button>
+        ))}
+      </div>
+      {enCours && <button type="button" className="btn principal-btn" onClick={reprendre}>↻ Reprendre les {enCours.length} chronos en cours</button>}
+    </div>
+  );
+}
 const temps = (c, maintenant) => c.cumul + (c.depart !== null ? maintenant - c.depart : 0);
 
-/** Six chronomètres indépendants : chacun son départ, son arrêt, ses temps intermédiaires. */
+/** Chronomètres indépendants (1 à 12, nombre choisi à l’ouverture) : chacun son départ, son arrêt, ses temps intermédiaires. */
 export default function SixChronos() {
-  const [chronos, setChronos] = useState(() => lire() || vide());
+  const [enCours] = useState(() => { const l = lire(); return utilises(l) ? l : null; });
+  const [chronos, setChronos] = useState(null);
+  if (!chronos) return <ChoixNombre enCours={enCours} reprendre={() => setChronos(enCours)} choisir={(n) => setChronos(vide(n))} />;
+  return <Chronos chronos={chronos} setChronos={setChronos} changer={() => setChronos(null)} />;
+}
+
+function Chronos({ chronos, setChronos, changer }) {
   const [, tic] = useState(0);
   useEffect(() => { try { sessionStorage.setItem(CLE, JSON.stringify(chronos)); } catch { /* sans stockage */ } }, [chronos]);
   const actifs = chronos.some((c) => c.depart !== null);
@@ -30,16 +52,17 @@ export default function SixChronos() {
       <div className="ligne" style={{ gap: 8, flexWrap: 'wrap' }}>
         <button type="button" className="btn principal-btn" onClick={() => { bip({ frequence: 1200, duree: 0.3 }); tous(lancer); }}>▶ Tout démarrer</button>
         <button type="button" className="btn danger" disabled={!actifs} onClick={() => tous(stopper)}>■ Tout arrêter</button>
-        <button type="button" className="btn" disabled={actifs} onClick={() => { if (window.confirm('Remettre les 6 chronos à zéro ?')) setChronos((l) => l.map((c) => ({ ...c, depart: null, cumul: 0, tours: [] }))); }}>Tout remettre à zéro</button>
+        <button type="button" className="btn" disabled={actifs} onClick={() => { if (window.confirm(`Remettre les ${chronos.length} chronos à zéro ?`)) setChronos((l) => l.map((c) => ({ ...c, depart: null, cumul: 0, tours: [] }))); }}>Tout remettre à zéro</button>
+        <button type="button" className="btn discret" disabled={actifs} onClick={() => { if (!utilises(chronos) || window.confirm('Changer le nombre de chronos ? Les temps affichés seront effacés.')) { try { sessionStorage.removeItem(CLE); } catch { /* sans stockage */ } changer(); } }}>🔢 Changer le nombre ({chronos.length})</button>
       </div>
       <div className="grille" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 10 }}>
         {chronos.map((c, i) => {
           const t = temps(c, maintenant);
           const enCours = c.depart !== null;
           return (
-            <div key={i} className="carte pile" style={{ margin: 0, borderTop: `8px solid ${COULEURS[i]}`, gap: 6 }} data-six-chrono={i + 1}>
+            <div key={i} className="carte pile" style={{ margin: 0, borderTop: `8px solid ${COULEURS[i % COULEURS.length]}`, gap: 6 }} data-six-chrono={i + 1}>
               <input aria-label={`Nom du chrono ${i + 1}`} value={c.nom} onChange={(e) => maj(i, () => ({ nom: e.target.value }))} style={{ fontWeight: 700 }} />
-              <div style={{ fontSize: '2.6rem', fontWeight: 800, textAlign: 'center', fontVariantNumeric: 'tabular-nums', color: enCours ? COULEURS[i] : undefined }} data-temps>{formatTemps(t)}</div>
+              <div style={{ fontSize: '2.6rem', fontWeight: 800, textAlign: 'center', fontVariantNumeric: 'tabular-nums', color: enCours ? COULEURS[i % COULEURS.length] : undefined }} data-temps>{formatTemps(t)}</div>
               <div className="ligne" style={{ gap: 6 }}>
                 <button type="button" className={`btn ${enCours ? 'danger' : 'principal-btn'}`} style={{ flex: 2, minHeight: 64, fontSize: '1.1rem' }} onClick={() => basculer(i)}>{enCours ? '■ Stop' : t ? '▶ Reprendre' : '▶ Départ'}</button>
                 <button type="button" className="btn" style={{ flex: 1, minHeight: 64 }} disabled={!enCours} onClick={() => { vibrer(30); maj(i, (x, n) => ({ tours: [...x.tours, temps(x, n)] })); }}>⏱ Tour</button>
@@ -54,7 +77,7 @@ export default function SixChronos() {
           );
         })}
       </div>
-      <p className="petit muet" style={{ margin: 0 }}>Chaque chrono part et s’arrête seul ; « Tour » note un temps intermédiaire sans l’arrêter. Les temps restent si la page se recharge.</p>
+      <p className="petit muet" style={{ margin: 0 }}>Chaque chrono part et s’arrête seul ; « Tour » note un temps intermédiaire sans l’arrêter. Les temps restent si la page se recharge : à la réouverture, « Reprendre les chronos en cours » les retrouve.</p>
     </div>
   );
 }
