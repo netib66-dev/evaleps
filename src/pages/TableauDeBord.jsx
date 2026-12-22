@@ -36,7 +36,7 @@ export default function TableauDeBord() {
       <h1>Bonjour {u.nom.split(' ')[0]}</h1>
 
       {!lecteur && (
-        <section>
+        <section className="teinte-observer">
           <button type="button" className="btn vert geant avec-icone" onClick={demarrer} disabled={!enCours.length}>
             <Icone nom="observer" taille={26} /> Démarrer une observation
           </button>
@@ -55,7 +55,7 @@ export default function TableauDeBord() {
       )}
 
       {!lecteur && (
-        <section>
+        <section className="teinte-classes">
           <h2 className="titre-section"><Icone nom="seances" />Mes séances du jour</h2>
           {seances.length === 0 && <div className="vide">Aucune séance prévue aujourd’hui.</div>}
           {seances.map((s) => (
@@ -70,7 +70,7 @@ export default function TableauDeBord() {
         </section>
       )}
 
-      <section>
+      <section className="teinte-evaluations">
         <h2 className="titre-section"><Icone nom="evaluations" />Évaluations récentes</h2>
         {recentes.length === 0 && <div className="vide">Aucune évaluation pour l’instant.</div>}
         {recentes.map((e) => {
@@ -94,7 +94,7 @@ export default function TableauDeBord() {
       </section>
 
       {!lecteur && aFinaliser.length > 0 && (
-        <section>
+        <section className="teinte-bilans">
           <h2 className="titre-section"><Icone nom="verrou" />À finaliser</h2>
           {aFinaliser.map((e) => (
             <Link className="carte cliquable ligne entre" key={e.id} to={`/bilans/${e.id}`}>
@@ -109,9 +109,9 @@ export default function TableauDeBord() {
         <section>
           <h2 className="titre-section"><Icone nom="raccourcis" />Raccourcis</h2>
           <div className="grille">
-            <Link className="btn avec-icone" to="/classes?nouvelle=1"><Icone nom="nouvelleClasse" /> Nouvelle classe</Link>
-            <Link className="btn avec-icone" to="/evaluations/nouvelle"><Icone nom="nouvelleEvaluation" /> Nouvelle évaluation</Link>
-            <Link className="btn avec-icone" to="/import"><Icone nom="importer" /> Importer des élèves</Link>
+            <Link className="btn avec-icone teinte-classes" to="/classes?nouvelle=1"><Icone nom="nouvelleClasse" /> Nouvelle classe</Link>
+            <Link className="btn avec-icone teinte-evaluations" to="/evaluations/nouvelle"><Icone nom="nouvelleEvaluation" /> Nouvelle évaluation</Link>
+            <Link className="btn avec-icone teinte-classes" to="/import"><Icone nom="importer" /> Importer des élèves</Link>
           </div>
         </section>
       )}

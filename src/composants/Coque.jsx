@@ -1,4 +1,4 @@
-import { NavLink, Link } from 'react-router-dom';
+import { NavLink, Link, useLocation } from 'react-router-dom';
 import Recherche from './Recherche.jsx';
 import RappelFinAnnee from './RappelFinAnnee.jsx';
 import VerrouAuto from './VerrouAuto.jsx';
@@ -14,17 +14,28 @@ export const ESPACES = [
   { chemin: '/outils', libelle: 'Outils', court: 'Outils', ico: 'outils' },
 ];
 
+/** Espace (et donc teinte de couleur) de la page ouverte. */
+export function espaceDe(chemin) {
+  if (/^\/(classes|import|eleves)/.test(chemin)) return 'classes';
+  if (/^\/(evaluations|activites)/.test(chemin)) return 'evaluations';
+  if (/^\/observations/.test(chemin)) return 'observer';
+  if (/^\/bilans/.test(chemin)) return 'bilans';
+  if (/^\/outils/.test(chemin)) return 'outils';
+  return 'accueil';
+}
+
 export default function Coque({ utilisateur, children }) {
+  const { pathname } = useLocation();
   const initiales = utilisateur.nom.split(/\s+/).map((m) => m[0]).join('').slice(0, 2).toUpperCase();
   const admin = utilisateur.role === 'admin';
   const etablissement = modeDonnees() === 'etablissement';
   return (
-    <div className="coque">
+    <div className={`coque espace-${espaceDe(pathname)}`}>
       <VerrouAuto />
       <nav className="lateral" aria-label="Navigation principale">
         <div className="marque">ÉvalEPS</div>
         {ESPACES.map((e) => (
-          <NavLink key={e.chemin} to={e.chemin} end={e.fin}><Icone nom={e.ico} />{e.libelle}</NavLink>
+          <NavLink key={e.chemin} className={`teinte-${e.ico}`} to={e.chemin} end={e.fin}><Icone nom={e.ico} />{e.libelle}</NavLink>
         ))}
         <div className="sep" />
         {admin && <NavLink to="/admin/utilisateurs"><Icone nom="utilisateurs" />Utilisateurs</NavLink>}
@@ -47,7 +58,7 @@ export default function Coque({ utilisateur, children }) {
       </div>
       <nav className="onglets-bas" aria-label="Navigation principale">
         {ESPACES.map((e) => (
-          <NavLink key={e.chemin} to={e.chemin} end={e.fin}><span className="ico"><Icone nom={e.ico} taille={22} /></span>{e.court}</NavLink>
+          <NavLink key={e.chemin} className={`teinte-${e.ico}`} to={e.chemin} end={e.fin}><span className="ico"><Icone nom={e.ico} taille={22} /></span>{e.court}</NavLink>
         ))}
       </nav>
     </div>
