@@ -195,7 +195,7 @@ Reprise de la fiche d’observation de l’enseignant (`referentielHandball` dan
 
 La fiche ne donnait pas de barème : celui-ci est une proposition, modifiable dans l’éditeur d’activité. L’évaluation de démonstration est en brouillon sur la 3e B ; en mode établissement, l’activité est ajoutée comme modèle au compte du responsable de l’appareil. La première version (Tir n°1 / Tir n°2) est remplacée automatiquement (migration `handball:v2`).
 
-**Onglet ⚔️ Match (2 équipes)** (`src/pages/observations/Match.jsx`, ouvert par défaut quand l’évaluation a des compteurs) : composition des équipes A et B (depuis un groupe ou en touchant les élèves), puis les deux équipes côte à côte avec le score (somme des buts). On touche un joueur, puis l’action : +1 sur son compteur, avec annulation. La composition est gardée pour la séance (sessionStorage).
+**Onglet ⚔️ Match (2 équipes)** (`src/pages/observations/Match.jsx`, ouvert par défaut quand l’évaluation a des compteurs) : composition des équipes A et B (depuis un groupe ou en touchant les élèves), puis les deux équipes côte à côte avec le score (somme des buts). On touche un joueur, puis l’action : +1 sur son compteur, avec annulation. La composition est gardée pour la séance (sessionStorage). Même écran sur les tablettes du mode élève (bouton « ⚔️ Observer un match », `evaleps:eleve:match:v1`) : les saisies partent avec celles de la tablette, au nom de l’observateur ; une tablette par match.
 
 ## Évaluation Natation – Nager long (5e)
 

@@ -12,11 +12,15 @@ import { envoyerFichier, nomFichier } from '../../outils/fichiers.js';
 import ControleSaisie from '../observations/ControleSaisie.jsx';
 import Toast from '../../composants/Toast.jsx';
 import CodeQr from '../../composants/CodeQr.jsx';
+import Match from '../observations/Match.jsx';
 
 const nomComplet = (e) => (e ? `${e.prenom} ${e.nom}` : '');
 // Élève en cours d'observation : gardé si la page est rechargée (tablette mise en veille, onglet rouvert).
 const CLE_CAMARADE = 'evaleps:eleve:camarade:v1';
 const lireCamarade = () => { try { return sessionStorage.getItem(CLE_CAMARADE); } catch { return null; } };
+// Observation d'un match (fiche à compteurs) : gardée si la page est rechargée.
+const CLE_MATCH = 'evaleps:eleve:match:v1';
+const lireMatch = () => { try { return sessionStorage.getItem(CLE_MATCH) === '1'; } catch { return false; } };
 
 export default function ModeEleve() {
   const etat = useModeEleve();
@@ -26,6 +30,8 @@ export default function ModeEleve() {
     try { if (id) sessionStorage.setItem(CLE_CAMARADE, id); else sessionStorage.removeItem(CLE_CAMARADE); } catch { /* sans stockage */ }
     setCamaradeIdBrut(id);
   };
+  const [match, setMatchBrut] = useState(lireMatch);
+  const setMatch = (oui) => { try { if (oui) sessionStorage.setItem(CLE_MATCH, '1'); else sessionStorage.removeItem(CLE_MATCH); } catch { /* sans stockage */ } setMatchBrut(oui); };
   const ecran = useEcranAllume(!!etat.paquet);
   const [choix, setChoix] = useState([]);
   const { toast, afficher, fermer } = useToast();
@@ -102,7 +108,23 @@ export default function ModeEleve() {
           <button type="button" className="btn discret petit" onClick={() => { if (window.confirm('Changer d’observateur ?')) { modeEleve.choisirObservateur(null); setCamaradeId(null); } }}>{binome ? 'Ce n’est pas nous' : 'Ce n’est pas moi'}</button>
         </div>
 
-        {!camarade && (
+        {match && !camarade && (
+          <div>
+            <button type="button" className="btn discret" onClick={() => setMatch(false)}>‹ Observer un seul camarade</button>
+            <h1 style={{ marginTop: 6 }}>⚔️ Match</h1>
+            <Match ev={p.evaluation} eleves={eleves.filter((e) => !membres.includes(e))} groupes={[]} criteres={criteres} ecriture
+              valeurDe={(eid, kid) => valeurDe(eid, kid, 1)} grise={() => false}
+              saisir={(cibles, k, essai, v) => { try { modeEleve.saisir({ eleveId: cibles[0].id, critereId: k.id, essai, valeur: v }); afficher('Enregistré', { libelle: 'Annuler', faire: () => modeEleve.saisir({ eleveId: cibles[0].id, critereId: k.id, essai, valeur: v - 1 > 0 ? v - 1 : null }) }, 5000); } catch (err) { afficher(err.message); } }} />
+          </div>
+        )}
+
+        {!match && !camarade && criteres.some((k) => k.compteur) && (
+          <button type="button" className="btn principal-btn plein" style={{ minHeight: 64, fontSize: '1.15rem', margin: '10px 0' }} onClick={() => { setMatch(true); window.scrollTo(0, 0); }}>
+            ⚔️ Observer un match (2 équipes)
+          </button>
+        )}
+
+        {!match && !camarade && (
           <>
             <h1>Qui observes-tu ?</h1>
             <ul className="liste">
