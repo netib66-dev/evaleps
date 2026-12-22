@@ -27,7 +27,7 @@ export default function Confidentialite() {
       </table></div>
       <p className="muet">Finalité générale : évaluation pédagogique en EPS. Ne sont jamais stockés : adresse, téléphone, responsables légaux, motifs médicaux.</p>
       <h2>Durée de conservation</h2>
-      <p>Les données d’une année scolaire sont archivées (lecture seule) à la fin de l’année, puis supprimées par l’administrateur au plus tard un an après, sauf obligation contraire de l’établissement. Les journaux d’actions sont conservés avec les données qu’ils concernent.</p>
+      <p>Les données d’une année scolaire sont archivées (lecture seule) à la fin de l’année, le temps de reporter les notes dans le logiciel officiel, puis supprimées par l’administrateur au plus tard le 31 août qui suit la fin de l’année scolaire, sauf obligation contraire de l’établissement. Les saisies des tablettes sont effacées à la fin de chaque séance. Les journaux d’actions sont conservés avec les données qu’ils concernent.</p>
       <div className="message info petit">Dans cette version de démonstration, toutes les données restent dans ce navigateur.</div>
       {erreur && <div className="message erreur">{erreur}</div>}
       {message && <div className="message ok">{message}</div>}
