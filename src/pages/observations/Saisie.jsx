@@ -13,6 +13,7 @@ import ControleSaisie from './ControleSaisie.jsx';
 import { observationsValides } from '../../../lib/modeEleve.js';
 import { ChronoGroupe } from './Chronos.jsx';
 import Onglets from '../../composants/Onglets.jsx';
+import Match from './Match.jsx';
 import Toast from '../../composants/Toast.jsx';
 
 function IndicateurSynchro() {
@@ -45,7 +46,7 @@ export default function Saisie() {
   const { donnees: seancesJour } = useListe('Seance', { classeId, date: aujourdhui() });
   const { donnees: presences } = useListe('Presence', { seanceId: seancesJour.map((s) => s.id) }, seancesJour.length > 0);
   const [operations, setOperations] = useState([]);
-  const [mode, setMode] = useState('eleve');
+  const [mode, setMode] = useState(null);
   const [eleveId, setEleveId] = useState(null);
   const [critereId, setCritereId] = useState(null);
   const [essaiCritere, setEssaiCritere] = useState(1);
@@ -80,6 +81,9 @@ export default function Saisie() {
   const valeurDe = (eid, kid, essai = 1) => observations.find((o) => o.eleveId === eid && o.critereId === kid && (Number(o.essai) || 1) === essai)?.valeur ?? null;
   const grise = (e) => e.aptitude === 'inapte' || ['absent', 'dispense'].includes(statutDuJour(e.id));
   const completion = tauxCompletion(eleves, observations);
+  // Fiche de match (compteurs) : l'onglet « Match » s'ouvre par défaut.
+  const avecMatch = criteres.some((k) => k.compteur);
+  const modeActif = mode || (avecMatch ? 'match' : 'eleve');
 
   const saisir = async (cibles, critere, essai, valeur, gid = '') => {
     if (!ecriture) return;
@@ -280,13 +284,14 @@ export default function Saisie() {
       {!ecriture && <div className="message alerte">Saisie impossible : {ev.statut !== 'en_cours' ? 'l’évaluation n’est pas en cours.' : 'classe en lecture seule.'}</div>}
       {ecriture && <Link className="btn plein" style={{ marginBottom: 10 }} to={`/observations/${ev.id}/eleves`}>🎓 Mode élève (tablettes)</Link>}
       <div className="ligne entre">
-        <Onglets onglets={[{ cle: 'eleve', libelle: 'Par élève' }, { cle: 'critere', libelle: 'Par critère' }, { cle: 'groupe', libelle: 'Par groupe' }]} actif={mode} changer={setMode} />
+        <Onglets onglets={[...(avecMatch ? [{ cle: 'match', libelle: '⚔️ Match (2 équipes)' }] : []), { cle: 'eleve', libelle: 'Par élève' }, { cle: 'critere', libelle: 'Par critère' }, { cle: 'groupe', libelle: 'Par groupe' }]} actif={modeActif} changer={setMode} />
         <label className="case petit"><input type="checkbox" checked={notesVisibles} onChange={basculerNotes} />Notes provisoires</label>
       </div>
       <fieldset disabled={!ecriture} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
-        {mode === 'eleve' && vueEleve}
-        {mode === 'critere' && vueCritere}
-        {mode === 'groupe' && vueGroupe}
+        {modeActif === 'match' && <Match ev={ev} eleves={eleves} groupes={groupes} criteres={criteres} valeurDe={valeurDe} saisir={saisir} grise={grise} ecriture={ecriture} />}
+        {modeActif === 'eleve' && vueEleve}
+        {modeActif === 'critere' && vueCritere}
+        {modeActif === 'groupe' && vueGroupe}
       </fieldset>
       <Toast toast={toast} fermer={fermer} />
     </div>

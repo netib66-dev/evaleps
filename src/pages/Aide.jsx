@@ -97,8 +97,10 @@ export default function Aide() {
             <tr><td>Par élève</td><td>Vous observez un élève sur tous ses critères</td><td>Un passage individuel, un enchaînement en gymnastique</td></tr>
             <tr><td>Par critère</td><td>Vous mesurez un critère pour toute la classe</td><td>Une course chronométrée avec départ groupé</td></tr>
             <tr><td>Par groupe</td><td>Les élèves passent par groupes de travail</td><td>Une vague de 6 coureurs, une poule de badminton</td></tr>
+            <tr><td>⚔️ Match (2 équipes)</td><td>La fiche compte des actions de match (compteurs)</td><td>Handball : tirs, buts, balles perdues, interceptions, arrêts</td></tr>
           </tbody>
         </table></div>
+        <p><strong>⚔️ Match (2 équipes)</strong> : composez les équipes (reprenez un groupe, ou touchez un élève : 1 fois → A, 2 fois → B), puis <strong>▶ Commencer le match</strong>. Les deux équipes s’affichent côte à côte avec le score. Touchez un joueur, puis la grande touche de couleur de l’action (+1 Tir cadré, +1 But…) : c’est enregistré, avec <strong>Annuler</strong> pendant quelques secondes. Les deux équipes sont donc observées en même temps, sur un seul appareil.</p>
         <p>La case <strong>Notes provisoires</strong> affiche ou masque la note calculée à côté de chaque nom : décochez-la si les élèves voient votre écran.</p>
         <Capture nom="obs-par-eleve" alt="Écran d’observation : voyant « Enregistré », compteur, onglets et liste des élèves" />
 
