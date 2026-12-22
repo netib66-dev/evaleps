@@ -79,7 +79,7 @@ export default function Aide() {
           <li><strong>L’évaluation est démarrée</strong> : <Link to="/evaluations">Évaluations</Link> → ouvrez-la → <strong>▶ Démarrer (en cours)</strong>.</li>
         </ol>
         <Capture nom="obs-demarrer" alt="Fiche d’une évaluation en brouillon, avec le bouton « Démarrer (en cours) »" />
-        <div className="message info petit">Ouvrez l’application une fois avec internet sur votre appareil (et sur chaque tablette), idéalement ajoutée à l’écran d’accueil. Ensuite, elle fonctionne sans réseau au gymnase.</div>
+        <div className="message info petit">Ouvrez l’application une fois avec internet sur votre appareil (et sur chaque tablette), idéalement ajoutée à l’écran d’accueil. Ensuite, elle fonctionne sans réseau au gymnase. Avec vos vraies classes (mode établissement), elle s’ouvre avec votre code de verrouillage et se verrouille seule après 10 minutes sans activité : retapez simplement votre code. Ce code n’est pas le code à 4 chiffres du mode élève, et ne se tape jamais sur une tablette d’élève.</div>
       </Chapitre>
 
       <Chapitre id="observer" {...p}>
@@ -153,7 +153,7 @@ export default function Aide() {
           <li>Choisissez comment distribuer la séance :
             <ul>
               <li><strong>🔳 QR code pour les tablettes</strong> : chaque tablette le scanne avec son appareil photo (le plus rapide) ;</li>
-              <li><strong>📤 Fichier de séance</strong> : si le QR ne passe pas ; sur la tablette, page de connexion → <strong>🎓 Je suis élève</strong> → choisir le fichier ;</li>
+              <li><strong>📤 Fichier de séance</strong> : si le QR ne passe pas ; sur la tablette, écran d’accueil de l’application → <strong>🎓 Je suis élève</strong> → choisir le fichier ;</li>
               <li><strong>📱 Sur cet appareil</strong> : une seule tablette qui passe de main en main.</li>
             </ul>
           </li>
@@ -276,6 +276,7 @@ export default function Aide() {
           <tbody>
             <tr><td>L’évaluation n’apparaît pas dans Observer, ou le mode élève est grisé</td><td>Elle est en brouillon ou clôturée : ▶ Démarrer (en cours)</td></tr>
             <tr><td>L’application ne s’ouvre pas au gymnase</td><td>Ouvrez-la une fois avec internet sur cet appareil avant le cours</td></tr>
+            <tr><td>« Application verrouillée » sur mon appareil</td><td>Tapez votre code de verrouillage ; code oublié : le responsable de l’appareil vous en redonne un (Mon compte → Comptes de cet appareil)</td></tr>
             <tr><td>Voyant orange, ou 🔴 Hors connexion sur une tablette</td><td>Pas de réseau : continuez, rien n’est perdu</td></tr>
             <tr><td>Un élève est grisé</td><td>Il est noté inapte dans sa fiche</td></tr>
             <tr><td>Une note provisoire affiche « — »</td><td>Moins de la moitié du barème est observée</td></tr>
