@@ -46,7 +46,7 @@ lib/                      logique métier, sans interface
 src/
   App.jsx                 routes
   composants/             navigation, recherche globale, graphiques, champs communs, icônes (Icone.jsx : Lucide, licence ISC, intégrées au code)
-  public/outils/           illustrations des tuiles Outils (images générées par IA avec Canva, style futuriste en tons clairs, sans personne réelle ni texte ; webp 800 × 450, mises en cache pour le hors-ligne)
+  public/outils/           illustrations des tuiles Outils (illustrations générées par IA avec Canva, scènes de cours d’EPS aux couleurs vives, personnages fictifs, sans texte ni logo ; webp 800 × 450, mises en cache pour le hors-ligne)
   pages/                  un dossier par espace : classes, evaluations, observations, bilans, admin
   outils/                 crochets React (useListe…) et formatage d'affichage
 docs/
