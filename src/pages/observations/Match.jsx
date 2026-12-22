@@ -123,7 +123,7 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
           <div style={{ fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{equipes[eq].nom}</div>
           {but && <div style={{ fontSize: '2.4rem', fontWeight: 900, lineHeight: 1.1 }} data-score>{total(ids, but)}</div>}
           {critTirAdv && (
-            <select aria-label={`Gardien de ${equipes[eq].nom}`} value={equipes[eq].gardien || ''} onChange={(e) => changerGardien(eq, e.target.value)} style={{ marginTop: 4, width: '100%', fontWeight: 700 }}>
+            <select aria-label={`Gardien de ${equipes[eq].nom}`} value={equipes[eq].gardien || ''} onChange={(e) => changerGardien(eq, e.target.value)} style={{ marginTop: 4, width: '100%', fontWeight: 700, color: 'var(--texte, #1b2733)', background: '#fff' }}>
               <option value="">🧤 Gardien : aucun</option>
               {ids.map((id) => <option key={id} value={id}>🧤 {noms[id]}</option>)}
             </select>
@@ -183,7 +183,7 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
       {critJoue && <button type="button" className="btn plein" style={{ minHeight: 56, fontSize: '1.1rem', fontWeight: 800 }} onClick={() => setFin(true)}>🏁 Fin du match</button>}
       {fin && (
         <div role="dialog" aria-label="Fin du match" onClick={() => setFin(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.45)', zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 12 }}>
-          <div className="carte pile" onClick={(x) => x.stopPropagation()} style={{ width: 'min(520px, 100%)', margin: 0, gap: 10 }}>
+          <div className="carte" onClick={(x) => x.stopPropagation()} style={{ width: 'min(520px, 100%)', margin: 0, display: 'grid', gap: 10 }}>
             <strong style={{ fontSize: '1.3rem' }}>Qui a gagné ?</strong>
             {but && <span className="muet">Score : {equipes.A.nom} {scoreDe('A')} – {scoreDe('B')} {equipes.B.nom}</span>}
             {['A', 'B'].map((eq) => (
@@ -201,7 +201,7 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
       {choisi && (
         <div role="dialog" aria-label={`Action pour ${noms[choisi.id]}`} onClick={() => setJoueur(null)}
           style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.45)', zIndex: 300, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
-          <div className="carte pile" onClick={(x) => x.stopPropagation()} style={{ width: 'min(640px, 100%)', margin: 0, borderRadius: '18px 18px 0 0', paddingBottom: 'calc(16px + env(safe-area-inset-bottom))', marginBottom: 'var(--hauteur-onglets-bas, 0px)', borderTop: `10px solid ${COULEURS[equipeChoisie]}`, gap: 8 }}>
+          <div className="carte" onClick={(x) => x.stopPropagation()} style={{ width: 'min(640px, 100%)', margin: 0, display: 'grid', borderRadius: '18px 18px 0 0', paddingBottom: 'calc(16px + env(safe-area-inset-bottom))', marginBottom: 'var(--hauteur-onglets-bas, 0px)', borderTop: `10px solid ${COULEURS[equipeChoisie]}`, gap: 8 }}>
             <div className="ligne entre"><strong style={{ fontSize: '1.3rem' }}>{noms[choisi.id]} <span className="muet petit">· {equipes[equipeChoisie].nom}</span></strong>
               <button type="button" className="btn discret" onClick={() => setJoueur(null)}>✕ Fermer</button></div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
