@@ -1,4 +1,4 @@
-import { efficaciteCompetence, detailEcart, estCritereEcart, estNote, legendeEcart, pointsDepuisValeur, pointsMaxCritere } from '../../lib/bareme.js';
+import { efficaciteCompetence, quotientCompetence, detailEcart, estCritereEcart, estNote, legendeEcart, pointsDepuisValeur, pointsMaxCritere } from '../../lib/bareme.js';
 
 const nombre = (x) => String(x).replace('.', ',');
 
@@ -50,8 +50,20 @@ export function DetailEcart({ critere, observations, criteresParId, sexe, bareme
 
 /** Sous le titre d'une compétence « ratio » : tirs tentés, points obtenus sur points possibles, efficacité. */
 export function LigneEfficacite({ competence, observations, points = true }) {
+  if (competence?.quotient?.num && competence?.quotient?.den) {
+    const q = quotientCompetence(competence, observations);
+    const nom = (id) => (competence.criteres || []).find((k) => k.id === id)?.libelle || '';
+    return (
+      <div className="carte ligne entre" style={{ margin: '0 0 8px', padding: '8px 12px', background: 'var(--bleu-clair)', borderColor: 'var(--bleu-clair)' }} data-efficacite>
+        <span>{nom(competence.quotient.num)} : <strong>{q.num}</strong> sur {q.den} ({nom(competence.quotient.den).toLowerCase()})</span>
+        <strong style={{ fontSize: '1.2rem' }}>{q.pourcentage === null ? 'Efficacité —' : `Efficacité ${nombre(q.pourcentage)} %`}</strong>
+      </div>
+    );
+  }
   if (!competence?.ratio) return null;
   const e = efficaciteCompetence(competence, observations);
+  // Aucun tir tenté, mais l'élève a des saisies : 0 % (comme dans la note).
+  if (e.pourcentage === null && (observations || []).some((o) => o.valeur !== null && o.valeur !== undefined && o.valeur !== '')) e.pourcentage = 0;
   return (
     <div className="carte ligne entre" style={{ margin: '0 0 8px', padding: '8px 12px', background: 'var(--bleu-clair)', borderColor: 'var(--bleu-clair)' }} data-efficacite>
       <span>Tirs tentés : <strong>{e.tentes}</strong>{points && e.tentes > 0 ? <> · {nombre(e.points)} pts sur {nombre(e.max)}</> : null}</span>

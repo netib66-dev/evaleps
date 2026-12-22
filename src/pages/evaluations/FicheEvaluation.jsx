@@ -5,10 +5,10 @@ import { modifier, supprimer } from '../../../lib/accesDonnees.js';
 import { peutEcrireClasse } from '../../../lib/droits.js';
 import { changerStatut, dupliquerEvaluation, actualiserCopie, TRANSITIONS } from '../../../lib/serviceReferentiel.js';
 import { recalculerEvaluation } from '../../../lib/serviceResultats.js';
-import { repartitionPoids } from '../../../lib/bareme.js';
 import { tauxCompletion } from '../../../lib/resultats.js';
-import { LIBELLES_STATUT, COULEUR_STATUT, LIBELLES_TYPE, dateCourte } from '../../outils/format.js';
+import { LIBELLES_STATUT, COULEUR_STATUT, dateCourte } from '../../outils/format.js';
 import Toast from '../../composants/Toast.jsx';
+import BaremeDetaille from '../../composants/BaremeDetaille.jsx';
 
 const LIBELLE_TRANSITION = { en_cours: '▶ Démarrer (en cours)', cloturee: '■ Clôturer', brouillon: 'Repasser en brouillon' };
 
@@ -30,8 +30,6 @@ export default function FicheEvaluation() {
   const brouillon = ev.statut === 'brouillon';
   const comp = tauxCompletion(eleves, observations);
   const maj = (champs) => executer(async () => { await modifier('Evaluation', ev.id, champs); if (!brouillon) await recalculerEvaluation(ev.id); afficher('Enregistré'); });
-  const competences = ev.copieCriteres?.competences || [];
-  const pc = repartitionPoids(competences);
 
   const passer = (statut) => executer(async () => {
     if (statut === 'en_cours' && ev.statut === 'cloturee' && !window.confirm('Rouvrir l’évaluation ? La réouverture est inscrite au Journal.')) return;
@@ -93,18 +91,10 @@ export default function FicheEvaluation() {
         {!brouillon && <p className="muet petit">Mode, note maximale, arrondi et barèmes sont figés depuis le démarrage de l’évaluation.</p>}
       </fieldset>
 
-      <div className="ligne entre"><h2>Critères (copie figée)</h2>
+      <div className="ligne entre"><h2>📏 Barème</h2>
         {brouillon && ecriture && <button type="button" className="btn" onClick={() => executer(async () => { await actualiserCopie(ev.id); afficher('Référentiel actualisé'); })}>Reprendre le référentiel actuel</button>}
       </div>
-      <p className="muet petit">Copie du référentiel faite le {dateCourte(ev.copieCriteres?.figeLe)}. Modifier l’activité ne change pas cette évaluation.</p>
-      {competences.map((c, i) => (
-        <div className="carte" key={c.id}>
-          <div className="ligne entre"><strong>{c.nom}</strong><span className="badge">{pc[i]} %</span></div>
-          <ul className="petit" style={{ margin: '6px 0 0', paddingLeft: 18 }}>
-            {c.criteres.map((k) => <li key={k.id}>{k.libelle} <span className="muet">({LIBELLES_TYPE[k.typeSaisie]}{k.nbEssais > 1 ? `, ${k.nbEssais} essais` : ''}, poids {k.poids})</span></li>)}
-          </ul>
-        </div>
-      ))}
+      <BaremeDetaille evaluation={ev} />
 
       {u.role === 'enseignant' && (
         <>

@@ -14,6 +14,7 @@ import { observationsValides } from '../../../lib/modeEleve.js';
 import { ChronoGroupe } from './Chronos.jsx';
 import Onglets from '../../composants/Onglets.jsx';
 import Match from './Match.jsx';
+import BaremeDetaille from '../../composants/BaremeDetaille.jsx';
 import Toast from '../../composants/Toast.jsx';
 
 function IndicateurSynchro() {
@@ -284,6 +285,10 @@ export default function Saisie() {
       </div>
       {!ecriture && <div className="message alerte">Saisie impossible : {ev.statut !== 'en_cours' ? 'l’évaluation n’est pas en cours.' : 'classe en lecture seule.'}</div>}
       {ecriture && <Link className="btn plein" style={{ marginBottom: 10 }} to={`/observations/${ev.id}/eleves`}>🎓 Mode élève (tablettes)</Link>}
+      <details className="carte" style={{ marginBottom: 10 }}>
+        <summary style={{ cursor: 'pointer', fontWeight: 700, minHeight: 32 }}>📏 Voir le barème</summary>
+        <BaremeDetaille evaluation={ev} />
+      </details>
       <div className="ligne entre">
         <Onglets onglets={[...(avecMatch ? [{ cle: 'match', libelle: '⚔️ Match (2 équipes)' }] : []), { cle: 'eleve', libelle: 'Par élève' }, { cle: 'critere', libelle: 'Par critère' }, { cle: 'groupe', libelle: 'Par groupe' }]} actif={modeActif} changer={setMode} />
         <label className="case petit"><input type="checkbox" checked={notesVisibles} onChange={basculerNotes} />Notes provisoires</label>

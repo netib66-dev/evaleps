@@ -15,7 +15,11 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
   const [dernier, setDernier] = useState(null);
   useEffect(() => { try { if (equipes) sessionStorage.setItem(cle, JSON.stringify(equipes)); else sessionStorage.removeItem(cle); } catch { /* sans stockage */ } }, [equipes, cle]);
   const noms = nomsCourts(eleves);
-  const compteurs = criteres.filter((k) => k.compteur);
+  // Compteurs d'actions (gros boutons) ; « match joué / gagné » se remplissent avec « Fin du match ».
+  const compteurs = criteres.filter((k) => k.compteur && !k.role);
+  const critJoue = criteres.find((k) => k.role === 'matchJoue');
+  const critGagne = criteres.find((k) => k.role === 'matchGagne');
+  const [fin, setFin] = useState(false);
   const but = compteurs.find((k) => /^but/i.test(k.libelle));
   const total = (ids, k) => ids.reduce((s, id) => s + (Number(valeurDe(id, k.id)) || 0), 0);
 
@@ -103,6 +107,18 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
       </div>
     );
   };
+  const scoreDe = (eq) => (but ? total(equipes[eq].ids, but) : 0);
+  const terminer = async (gagnant) => {
+    setFin(false);
+    if (!ecriture || !critJoue) return;
+    const tous = ['A', 'B'].flatMap((eq) => equipes[eq].ids.map((id) => [eq, eleves.find((x) => x.id === id)])).filter(([, e]) => e && !grise(e));
+    for (const [eq, e] of tous) {
+      await saisir([e], critJoue, 1, (Number(valeurDe(e.id, critJoue.id)) || 0) + 1);
+      if (critGagne && eq === gagnant) await saisir([e], critGagne, 1, (Number(valeurDe(e.id, critGagne.id)) || 0) + 1);
+    }
+    setDernier(gagnant ? `Match gagné par ${equipes[gagnant].nom}` : 'Match nul');
+    setCompo(equipes); setEquipes(null);
+  };
   const choisi = eleves.find((x) => x.id === joueur);
   const equipeChoisie = choisi && (equipes.A.ids.includes(choisi.id) ? 'A' : 'B');
   return (
@@ -112,6 +128,24 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
         <button type="button" className="btn discret petit" onClick={() => { if (window.confirm('Changer la composition des équipes ? Les saisies déjà faites sont gardées.')) { setCompo(equipes); setEquipes(null); } }}>Modifier les équipes</button>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>{colonne('A')}{colonne('B')}</div>
+      {critJoue && <button type="button" className="btn plein" style={{ minHeight: 56, fontSize: '1.1rem', fontWeight: 800 }} onClick={() => setFin(true)}>🏁 Fin du match</button>}
+      {fin && (
+        <div role="dialog" aria-label="Fin du match" onClick={() => setFin(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.45)', zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 12 }}>
+          <div className="carte pile" onClick={(x) => x.stopPropagation()} style={{ width: 'min(520px, 100%)', margin: 0, gap: 10 }}>
+            <strong style={{ fontSize: '1.3rem' }}>Qui a gagné ?</strong>
+            {but && <span className="muet">Score : {equipes.A.nom} {scoreDe('A')} – {scoreDe('B')} {equipes.B.nom}</span>}
+            {['A', 'B'].map((eq) => (
+              <button key={eq} type="button" data-gagnant={eq} onClick={() => terminer(eq)}
+                style={{ minHeight: 72, borderRadius: 14, border: 0, background: COULEURS[eq], color: '#fff', fontSize: '1.25rem', fontWeight: 800, cursor: 'pointer', outline: but && scoreDe(eq) > scoreDe(eq === 'A' ? 'B' : 'A') ? '4px solid #f5c518' : 'none' }}>
+                🏆 {equipes[eq].nom}
+              </button>
+            ))}
+            <button type="button" className="btn" style={{ minHeight: 56 }} data-gagnant="nul" onClick={() => terminer(null)}>Match nul</button>
+            <span className="petit muet">Chaque joueur compte un match joué ; ceux de l’équipe gagnante, un match gagné. Les équipes restent prêtes pour le match suivant.</span>
+            <button type="button" className="btn discret" onClick={() => setFin(false)}>Annuler</button>
+          </div>
+        </div>
+      )}
       {choisi && (
         <div role="dialog" aria-label={`Action pour ${noms[choisi.id]}`} onClick={() => setJoueur(null)}
           style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.45)', zIndex: 300, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
