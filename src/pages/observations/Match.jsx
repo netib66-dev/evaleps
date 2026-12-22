@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { nomsCourts } from '../outils/ChoixEleves.jsx';
+import { estParAction } from '../../../lib/bareme.js';
 
 const COULEURS = { A: '#1f4e78', B: '#b3261e' };
 
@@ -20,6 +21,10 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
   const critJoue = criteres.find((k) => k.role === 'matchJoue');
   const critGagne = criteres.find((k) => k.role === 'matchGagne');
   const [fin, setFin] = useState(false);
+  // Gardien : chaque tir de l'équipe adverse lui compte un tir adverse, chaque but un but encaissé.
+  const critTirAdv = criteres.find((k) => k.role === 'tirAdverse');
+  const critEncaisse = criteres.find((k) => k.role === 'butEncaisse');
+  const [annulables, setAnnulables] = useState([]);
   const but = compteurs.find((k) => /^but/i.test(k.libelle));
   const total = (ids, k) => ids.reduce((s, id) => s + (Number(valeurDe(id, k.id)) || 0), 0);
 
@@ -52,6 +57,12 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
                 </select>
               )}
               <span className="petit muet">{compo[eq].ids.length} joueur(s)</span>
+              {critTirAdv && (
+                <select aria-label={`Gardien de l’équipe ${eq}`} value={compo[eq].gardien || ''} onChange={(e) => setCompo({ ...compo, [eq]: { ...compo[eq], gardien: e.target.value || null } })}>
+                  <option value="">🧤 Gardien : aucun</option>
+                  {compo[eq].ids.map((id) => <option key={id} value={id}>🧤 {noms[id]}</option>)}
+                </select>
+              )}
             </div>
           ))}
         </div>
@@ -78,9 +89,29 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
     setJoueur(null);
     if (!e || !ecriture) return;
     try { navigator.vibrate?.(40); } catch { /* sans vibreur */ }
-    await saisir([e], k, 1, (Number(valeurDe(e.id, k.id)) || 0) + 1);
-    setDernier(`${k.libelle} · ${noms[e.id]}`);
+    const faites = [];
+    const plus1 = async (eleve, critere) => {
+      const avant = valeurDe(eleve.id, critere.id);
+      faites.push({ eleve, critere, avant });
+      await saisir([eleve], critere, 1, (Number(avant) || 0) + 1);
+    };
+    await plus1(e, k);
+    let texte = `${k.libelle} · ${noms[e.id]}`;
+    const eq = equipes.A.ids.includes(e.id) ? 'A' : 'B';
+    const gardienAdverse = eleves.find((x) => x.id === equipes[eq === 'A' ? 'B' : 'A'].gardien);
+    if (gardienAdverse && estParAction(k)) {
+      if (critTirAdv) await plus1(gardienAdverse, critTirAdv);
+      if (critEncaisse && /^but/i.test(k.libelle)) await plus1(gardienAdverse, critEncaisse);
+      texte += ` (🧤 ${noms[gardienAdverse.id]})`;
+    }
+    setAnnulables(faites);
+    setDernier(texte);
   };
+  const annulerDerniere = async () => {
+    for (const { eleve, critere, avant } of [...annulables].reverse()) await saisir([eleve], critere, 1, avant ?? null);
+    setAnnulables([]); setDernier('action annulée');
+  };
+  const changerGardien = (eq, id) => setEquipes((x) => ({ ...x, [eq]: { ...x[eq], gardien: id || null } }));
   const colonne = (eq) => {
     const ids = equipes[eq].ids.filter((id) => eleves.some((e) => e.id === id));
     return (
@@ -88,17 +119,23 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
         <div style={{ background: COULEURS[eq], color: '#fff', borderRadius: 12, padding: '8px 12px', textAlign: 'center' }}>
           <div style={{ fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{equipes[eq].nom}</div>
           {but && <div style={{ fontSize: '2.4rem', fontWeight: 900, lineHeight: 1.1 }} data-score>{total(ids, but)}</div>}
+          {critTirAdv && (
+            <select aria-label={`Gardien de ${equipes[eq].nom}`} value={equipes[eq].gardien || ''} onChange={(e) => changerGardien(eq, e.target.value)} style={{ marginTop: 4, width: '100%', fontWeight: 700 }}>
+              <option value="">🧤 Gardien : aucun</option>
+              {ids.map((id) => <option key={id} value={id}>🧤 {noms[id]}</option>)}
+            </select>
+          )}
         </div>
         {ids.map((id) => {
           const e = eleves.find((x) => x.id === id);
           return (
             <button key={id} type="button" onClick={() => setJoueur(id)} data-joueur={id}
               style={{ minHeight: 64, borderRadius: 12, border: `3px solid ${COULEURS[eq]}`, background: joueur === id ? COULEURS[eq] : '#fff', color: joueur === id ? '#fff' : 'inherit', cursor: 'pointer', padding: '6px 10px', textAlign: 'left', opacity: grise(e) ? 0.5 : 1 }}>
-              <div style={{ fontWeight: 800, fontSize: '1.1rem' }}>{noms[id]}</div>
+              <div style={{ fontWeight: 800, fontSize: '1.1rem' }}>{equipes[eq].gardien === id ? '🧤 ' : ''}{noms[id]}</div>
               <div className="ligne" style={{ gap: 4, marginTop: 4, flexWrap: 'wrap' }}>
-                {compteurs.map((k) => {
+                {[...compteurs, ...[critTirAdv, critEncaisse].filter(Boolean)].map((k) => {
                   const v = Number(valeurDe(id, k.id)) || 0;
-                  return v ? <span key={k.id} title={k.libelle} style={{ background: k.couleur || 'var(--bleu)', color: '#fff', borderRadius: 999, padding: '0 8px', fontSize: '.8rem', fontWeight: 700 }}>{abreger(k.libelle)} {v}</span> : null;
+                  return v ? <span key={k.id} title={k.libelle} style={{ background: k.couleur || 'var(--bleu)', color: '#fff', borderRadius: 999, padding: '0 8px', fontSize: '.8rem', fontWeight: 700 }}>{k.role === 'tirAdverse' ? 'Tirs adv.' : k.role === 'butEncaisse' ? 'Enc.' : abreger(k.libelle)} {v}</span> : null;
                 })}
               </div>
             </button>
@@ -124,7 +161,8 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
   return (
     <div className="pile">
       <div className="ligne entre">
-        <span className="petit muet">Touchez un joueur, puis l’action.{dernier ? <> Dernière : <strong>{dernier}</strong></> : null}</span>
+        <span className="petit muet">Touchez un joueur, puis l’action.{dernier ? <> Dernière : <strong>{dernier}</strong></> : null}
+          {annulables.length > 0 && <button type="button" className="btn petit" style={{ marginLeft: 8 }} onClick={annulerDerniere}>↩ Annuler la dernière action</button>}</span>
         <button type="button" className="btn discret petit" onClick={() => { if (window.confirm('Changer la composition des équipes ? Les saisies déjà faites sont gardées.')) { setCompo(equipes); setEquipes(null); } }}>Modifier les équipes</button>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>{colonne('A')}{colonne('B')}</div>

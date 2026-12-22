@@ -92,6 +92,13 @@ function DetailCritere({ critere: k, tous, sexues }) {
 /** Explication du calcul d'une compétence et part de la note de chaque critère. */
 function calculCompetence(c, pointsCompetence) {
   const notes = (c.criteres || []).filter(estNote);
+  if (c.gardien?.encaisses && c.gardien?.tentes) {
+    const nom = (id) => (c.criteres.find((k) => k.id === id)?.libelle || id).replace(/^gardien\s*[–-]\s*/i, '');
+    const autres = (c.criteres || []).filter((k) => ![c.gardien.encaisses, c.gardien.tentes].includes(k.id) && estNote(k));
+    const pc = repartitionPoids(autres);
+    const parts = Object.fromEntries(autres.map((k, i) => [k.id, (pc[i] / 100) * pointsCompetence]));
+    return { texte: `Élève passé gardien (« ${nom(c.gardien.tentes)} » saisi) : noté seulement sur 1 − ${nom(c.gardien.encaisses).toLowerCase()} ÷ ${nom(c.gardien.tentes).toLowerCase()}, × ${nb(pointsCompetence)} points (ex. 3 buts encaissés sur 10 tirs → 70 %). Les autres élèves : ${autres.map((k) => k.libelle.toLowerCase()).join(', ')}, sur ${nb(pointsCompetence)} points.`, parts };
+  }
   if (c.quotient?.num && c.quotient?.den) {
     const nom = (id) => c.criteres.find((k) => k.id === id)?.libelle || id;
     return { texte: `${nom(c.quotient.num)} ÷ ${nom(c.quotient.den)}, entre 0 et 100 %, × ${nb(pointsCompetence)} points. Aucun « ${nom(c.quotient.den).toLowerCase()} » : compétence non notée.`, parts: {} };
