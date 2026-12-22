@@ -1,0 +1,21 @@
+ÉvalEPS
+Copyright © 2026 Thibaut EMONNET. Tous droits réservés.
+
+Ce logiciel (code source, interface, textes, référentiels d'évaluation, captures d'écran,
+tutoriels et documentation) est une œuvre protégée par le Code de la propriété intellectuelle.
+
+L'utilisation de l'application publiée (https://netib66-dev.github.io/evaleps/) est autorisée
+pour un usage pédagogique.
+
+Sauf autorisation écrite préalable de l'auteur, sont interdites, en tout ou partie et sur tout
+support : la reproduction, la modification, l'adaptation, la traduction, la distribution, la
+publication et l'exploitation commerciale du code source et des documents.
+
+Le fait que le code source soit consultable ne vaut pas licence.
+
+Les bibliothèques tierces utilisées (React, Vite, etc.) restent la propriété de leurs auteurs et
+sont régies par leurs propres licences (voir les dossiers node_modules et package-lock.json).
+Les programmes officiels d'EPS cités appartiennent à leurs auteurs.
+
+Contact pour toute demande d'autorisation : l'auteur, par l'intermédiaire du dépôt GitHub
+https://github.com/netib66-dev/evaleps

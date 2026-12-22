@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import MentionAuteur from '../composants/MentionAuteur.jsx';
 
 // Rubrique Aide : les tutoriels de l'enseignant, avec captures d'écran (données fictives de démonstration).
 // Les images sont dans public/aide/ et mises en cache par la PWA : l'aide reste lisible hors connexion.
@@ -296,6 +297,7 @@ export default function Aide() {
           </tbody>
         </table></div>
       </Chapitre>
+      <MentionAuteur />
     </div>
   );
 }

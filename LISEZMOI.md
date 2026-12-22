@@ -188,3 +188,7 @@ Référentiel modèle **Natation – Nager long** (CA1, cycle 4) et évaluation 
 - **Respect des règles et sécurité (2 pts)** et **Assumer des rôles (2 pts)**, mêmes niveaux.
 
 Les navigateurs qui avaient déjà les données de démonstration reçoivent ce référentiel une seule fois, au prochain chargement.
+
+## Droits d’auteur
+
+© 2026 Thibaut EMONNET – Tous droits réservés. Voir le fichier [LICENCE](LICENCE) : l’utilisation de l’application publiée est autorisée pour un usage pédagogique ; toute reproduction, modification ou diffusion du code et des documents demande l’autorisation écrite de l’auteur. Le fait que le code soit consultable ne vaut pas licence.

@@ -3,6 +3,7 @@ import { comptesAppareil, aUnCode, deverrouiller, creerCompteEtablissement, choi
 import { LIBELLES_ROLES } from '../../lib/droits.js';
 import { LONGUEUR_MIN } from '../../lib/codeVerrou.js';
 import Installer from '../composants/Installer.jsx';
+import MentionAuteur from '../composants/MentionAuteur.jsx';
 import EntreeEleve from './eleve/EntreeEleve.jsx';
 
 const Code = ({ label, valeur, changer, nouveau, autoFocus }) => (
@@ -106,6 +107,7 @@ export default function Verrou() {
       )}
       <Installer />
       <button type="button" className="btn discret plein" style={{ marginTop: 24 }} onClick={() => choisirMode('demo')}>🧪 Ouvrir la démonstration (données fictives, vos données restent à part)</button>
+      <MentionAuteur />
     </main>
   );
 }
@@ -127,6 +129,7 @@ export function PremierLancement() {
       </div>
       <p className="petit muet">Les deux restent séparées : vous pourrez passer de l’une à l’autre sans les mélanger.</p>
       <Installer />
+      <MentionAuteur />
     </main>
   );
 }

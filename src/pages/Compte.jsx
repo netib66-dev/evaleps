@@ -6,6 +6,7 @@ import { DELAI_VERROU_MIN } from '../composants/VerrouAuto.jsx';
 import { LIBELLES_ROLES } from '../../lib/droits.js';
 import { useUtilisateur, useAction } from '../outils/useDonnees.js';
 import Installer from '../composants/Installer.jsx';
+import MentionAuteur from '../composants/MentionAuteur.jsx';
 import ConfigSynchro from '../composants/ConfigSynchro.jsx';
 import Sauvegarde from '../composants/Sauvegarde.jsx';
 
@@ -94,6 +95,7 @@ export default function Compte() {
           if (window.confirm('Remplacer toutes les données de ce navigateur par le jeu de démonstration ?')) executer(reinitialiserDemo);
         }}>Réinitialiser les données de démonstration</button>
       )}
+      <MentionAuteur />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { connexion, comptesDemo, choisirMode } from '../../lib/accesDonnees.js';
 import { LIBELLES_ROLES } from '../../lib/droits.js';
 import Installer from '../composants/Installer.jsx';
+import MentionAuteur from '../composants/MentionAuteur.jsx';
 import EntreeEleve from './eleve/EntreeEleve.jsx';
 
 export default function Connexion() {
@@ -43,6 +44,7 @@ export default function Connexion() {
         <span className="petit muet">Mode établissement : application vide, protégée par un code, séparée de la démonstration. Seulement après l’accord du chef d’établissement et l’avis du DPO.</span>
         <button type="button" className="btn plein" onClick={() => choisirMode('etablissement')} data-vers-etablissement>Passer au mode établissement</button>
       </div>
+      <MentionAuteur />
     </main>
   );
 }
