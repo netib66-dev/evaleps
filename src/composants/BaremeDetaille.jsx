@@ -95,8 +95,9 @@ function calculCompetence(c, pointsCompetence, tous = []) {
   if (c.gardien?.encaisses && c.gardien?.tentes) {
     const nom = (id) => (tous.find((k) => k.id === id)?.libelle || id).replace(/^gardien\s*[–-]\s*/i, '').toLowerCase();
     const roles = [c.gardien.encaisses, c.gardien.tentes];
-    const base = calculCompetence({ ...c, gardien: null, criteres: (c.criteres || []).filter((k) => !roles.includes(k.id)) }, pointsCompetence, tous);
-    return { texte: `🧤 Élève passé gardien (tirs adverses saisis) : noté seulement sur 1 − ${nom(c.gardien.encaisses)} ÷ ${nom(c.gardien.tentes)}, × ${nb(pointsCompetence)} points (ex. 3 buts encaissés sur 10 tirs → 70 %). Les autres élèves : ${base.texte.charAt(0).toLowerCase()}${base.texte.slice(1)}`, parts: base.parts };
+    const base = calculCompetence({ ...c, gardien: null, criteres: (c.criteres || []).filter((k) => !roles.includes(k.id) && !k.role) }, pointsCompetence, tous);
+    const ratio = `1 − ${nom(c.gardien.encaisses)} ÷ ${nom(c.gardien.tentes)}`;
+    return { texte: `Joueur de champ : ${base.texte.charAt(0).toLowerCase()}${base.texte.slice(1)} 🧤 Gardien tout le match : seulement ${ratio} (ex. 3 buts encaissés sur 10 tirs cadrés → 70 %), × ${nb(pointsCompetence)} points. Joueur de champ passé gardien : moyenne des deux.`, parts: base.parts };
   }
   if (c.quotient?.num && c.quotient?.den) {
     const nom = (id) => c.criteres.find((k) => k.id === id)?.libelle || id;
@@ -157,6 +158,9 @@ export default function BaremeDetaille({ evaluation: ev }) {
           <li>Note sur {noteMax}, arrondie {ARRONDI[ev.pasArrondi] || `au pas de ${nb(ev.pasArrondi)}`}.</li>
           <li>Un critère non observé n’est pas compté (il ne vaut pas zéro) : la note se calcule sur ce qui a été observé, ramenée sur {noteMax}.</li>
           <li>Moins de 50 % des points observés : « Non évaluable » (sauf aptitude partielle). Élève inapte : « Non évaluable ».</li>
+          {competences.some((c) => c.exclueGardien) && (
+            <li>🧤 Gardien tout le match (case cochée) : noté seulement sur {competences.filter((c) => !c.exclueGardien).map((c) => `${c.nom.toLowerCase()} (${nb((pc[competences.indexOf(c)] / 100) * noteMax)} pts)`).join(' et ')}, soit {nb(competences.filter((c) => !c.exclueGardien).reduce((t, c) => t + (pc[competences.indexOf(c)] / 100) * noteMax, 0))} points ramenés sur {noteMax}. Les autres élèves, y compris un joueur de champ passé gardien, ont le barème commun.</li>
+          )}
           {ev.baremesSexues && <li>Barèmes différenciés filles / garçons quand le critère en a.</li>}
           <li>Barème figé le {copie.figeLe ? new Date(copie.figeLe).toLocaleDateString('fr-FR') : '—'} : modifier l’activité ne change pas cette évaluation.</li>
         </ul>

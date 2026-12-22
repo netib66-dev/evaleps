@@ -49,7 +49,8 @@ export function DetailEcart({ critere, observations, criteresParId, sexe, bareme
 }
 
 /** Sous le titre d'une compétence « ratio » : tirs tentés, points obtenus sur points possibles, efficacité. */
-export function LigneEfficacite({ competence, observations, points = true }) {
+export function LigneEfficacite({ competence, observations, points = true, gardienTitulaire = false }) {
+  if (gardienTitulaire && competence?.exclueGardien) return <div className="message info petit" style={{ margin: '0 0 8px' }} data-exclue>🧤 Gardien tout le match : cette compétence ne compte pas dans sa note.</div>;
   if (competence?.gardien?.encaisses && competence?.gardien?.tentes) {
     const g = gardienCompetence(competence, observations);
     if (g.pourcentage === null && competence.ratio) return LigneEfficacite({ competence: { ...competence, gardien: null }, observations, points });

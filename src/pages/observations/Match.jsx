@@ -24,6 +24,7 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
   // Gardien : chaque tir de l'équipe adverse lui compte un tir adverse, chaque but un but encaissé.
   const critTirAdv = criteres.find((k) => k.role === 'tirAdverse');
   const critEncaisse = criteres.find((k) => k.role === 'butEncaisse');
+  const critTitulaire = criteres.find((k) => k.role === 'gardienTitulaire');
   const [annulables, setAnnulables] = useState([]);
   const but = compteurs.find((k) => /^but/i.test(k.libelle));
   const total = (ids, k) => ids.reduce((s, id) => s + (Number(valeurDe(id, k.id)) || 0), 0);
@@ -78,7 +79,7 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
             );
           })}
         </div>
-        <button type="button" className="btn principal-btn plein" style={{ minHeight: 56, fontSize: '1.1rem' }} disabled={!compo.A.ids.length || !compo.B.ids.length} onClick={() => setEquipes(compo)}>▶ Commencer le match</button>
+        <button type="button" className="btn principal-btn plein" style={{ minHeight: 56, fontSize: '1.1rem' }} disabled={!compo.A.ids.length || !compo.B.ids.length} onClick={() => setEquipes({ A: { ...compo.A, gardienChange: false }, B: { ...compo.B, gardienChange: false } })}>▶ Commencer le match</button>
       </div>
     );
   }
@@ -112,7 +113,8 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
     for (const { eleve, critere, avant } of [...annulables].reverse()) await saisir([eleve], critere, 1, avant ?? null);
     setAnnulables([]); setDernier('action annulée');
   };
-  const changerGardien = (eq, id) => setEquipes((x) => ({ ...x, [eq]: { ...x[eq], gardien: id || null } }));
+  // Un changement de gardien en cours de match : le gardien n'est pas « tout le match ».
+  const changerGardien = (eq, id) => setEquipes((x) => ({ ...x, [eq]: { ...x[eq], gardien: id || null, gardienChange: true } }));
   const colonne = (eq) => {
     const ids = equipes[eq].ids.filter((id) => eleves.some((e) => e.id === id));
     return (
@@ -125,6 +127,11 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
               <option value="">🧤 Gardien : aucun</option>
               {ids.map((id) => <option key={id} value={id}>🧤 {noms[id]}</option>)}
             </select>
+          )}
+          {critTitulaire && equipes[eq].gardien && (
+            <div className="petit" style={{ marginTop: 4, opacity: 0.95 }} data-titulaire={eq}>
+              {equipes[eq].gardienChange ? 'Gardien changé : barème commun' : '🧤 Gardien tout le match (si pas de changement)'}
+            </div>
           )}
         </div>
         {ids.map((id) => {
@@ -153,6 +160,12 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
     for (const [eq, e] of tous) {
       await saisir([e], critJoue, 1, (Number(valeurDe(e.id, critJoue.id)) || 0) + 1);
       if (critGagne && eq === gagnant) await saisir([e], critGagne, 1, (Number(valeurDe(e.id, critGagne.id)) || 0) + 1);
+      // Gardien tout le match : reconnu seul, s'il n'y a pas eu de changement de gardien dans son équipe.
+      if (critTitulaire) {
+        const titulaire = equipes[eq].gardien === e.id && !equipes[eq].gardienChange;
+        const avant = [true, 'true'].includes(valeurDe(e.id, critTitulaire.id));
+        if (titulaire !== avant) await saisir([e], critTitulaire, 1, titulaire);
+      }
     }
     setDernier(gagnant ? `Match gagné par ${equipes[gagnant].nom}` : 'Match nul');
     setCompo(equipes); setEquipes(null);

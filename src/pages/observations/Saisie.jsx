@@ -3,7 +3,7 @@ import { nomObservateur } from '../../../lib/modeEleve.js';
 import { Link, useParams } from 'react-router-dom';
 import { useEnregistrement, useListe, useUtilisateur, useToast } from '../../outils/useDonnees.js';
 import { peutEcrireClasse } from '../../../lib/droits.js';
-import { noteFinale, criteresDeCopie, valeurRetenue, estCritereEcart, avancementSaisie } from '../../../lib/bareme.js';
+import { noteFinale, estGardienTitulaire, criteresDeCopie, valeurRetenue, estCritereEcart, avancementSaisie } from '../../../lib/bareme.js';
 import { DetailEcart, LigneEfficacite, suffixeEcart, suffixePoints } from '../../composants/Ecart.jsx';
 import { fusionnerEnAttente, tauxCompletion } from '../../../lib/resultats.js';
 import { saisirObservation, annulerSaisie } from '../../../lib/serviceResultats.js';
@@ -161,7 +161,7 @@ export default function Saisie() {
       {(ev.copieCriteres?.competences || []).map((c) => (
         <section key={c.id}>
           <h3>{c.nom}</h3>
-          <LigneEfficacite competence={c} observations={propsEcart(eleve).observations} points={notesVisibles} />
+          <LigneEfficacite competence={c} observations={propsEcart(eleve).observations} points={notesVisibles} gardienTitulaire={estGardienTitulaire(ev.copieCriteres, propsEcart(eleve).observations)} />
           {c.criteres.map((k) => blocCritere(eleve, k))}
         </section>
       ))}

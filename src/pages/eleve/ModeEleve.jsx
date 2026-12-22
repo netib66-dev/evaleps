@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import * as modeEleve from '../../../lib/modeEleve.js';
 import * as donnees from '../../../lib/accesDonnees.js';
 import { importerSaisiesEleves } from '../../../lib/serviceResultats.js';
-import { criteresDeCopie, avancementSaisie } from '../../../lib/bareme.js';
+import { criteresDeCopie, avancementSaisie, estGardienTitulaire } from '../../../lib/bareme.js';
 import { DetailEcart, LigneEfficacite, suffixeSaisie } from '../../composants/Ecart.jsx';
 import { useModeEleve } from '../../outils/useModeEleve.js';
 import { useSynchroTablette } from '../../outils/useSynchroTablette.js';
@@ -152,7 +152,7 @@ export default function ModeEleve() {
             {(copie.competences || []).map((c) => (
               <section key={c.id}>
                 <h3>{c.nom}</h3>
-                <LigneEfficacite competence={c} observations={saisiesDe(camarade.id)} />
+                <LigneEfficacite competence={c} observations={saisiesDe(camarade.id)} gardienTitulaire={estGardienTitulaire(copie, saisiesDe(camarade.id))} />
                 {c.criteres.map((k) => {
                   const essais = Math.max(1, Number(k.nbEssais) || 1);
                   return (
