@@ -145,7 +145,7 @@ Le rôle Consultation n’a pas accès à la sauvegarde. Le fichier contient des
 
 Pour les vraies classes (`lib/accesDonnees.js`, `lib/codeVerrou.js`, `src/pages/Verrou.jsx`) :
 
-- **Démarrage vide** : aucune donnée fictive, seulement les activités modèles Demi-fond et Natation. Les données sont stockées sous d’autres clés que la démonstration (`evaleps:etab:*`) : les deux ne se mélangent jamais. On passe de l’une à l’autre depuis Mon compte ou l’écran de verrouillage.
+- **Démarrage vide** : aucune donnée fictive, seulement les activités modèles Demi-fond, Natation et Handball. Les données sont stockées sous d’autres clés que la démonstration (`evaleps:etab:*`) : les deux ne se mélangent jamais. On passe de l’une à l’autre depuis Mon compte ou l’écran de verrouillage.
 - **Code de verrouillage** (6 caractères minimum, codes trop simples refusés) : seule une empreinte PBKDF2-SHA256 salée est gardée. Après 5 erreurs, attente de 30 s, puis 1 min, 2 min… (5 min au plus).
 - **Verrouillage** : après 10 minutes sans activité, à la fermeture de l’onglet (session en `sessionStorage`) ou avec le bouton 🔒 Verrouiller.
 - **Comptes** : le premier compte est enseignant et **responsable de l’appareil**. Un autre compte ne peut être ajouté qu’avec son code ; il peut redonner un code (Mon compte → Comptes de cet appareil). Code perdu par tous : « Code oublié ? » efface les données de l’établissement de l’appareil, puis on restaure la dernière sauvegarde.
@@ -182,6 +182,19 @@ Toutes les évaluations de demi-fond (4e B et 3e B) suivent la fiche « course d
 La grille « ressenti de l’effort » de la fiche n’est pas notée : elle n’est pas reprise comme critère (le commentaire de saisie peut servir). Deux réglages génériques de l’éditeur de référentiel servent ici : « Un seul critère à remplir, au choix » sur une compétence, et « Noter l’écart avec un autre critère » dans le barème d’un critère numérique (les paliers s’appliquent alors à l’écart). La performance en natation (contrats 6, 9 ou 12 min) est aussi passée « au choix ».
 
 Les navigateurs qui avaient un ancien référentiel (temps au 1000 m, ou projet noté par niveaux) reçoivent le nouveau une seule fois : les saisies de démonstration sont remplacées, les autres saisies sur les anciens critères restent stockées mais ne comptent plus, les notes verrouillées ne bougent pas.
+
+## Évaluation Handball – fiche d’observation (cycle 4)
+
+Reprise de la fiche d’observation de l’enseignant (`referentielHandball` dans `lib/donneesFictives.js`). Chaque colonne de la fiche devient un compteur (boutons − / +) rempli pendant le match, sur l’ordinateur ou sur les tablettes du mode élève.
+
+| Compétence (points) | Critères | Barème proposé |
+|---|---|---|
+| Tir n°1 (5) | cadré, non cadré, but | cadrés : 0 → 0, 1-2 → 1, 3-4 → 2, 5+ → 3 ; buts : 1 point par but jusqu’à 4 ; non cadrés comptés sans points |
+| Tir n°2 (5) | cadré, non cadré, but | idem Tir n°1 |
+| Conservation de la balle (4) | balles perdues | 0-1 → 3, 2-3 → 2, 4-5 → 1, 6+ → 0 |
+| Défense et gardien (6) | interceptions, arrêts gardien | interceptions : 1 point par interception jusqu’à 3 ; arrêts : 1-2 → 1, 3-4 → 2, 5+ → 3 (à laisser vide pour un joueur de champ : un critère vide ne compte pas) |
+
+La fiche ne donnait pas de barème : celui-ci est une proposition, modifiable dans l’éditeur d’activité. L’évaluation de démonstration est en brouillon sur la 3e B ; en mode établissement, l’activité est ajoutée comme modèle au compte du responsable de l’appareil.
 
 ## Évaluation Natation – Nager long (5e)
 
