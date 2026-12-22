@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { connexion, comptesDemo } from '../../lib/accesDonnees.js';
+import { connexion, comptesDemo, choisirMode } from '../../lib/accesDonnees.js';
 import { LIBELLES_ROLES } from '../../lib/droits.js';
 import Installer from '../composants/Installer.jsx';
 import EntreeEleve from './eleve/EntreeEleve.jsx';
@@ -38,6 +38,11 @@ export default function Connexion() {
         <p className="muet petit">Un nouveau compte reçoit le rôle Enseignant.</p>
       </form>
       <Installer />
+      <div className="carte pile" style={{ marginTop: 24 }}>
+        <strong>🏫 Utiliser avec mes vraies classes</strong>
+        <span className="petit muet">Mode établissement : application vide, protégée par un code, séparée de la démonstration. Seulement après l’accord du chef d’établissement et l’avis du DPO.</span>
+        <button type="button" className="btn plein" onClick={() => choisirMode('etablissement')} data-vers-etablissement>Passer au mode établissement</button>
+      </div>
     </main>
   );
 }

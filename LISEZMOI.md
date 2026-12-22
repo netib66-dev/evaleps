@@ -2,7 +2,7 @@
 
 Application web responsive pour les enseignants d’EPS : préparer, conduire et exploiter les évaluations (ordinateur, tablette, smartphone). Interface en français.
 
-> **Version de démonstration.** Les données sont enregistrées dans le navigateur (localStorage) et la connexion se fait par e-mail, sans mot de passe. Utilisez uniquement des données fictives. Pour un usage réel, branchez un vrai back-end avec authentification (voir [docs/migration.md](docs/migration.md)).
+> **Deux modes, séparés.** Au premier lancement, on choisit la **démonstration** (données fictives, connexion par e-mail sans mot de passe) ou le **mode établissement** (application vide, protégée par un code de verrouillage). Les données restent dans le navigateur (localStorage). N’utilisez de vraies données d’élèves qu’en mode établissement, après l’accord du chef d’établissement et l’avis du DPO.
 
 ## Lancer l’application
 
@@ -90,7 +90,7 @@ Chaque saisie est écrite dans une file IndexedDB avec un `idClient`, puis envoy
 
 ## Limites connues
 
-- Pas de vrai serveur ni de vrai mot de passe : données locales au navigateur.
+- Pas de serveur : données locales au navigateur. Le code de verrouillage protège l’accès à l’application, pas le fichier du navigateur lui-même : l’appareil doit rester personnel et verrouillé (code de session).
 - Pas de dictée vocale intégrée : la reconnaissance vocale des navigateurs peut envoyer la voix à leur éditeur (Google, Microsoft, Apple). Elle a été retirée pour que rien ne sorte de l’appareil.
 - Pas encore de mode « application installable » (PWA) : la page doit avoir été ouverte en ligne une première fois.
 
@@ -138,6 +138,17 @@ Les données sont enregistrées dans le navigateur, sur un seul appareil. Dans *
 - **Annuler la restauration** : une copie des données d’avant est gardée jusqu’à la restauration suivante.
 
 Le rôle Consultation n’a pas accès à la sauvegarde. Le fichier contient des données personnelles d’élèves : protégez-le par un mot de passe et rangez-le dans un espace validé par l’établissement.
+
+## Mode établissement
+
+Pour les vraies classes (`lib/accesDonnees.js`, `lib/codeVerrou.js`, `src/pages/Verrou.jsx`) :
+
+- **Démarrage vide** : aucune donnée fictive, seulement les activités modèles Demi-fond et Natation. Les données sont stockées sous d’autres clés que la démonstration (`evaleps:etab:*`) : les deux ne se mélangent jamais. On passe de l’une à l’autre depuis Mon compte ou l’écran de verrouillage.
+- **Code de verrouillage** (6 caractères minimum, codes trop simples refusés) : seule une empreinte PBKDF2-SHA256 salée est gardée. Après 5 erreurs, attente de 30 s, puis 1 min, 2 min… (5 min au plus).
+- **Verrouillage** : après 10 minutes sans activité, à la fermeture de l’onglet (session en `sessionStorage`) ou avec le bouton 🔒 Verrouiller.
+- **Comptes** : le premier compte est enseignant et **responsable de l’appareil**. Un autre compte ne peut être ajouté qu’avec son code ; il peut redonner un code (Mon compte → Comptes de cet appareil). Code perdu par tous : « Code oublié ? » efface les données de l’établissement de l’appareil, puis on restaure la dernière sauvegarde.
+- **Changer d’appareil** : créer son compte avec la même adresse e-mail, puis restaurer la sauvegarde.
+- Pas d’écran de comptes de démonstration ni de « réinitialisation » en mode établissement.
 
 ## Fin d’année : suppression des données
 

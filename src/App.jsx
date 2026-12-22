@@ -1,4 +1,7 @@
+import { useEffect, useReducer } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { abonner, modeDonnees } from '../lib/accesDonnees.js';
+import Verrou, { PremierLancement } from './pages/Verrou.jsx';
 import { useUtilisateur } from './outils/useDonnees.js';
 import Coque from './composants/Coque.jsx';
 import Connexion from './pages/Connexion.jsx';
@@ -28,9 +31,13 @@ import Aide from './pages/Aide.jsx';
 export default function App() {
   const utilisateur = useUtilisateur();
   const modeEleve = useModeEleve();
+  const [, rafraichir] = useReducer((x) => x + 1, 0);
+  useEffect(() => abonner(rafraichir), []);
   // Mode élève actif : l'appareil est verrouillé sur l'écran de saisie (sortie avec le code enseignant).
   if (modeEleve.actif) return <ModeEleve />;
-  if (!utilisateur) return <Connexion />;
+  const mode = modeDonnees();
+  if (!mode) return <PremierLancement />;
+  if (!utilisateur) return mode === 'etablissement' ? <Verrou /> : <Connexion />;
   const admin = utilisateur.role === 'admin';
   return (
     <Coque utilisateur={utilisateur}>
