@@ -123,6 +123,9 @@ export default function BilanEvaluation() {
       </div>
       <p className="muet">{classe?.nom} · {ev.copieCriteres?.activite?.nom} · notes sur {ev.noteMax}, arrondi {String(ev.pasArrondi).replace('.', ',')}</p>
       {erreur && <div className="message erreur">{erreur}</div>}
+      {ev.statut === 'cloturee'
+        ? <div className="message ok" data-statut-notes>✓ Notes finales : calculées à la clôture de l’évaluation.</div>
+        : <div className="message info" data-statut-notes>⏳ Notes provisoires : les observations s’actualisent à chaque saisie et à chaque match ; la note finale sera calculée à la clôture (■ Clôturer sur la fiche de l’évaluation).</div>}
 
       {ecriture && (
         <div className="ligne" style={{ marginBottom: 10 }}>
@@ -150,7 +153,7 @@ export default function BilanEvaluation() {
               <thead><tr>
                 <th><button type="button" onClick={() => trier('nom')}>Élève{fleche('nom')}</button></th>
                 {competences.map((c) => <th key={c.id}><button type="button" onClick={() => trier(c.id)}>{c.nom}{fleche(c.id)}</button></th>)}
-                <th><button type="button" onClick={() => trier('note')}>Note{fleche('note')}</button></th>
+                <th><button type="button" onClick={() => trier('note')}>{ev.statut === 'cloturee' ? 'Note finale' : 'Note provisoire'}{fleche('note')}</button></th>
                 {ecriture && <th />}
               </tr></thead>
               <tbody>

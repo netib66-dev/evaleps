@@ -33,9 +33,10 @@ export default function FicheEvaluation() {
 
   const passer = (statut) => executer(async () => {
     if (statut === 'en_cours' && ev.statut === 'cloturee' && !window.confirm('Rouvrir l’évaluation ? La réouverture est inscrite au Journal.')) return;
+    if (statut === 'cloturee' && !window.confirm('Clôturer l’évaluation ? Les notes finales seront calculées avec toutes les observations (tous les matchs joués).')) return;
     await changerStatut(ev.id, statut);
     if (statut === 'cloturee') await recalculerEvaluation(ev.id);
-    afficher(LIBELLES_STATUT[statut]);
+    afficher(statut === 'cloturee' ? 'Clôturée : notes finales calculées' : LIBELLES_STATUT[statut]);
   });
 
   return (
