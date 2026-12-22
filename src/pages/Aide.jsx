@@ -48,7 +48,7 @@ export default function Aide() {
   return (
     <div className="aide" style={{ maxWidth: 860 }}>
       <h1>Aide</h1>
-      <p className="muet">Les tutoriels pas à pas pour conduire vos observations, seul ou avec des élèves sur tablette. Les captures montrent des données fictives.</p>
+      <p className="muet">Les trois tutoriels pas à pas (démarrer une observation, le mode élève sur tablette, récupérer les saisies des tablettes), réunis ici. Les captures montrent des données fictives.</p>
 
       <nav className="aide-sommaire" aria-label="Sommaire de l’aide">
         {CHAPITRES.map((c) => <button key={c.id} type="button" className="btn petit" onClick={() => aller(c.id)}>{c.titre}</button>)}
@@ -74,7 +74,7 @@ export default function Aide() {
         <p>Une évaluation n’apparaît dans Observer (et en mode élève) que si elle est <strong>en cours</strong>. Vérifiez la veille :</p>
         <ol>
           <li><strong>La classe et ses élèves existent.</strong> Sinon : <Link to="/classes">Classes</Link> → 📥 Importer des élèves (fichier CSV de Pronote ou SIECLE).</li>
-          <li><strong>Les élèves inaptes sont signalés</strong> dans leur fiche (« Inapte » ou « Partiellement apte ») : ils apparaissent grisés pendant l’observation.</li>
+          <li><strong>Les élèves inaptes sont signalés</strong> dans leur fiche (« Inapte » ou « Partiellement apte ») : ils apparaissent grisés pendant l’observation. Changez son aptitude si l’élève participe finalement.</li>
           <li><strong>L’évaluation est créée</strong> pour cette classe, à partir d’une activité qui contient vos critères.</li>
           <li><strong>L’évaluation est démarrée</strong> : <Link to="/evaluations">Évaluations</Link> → ouvrez-la → <strong>▶ Démarrer (en cours)</strong>.</li>
         </ol>
@@ -85,7 +85,7 @@ export default function Aide() {
       <Chapitre id="observer" {...p}>
         <ol>
           <li>Touchez <strong>⏱️ Observer</strong>, puis choisissez l’évaluation.</li>
-          <li>Vérifiez le voyant en haut à droite : « ● Enregistré » en vert. Le compteur indique combien d’élèves sont déjà observés.</li>
+          <li>Vérifiez le voyant en haut à droite : « ● Enregistré » en vert. Le compteur indique combien d’élèves sont déjà observés (par exemple 15/24).</li>
           <li>Choisissez votre façon d’observer avec les onglets.</li>
         </ol>
         <Capture nom="obs-choisir" alt="Onglet Observer : la liste des évaluations en cours" />
@@ -102,7 +102,7 @@ export default function Aide() {
 
         <h3>Par élève</h3>
         <ol>
-          <li>Touchez le nom de l’élève (« 3/4 critères » indique ce qui est déjà saisi).</li>
+          <li>Touchez le nom de l’élève (« 3/4 critères » indique ce qui est déjà saisi ; une compétence « au choix », comme les six durées de course en demi-fond, compte pour un seul critère).</li>
           <li>Remplissez ses critères. Chaque saisie est enregistrée aussitôt : pas de bouton « Enregistrer ».</li>
           <li>Passez au suivant avec <strong>Suivant ›</strong>, ou revenez avec <strong>‹ Liste des élèves</strong>.</li>
         </ol>
@@ -122,7 +122,9 @@ export default function Aide() {
           <tbody>
             <tr><td>Temps</td><td>Chronomètre (Démarrer, Tour, Arrêt) ou clavier au format 4:21,69</td></tr>
             <tr><td>Nombre, score, distance</td><td>Boutons − et +, ou clavier</td></tr>
-            <tr><td>Plusieurs essais</td><td>Une ligne par essai ; « Retenu » indique la valeur qui compte</td></tr>
+            <tr><td>Plusieurs essais</td><td>Une ligne par essai ; « Retenu » indique la valeur qui compte (meilleur, dernier ou moyenne, selon le barème)</td></tr>
+            <tr><td>Un critère au choix</td><td>Remplissez seulement celui que l’élève a réalisé (ex. la vitesse sur la durée courue) : les autres restent vides sans pénaliser</td></tr>
+            <tr><td>Écart à un projet</td><td>Tapez la valeur projetée (ex. vitesse projetée) : l’écart avec la valeur réalisée et ses points s’affichent sous la case</td></tr>
             <tr><td>Échelle de niveaux</td><td>Non atteint, Partiellement, Atteint ou Dépassé</td></tr>
             <tr><td>Case à cocher</td><td>« Non saisi » → « ✓ Oui » ou « ✗ Non »</td></tr>
             <tr><td>Texte libre</td><td>Clavier ou commentaires rapides (✏️ Modifier la liste). N’entre pas dans la note</td></tr>
@@ -132,11 +134,17 @@ export default function Aide() {
           <li><strong>Corriger</strong> : retapez la valeur ; pour l’effacer, videz le champ.</li>
           <li><strong>Voyant vert</strong> : tout est enregistré. <strong>Orange</strong> : en attente du réseau, continuez. <strong>Rouge</strong> : touchez-le, puis « Renvoyer maintenant ».</li>
           <li>Un critère non observé ne compte pas zéro : il est ignoré dans la note.</li>
+          <li>Avec <strong>Notes provisoires</strong> cochée, les points d’un critère chiffré s’affichent dans sa case (ex. « 8 / 10 pts » pour une vitesse).</li>
         </ul>
       </Chapitre>
 
       <Chapitre id="eleves" {...p}>
         <p>Des élèves observateurs saisissent les résultats de leurs camarades sur une tablette. <strong>Aucun compte élève</strong> : chacun touche son nom. Les élèves ne voient ni la note finale, ni les bilans, ni les autres classes ; seuls les points des critères chiffrés (ex. vitesse sur 10, écart au projet) s’affichent dans la case de saisie. Les noms s’affichent en prénom + initiale.</p>
+        <ul>
+          <li><strong>Sans internet</strong> : tout fonctionne hors ligne ; le wifi est une option.</li>
+          <li><strong>Traçabilité</strong> : chaque saisie est enregistrée au nom de l’élève observateur et de la tablette. Vous pouvez écarter une tablette douteuse.</li>
+          <li><strong>Pré-requis</strong> : une évaluation <strong>en cours</strong> et un code enseignant à 4 chiffres, que vous choisissez.</li>
+        </ul>
 
         <h3>1. Préparer la séance (vous)</h3>
         <ol>
@@ -151,13 +159,13 @@ export default function Aide() {
           </li>
         </ol>
         <Capture nom="el-preparer" alt="Page Mode élève : code à 4 chiffres et trois façons de lancer la séance" />
-        <div className="message info petit">Les tablettes n’ont ni compte ni mot de passe : à chaque séance, il suffit de scanner le nouveau QR code.</div>
+        <div className="message info petit">Les tablettes n’ont ni compte ni mot de passe : à chaque séance, il suffit de scanner le nouveau QR code, qui ouvre directement le mode élève. Ajoutez ÉvalEPS à l’écran d’accueil de chaque tablette et ouvrez-la une fois avec internet : ensuite elle démarre même sans réseau.</div>
 
         <h3>2. Sur la tablette (élèves)</h3>
         <ol>
           <li><strong>« Qui es-tu ? »</strong> : l’élève observateur touche <strong>son propre nom</strong>.</li>
           <li><strong>« Qui observes-tu ? »</strong> : il touche le camarade à observer ; le compteur (ex. 1/4) indique les critères déjà remplis.</li>
-          <li>Il saisit (chrono, + / −, niveaux). Chaque touche est enregistrée (« ✓ Enregistré »). <strong>Suivant ›</strong> passe au camarade suivant.</li>
+          <li>Il saisit (chrono, + / −, niveaux). Chaque touche est enregistrée (« ✓ Enregistré »). Les points des critères chiffrés s’affichent dans la case ; la note finale n’est jamais montrée. <strong>Suivant ›</strong> passe au camarade suivant, <strong>‹ Liste des camarades</strong> revient à la liste.</li>
           <li>Changement d’observateur : <strong>Ce n’est pas moi</strong>, puis le nouvel élève touche son nom.</li>
         </ol>
         <div className="aide-galerie">
@@ -179,12 +187,17 @@ export default function Aide() {
         </div>
 
         <h3>4. Tablettes partagées entre enseignants</h3>
-        <p>Si un collègue scanne sa séance sur une tablette qui contient encore vos saisies non récupérées, <strong>elles ne sont pas écrasées</strong> : sa séance est mise en attente (bandeau orange) et seul votre code ouvre l’espace enseignant. Récupérez vos saisies, puis touchez <strong>Terminer, effacer et passer à la nouvelle séance</strong>.</p>
+        <p>Si un collègue scanne sa séance sur une tablette qui contient encore vos saisies non récupérées, <strong>elles ne sont pas écrasées</strong> : sa séance est mise en attente (bandeau orange) et seul votre code ouvre l’espace enseignant. Récupérez vos saisies, puis touchez <strong>Terminer, effacer et passer à la nouvelle séance</strong> : la séance du collègue démarre aussitôt.</p>
+        <p className="petit muet"><strong>Ignorer la nouvelle séance</strong> annule la séance en attente. Une tablette sans saisie en cours passe directement à la nouvelle séance.</p>
         <Capture nom="el-attente" alt="Bandeau « Nouvelle séance en attente » sur une tablette partagée" />
       </Chapitre>
 
       <Chapitre id="recuperer" {...p}>
-        <p>Tout se fait depuis la page <strong>Mode élève</strong> de l’évaluation, section « Récupérer les saisies des tablettes ».</p>
+        <p>À la fin d’une séance en mode élève, les saisies sont <strong>sur chaque tablette</strong>. Rapatriez-les avant d’effacer les tablettes. Tout se fait depuis la page <strong>Mode élève</strong> de l’évaluation, section « Récupérer les saisies des tablettes ».</p>
+        <ul>
+          <li>Sur chaque tablette : <strong>🔒 Enseignant</strong> → votre code → <strong>Valider</strong>. Remplissez <strong>Nom de cette tablette</strong> (« Tablette 7 ») : il apparaîtra dans le récapitulatif.</li>
+          <li>Vous pouvez récupérer pendant la séance (à la mi-temps), puis de nouveau à la fin : les saisies déjà importées ne sont pas dupliquées.</li>
+        </ul>
         <div className="defile-x"><table className="tableau">
           <thead><tr><th>Méthode</th><th>Sur la tablette (🔒 Enseignant → code)</th><th>Sur votre appareil</th></tr></thead>
           <tbody>
@@ -215,17 +228,19 @@ export default function Aide() {
         <p className="petit muet">Le fichier ne contient aucun nom d’élève ni aucune note. Supprimez-le de la messagerie ou de la clé USB une fois importé.</p>
 
         <h3>Par wifi</h3>
-        <p>Le voyant de chaque tablette indique 🟢 Envoyé, 🟡 Envoi… ou 🔴 Hors connexion (les saisies repartent au retour du wifi). Sur votre page, le panneau <strong>📶 En direct (wifi)</strong> intègre les saisies au fur et à mesure. En fin de cours : <strong>Fermer la séance et effacer du serveur</strong>.</p>
+        <p>Si la synchronisation est configurée (<Link to="/compte">Mon compte</Link> → Synchronisation wifi, avec un projet Supabase gratuit) et que la séance a été lancée par QR code, la séance s’ouvre aussi sur le serveur et il n’y a rien à faire. Le voyant de chaque tablette indique 🟢 Envoyé, 🟡 Envoi… ou 🔴 Hors connexion (les saisies repartent au retour du wifi). Sur votre page, le panneau <strong>📶 En direct (wifi)</strong> intègre les saisies au fur et à mesure. <strong>Gardez cette page ouverte</strong> pendant la séance. En fin de cours : <strong>Fermer la séance et effacer du serveur</strong> ; les tablettes affichent « Séance fermée ». Une tablette restée hors connexion se récupère par QR code ou fichier.</p>
         <Capture nom="rec-wifi" alt="Panneau En direct (wifi) : saisies intégrées, alerte doublon, bouton Exclure" />
 
         <h3>Vérifier puis importer</h3>
         <ul>
-          <li>Le récapitulatif indique le nombre de saisies à importer et une ligne par observateur, avec sa tablette.</li>
+          <li>Après un scan ou le choix des fichiers, rien n’est encore enregistré. Le récapitulatif indique le nombre de saisies à importer et une ligne par observateur, avec sa tablette.</li>
+          <li>Certaines saisies peuvent être ignorées : <em>plus anciennes que vos données</em> (la valeur la plus récente gagne), <em>pour un élève ou un critère inconnu</em> (retiré depuis), <em>d’une autre évaluation</em> (fichier mélangé par erreur).</li>
           <li>Une alerte ⚠ signale un élève choisi sur deux tablettes : la seconde est déjà cochée <strong>Exclure</strong>.</li>
-          <li>Touchez <strong>Importer</strong>. Réimporter une tablette ne crée pas de doublon ; en cas de conflit, la valeur la plus récente gagne.</li>
+          <li>Touchez <strong>Importer</strong> : les résultats sont recalculés. <strong>Annuler</strong> abandonne sans rien enregistrer. Réimporter une tablette ne crée pas de doublon.</li>
+          <li>Une tablette cochée Exclure est importée quand même, mais ses saisies sont marquées douteuses et ne comptent pas dans les notes.</li>
         </ul>
         <Capture nom="rec-import" alt="Récapitulatif avant import : observateur, tablette, nombre de saisies, case Exclure" />
-        <p>Ensuite, la liste <strong>Saisies des élèves déjà intégrées</strong> permet d’<strong>Exclure la tablette</strong> (saisies visibles mais hors calcul) ou de la <strong>Réintégrer</strong>. Dans l’observation, ces valeurs portent la mention « 🎓 Saisi par … ».</p>
+        <p>Ensuite, la liste <strong>Saisies des élèves déjà intégrées</strong> permet d’<strong>Exclure la tablette</strong> (saisies visibles mais hors calcul) ou de la <strong>Réintégrer</strong>. Dans l’observation, ces valeurs portent la mention « 🎓 Saisi par … » et se corrigent comme d’habitude. Le badge <strong>Nom sur plusieurs tablettes</strong> signale un observateur utilisé sur deux tablettes. Chaque import, exclusion ou réintégration est inscrit au journal de l’évaluation.</p>
         <Capture nom="rec-integrees" alt="Saisies des élèves déjà intégrées, avec le bouton Exclure la tablette" />
       </Chapitre>
 
@@ -233,11 +248,12 @@ export default function Aide() {
         <ul className="aide-coches">
           <li>Les élèves non observés (« 0/4 critères ») sont notés pour la prochaine séance.</li>
           <li>Les saisies de <strong>toutes</strong> les tablettes sont importées et vérifiées.</li>
-          <li>Chaque tablette est effacée : 🔒 Enseignant → code → <strong>Terminer et effacer la séance de cette tablette</strong>.</li>
+          <li>Chaque tablette est effacée : 🔒 Enseignant → code → <strong>Terminer et effacer la séance de cette tablette</strong>. Si des saisies n’ont pas été récupérées, une confirmation est demandée : répondez Annuler et récupérez-les d’abord. En mode « Sur cet appareil » : <strong>Terminer et intégrer les saisies</strong>.</li>
           <li>Avec le wifi : <strong>Fermer la séance et effacer du serveur</strong>.</li>
           <li>Sauvegarde faite : <Link to="/compte">Mon compte</Link> → 💾 Sauvegarder / restaurer mes données.</li>
           <li>Quand tout le monde est observé : ouvrez l’évaluation → <strong>■ Clôturer</strong>. Le bilan est prêt dans <Link to="/bilans">📊 Bilans</Link>.</li>
         </ul>
+        <p><strong>Règle d’or : importer, vérifier, puis effacer.</strong> Une tablette effacée ne garde aucune trace de la séance.</p>
         <p className="muet">L’évaluation peut rester « En cours » sur plusieurs séances : vous reprenez là où vous vous étiez arrêté.</p>
       </Chapitre>
 
@@ -265,6 +281,11 @@ export default function Aide() {
             <tr><td>Une tablette reste « Incomplet » au scan</td><td>Une partie du QR n’a pas été lue : revenez dessus avec ‹ Précédent sur la tablette</td></tr>
             <tr><td>Un élève a touché le mauvais nom, ou est sur deux tablettes</td><td>« Ce n’est pas moi » sur la tablette ; à l’import, laissez cochée « Exclure » pour la mauvaise</td></tr>
             <tr><td>« Nouvelle séance en attente » sur une tablette</td><td>Récupérez d’abord les saisies de la séance précédente, puis Terminer, effacer et passer</td></tr>
+            <tr><td>« Terminer le scan » est grisé</td><td>Aucune tablette n’est encore complète</td></tr>
+            <tr><td>Des saisies sont « plus anciennes que vos données »</td><td>Normal après une réimportation ou une correction : votre valeur la plus récente est conservée</td></tr>
+            <tr><td>« … d’une autre évaluation »</td><td>Importez-le depuis la page Mode élève de la bonne évaluation</td></tr>
+            <tr><td>Le fichier de saisies n’apparaît pas</td><td>Cherchez dans le dossier Téléchargements de la tablette, ou passez par le QR code</td></tr>
+            <tr><td>Je me suis trompé d’élève</td><td>Ouvrez la bonne fiche et retapez la valeur ; videz le champ de la mauvaise fiche</td></tr>
             <tr><td>« Trop d’essais » sur le code</td><td>Attendez 30 secondes</td></tr>
             <tr><td>Code enseignant oublié</td><td>Les saisies de cette tablette ne peuvent plus être récupérées : notez toujours le code</td></tr>
           </tbody>
