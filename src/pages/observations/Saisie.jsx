@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useEnregistrement, useListe, useUtilisateur, useToast } from '../../outils/useDonnees.js';
 import { peutEcrireClasse } from '../../../lib/droits.js';
-import { noteFinale, criteresDeCopie, valeurRetenue, estCritereEcart } from '../../../lib/bareme.js';
+import { noteFinale, criteresDeCopie, valeurRetenue, estCritereEcart, avancementSaisie } from '../../../lib/bareme.js';
 import { DetailEcart, suffixeEcart, suffixePoints } from '../../composants/Ecart.jsx';
 import { fusionnerEnAttente, tauxCompletion } from '../../../lib/resultats.js';
 import { saisirObservation, annulerSaisie } from '../../../lib/serviceResultats.js';
@@ -97,7 +97,7 @@ export default function Saisie() {
       {notes[e.id]?.nonEvaluable ? '—' : formaterNote(notes[e.id]?.note, ev.noteMax)}
     </span>
   );
-  const nbSaisis = (e) => new Set(observations.filter((o) => o.eleveId === e.id && o.valeur !== null && o.valeur !== '').map((o) => o.critereId)).size;
+  const avancement = (e) => avancementSaisie(ev.copieCriteres, observations.filter((o) => o.eleveId === e.id && o.valeur !== null && o.valeur !== '').map((o) => o.critereId));
 
   // ------------------------------------------------------------------ Mode par élève
   const index = eleves.findIndex((e) => e.id === eleveId);
@@ -171,7 +171,7 @@ export default function Saisie() {
             <span style={{ flex: 1 }}>
               <strong>{e.nom}</strong> {e.prenom}
               {grise(e) && <span className="muet petit"> · {e.aptitude === 'inapte' ? LIBELLES_APTITUDE.inapte : LIBELLES_PRESENCE[statutDuJour(e.id)]}</span>}
-              <br /><span className="muet petit">{nbSaisis(e)}/{criteres.length} critères</span>
+              <br /><span className="muet petit">{avancement(e).faits}/{avancement(e).total} critères</span>
             </span>
             {badgeNote(e)}
           </button>

@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import * as modeEleve from '../../../lib/modeEleve.js';
 import * as donnees from '../../../lib/accesDonnees.js';
 import { importerSaisiesEleves } from '../../../lib/serviceResultats.js';
-import { criteresDeCopie } from '../../../lib/bareme.js';
+import { criteresDeCopie, avancementSaisie } from '../../../lib/bareme.js';
 import { DetailEcart, suffixeSaisie } from '../../composants/Ecart.jsx';
 import { useModeEleve } from '../../outils/useModeEleve.js';
 import { useSynchroTablette } from '../../outils/useSynchroTablette.js';
@@ -62,7 +62,7 @@ export default function ModeEleve() {
     const sexues = !!p.evaluation.baremesSexues;
     const saisiesDe = (eid) => etat.saisies.filter((x) => x.eleveId === eid);
     const valeurDe = (eid, kid, essai = 1) => etat.saisies.find((s) => s.eleveId === eid && s.critereId === kid && s.essai === essai)?.valeur ?? null;
-    const nbSaisis = (eid) => new Set(etat.saisies.filter((s) => s.eleveId === eid && s.valeur !== null && s.valeur !== '').map((s) => s.critereId)).size;
+    const avancement = (eid) => avancementSaisie(copie, etat.saisies.filter((s) => s.eleveId === eid && s.valeur !== null && s.valeur !== '').map((s) => s.critereId));
     const index = camarades.findIndex((e) => e.id === camaradeId);
     const camarade = camarades[index];
     const saisir = (k, essai, v) => {
@@ -84,7 +84,7 @@ export default function ModeEleve() {
                 <li key={e.id}>
                   <button type="button" className="element" onClick={() => { setCamaradeId(e.id); window.scrollTo(0, 0); }}>
                     <span style={{ flex: 1 }}><strong>{e.prenom}</strong> {e.nom}</span>
-                    <span className={`badge ${nbSaisis(e.id) === criteres.length ? 'vert' : ''}`}>{nbSaisis(e.id)}/{criteres.length}</span>
+                    {(() => { const a = avancement(e.id); return <span className={`badge ${a.faits === a.total ? 'vert' : ''}`}>{a.faits}/{a.total}</span>; })()}
                   </button>
                 </li>
               ))}
