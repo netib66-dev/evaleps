@@ -30,7 +30,7 @@ L’administrateur peut réinitialiser les données de démonstration depuis « 
 lib/                      logique métier, sans interface
   bareme.js               calcul des points, des compétences et de la note finale
   statistiques.js         moyenne, médiane, écart-type, histogramme, réussite, progression
-  importCsv.js            décodage, séparateur, colonnes, anomalies, plan d'import
+  importCsv.js            décodage, séparateur, colonnes, anomalies, plan d'import, initiale du nom (abregerNoms)
   resultats.js            résultats d'une évaluation, taux de complétion
   groupes.js              groupes aléatoires, déplacement d'un élève
   temps.js, arrondi.js    temps mm:ss,cc et arrondi au pas

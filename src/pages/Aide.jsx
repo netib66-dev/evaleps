@@ -75,7 +75,7 @@ export default function Aide() {
       <Chapitre id="avant" {...p}>
         <p>Une évaluation n’apparaît dans Observer (et en mode élève) que si elle est <strong>en cours</strong>. Vérifiez la veille :</p>
         <ol>
-          <li><strong>La classe et ses élèves existent.</strong> Sinon : <Link to="/classes">Classes</Link> → 📥 Importer des élèves (fichier CSV de Pronote ou SIECLE).</li>
+          <li><strong>La classe et ses élèves existent.</strong> Sinon : <Link to="/classes">Classes</Link> → 📥 Importer des élèves (fichier CSV de Pronote ou SIECLE). À l’aperçu, la case <strong>Ne garder que l’initiale du nom</strong> enregistre « Léa M. » au lieu du nom complet (lettres ajoutées si deux élèves se ressemblent : « Ma. », « Mo. »).</li>
           <li><strong>Les élèves inaptes sont signalés</strong> dans leur fiche (« Inapte » ou « Partiellement apte ») : ils apparaissent grisés pendant l’observation. Changez son aptitude si l’élève participe finalement.</li>
           <li><strong>L’évaluation est créée</strong> pour cette classe, à partir d’une activité qui contient vos critères.</li>
           <li><strong>L’évaluation est démarrée</strong> : <Link to="/evaluations">Évaluations</Link> → ouvrez-la → <strong>▶ Démarrer (en cours)</strong>.</li>

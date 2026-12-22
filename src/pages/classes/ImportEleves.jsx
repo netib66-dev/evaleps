@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useListe, useUtilisateur, useAction } from '../../outils/useDonnees.js';
 import { creer, creerPlusieurs, modifier, lister } from '../../../lib/accesDonnees.js';
 import { peutEcrireClasse } from '../../../lib/droits.js';
-import { decoderOctets, detecterSeparateur, analyserCsv, proposerCorrespondance, lireEleves, classesDuFichier, planifierImport, normaliser, CHAMPS_IMPORT } from '../../../lib/importCsv.js';
+import { decoderOctets, detecterSeparateur, analyserCsv, proposerCorrespondance, lireEleves, abregerNoms, classesDuFichier, planifierImport, normaliser, CHAMPS_IMPORT } from '../../../lib/importCsv.js';
 import { anneeCourante } from './ListeClasses.jsx';
 
 const NOMS_SEP = { ';': 'point-virgule', ',': 'virgule', '\t': 'tabulation' };
@@ -20,6 +20,8 @@ export default function ImportEleves() {
   const [classeCible, setClasseCible] = useState(params.get('classe') || '');
   const [choixClasses, setChoixClasses] = useState({ mode: 'toutes', seule: '' });
   const [bilan, setBilan] = useState(null);
+  const [initiale, setInitiale] = useState(() => { try { return localStorage.getItem('evaleps:import:initiale') === '1'; } catch { return false; } });
+  const changerInitiale = (v) => { setInitiale(v); try { localStorage.setItem('evaleps:import:initiale', v ? '1' : '0'); } catch { /* sans stockage */ } };
   const { erreur, executer, enCours, setErreur } = useAction();
 
   const lire = async (f) => {
@@ -36,7 +38,11 @@ export default function ImportEleves() {
   };
 
   const nomClasseCible = classes.find((c) => c.id === classeCible)?.nom || '';
-  const analyse = useMemo(() => (fichier ? lireEleves(fichier.donnees, correspondance, correspondance.classe >= 0 ? '' : nomClasseCible) : null), [fichier, correspondance, nomClasseCible]);
+  const analyse = useMemo(() => {
+    if (!fichier) return null;
+    const a = lireEleves(fichier.donnees, correspondance, correspondance.classe >= 0 ? '' : nomClasseCible);
+    return initiale ? { ...a, eleves: abregerNoms(a.eleves) } : a;
+  }, [fichier, correspondance, nomClasseCible, initiale]);
   const classesFichier = analyse ? classesDuFichier(analyse.eleves) : [];
   const existe = (n) => classes.some((c) => normaliser(c.nom) === normaliser(n));
   const manquantes = classesFichier.filter((n) => !existe(n));
@@ -125,6 +131,10 @@ export default function ImportEleves() {
               )}
             </div>
           )}
+          <label className="case carte" style={{ margin: '0 0 10px' }} data-initiale>
+            <input type="checkbox" style={{ width: 24, height: 24 }} checked={initiale} onChange={(e) => changerInitiale(e.target.checked)} />
+            <span><strong>Ne garder que l’initiale du nom</strong> (« Martin » → « M. »)<br /><span className="petit muet">Le nom complet n’est jamais enregistré. Même prénom et même initiale dans une classe : des lettres sont ajoutées (« Ma. », « Mo. »). Un élève déjà importé est reconnu et son nom raccourci.</span></span>
+          </label>
           <div className="defile-x">
             <table className="tableau">
               <thead><tr><th>Ligne</th><th>Nom</th><th>Prénom</th><th>Classe</th><th>Sexe</th><th>Identifiant</th></tr></thead>
