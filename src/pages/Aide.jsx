@@ -263,6 +263,7 @@ export default function Aide() {
         </ul>
         <p><strong>Règle d’or : importer, vérifier, puis effacer.</strong> Une tablette effacée ne garde aucune trace de la séance.</p>
         <p className="muet">L’évaluation peut rester « En cours » sur plusieurs séances : vous reprenez là où vous vous étiez arrêté.</p>
+        <p className="muet"><strong>Supprimer une évaluation</strong> (erreur, essai, évaluation abandonnée) : ouvrez-la → <strong><Icone nom="supprimer" /> Supprimer l’évaluation</strong>, en bas de la fiche. Ses observations et ses notes sont effacées avec elle : exportez d’abord le bilan si vous voulez en garder une trace.</p>
       </Chapitre>
 
       <Chapitre id="outils" {...p}>

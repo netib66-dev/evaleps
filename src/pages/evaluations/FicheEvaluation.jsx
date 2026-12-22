@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useEnregistrement, useListe, useUtilisateur, useAction, useToast } from '../../outils/useDonnees.js';
-import { modifier, supprimer } from '../../../lib/accesDonnees.js';
+import { modifier } from '../../../lib/accesDonnees.js';
 import { peutEcrireClasse } from '../../../lib/droits.js';
-import { changerStatut, dupliquerEvaluation, actualiserCopie, TRANSITIONS } from '../../../lib/serviceReferentiel.js';
+import { changerStatut, dupliquerEvaluation, actualiserCopie, supprimerEvaluation, TRANSITIONS } from '../../../lib/serviceReferentiel.js';
+import { fermerSeance } from '../../../lib/synchroDirect.js';
 import { recalculerEvaluation } from '../../../lib/serviceResultats.js';
 import { tauxCompletion } from '../../../lib/resultats.js';
 import { LIBELLES_STATUT, COULEUR_STATUT, dateCourte } from '../../outils/format.js';
@@ -23,6 +24,7 @@ export default function FicheEvaluation() {
   const { donnees: eleves } = useListe('Eleve', { classeId: ev?.classeId || '-', actif: true });
   const { donnees: observations } = useListe('Observation', { evaluationId: id }, u.role !== 'consultation');
   const [cibleDuplication, setCible] = useState('');
+  const [suppression, setSuppression] = useState(false);
   const { erreur, executer } = useAction();
   const { toast, afficher, fermer } = useToast();
   if (chargement) return null;
@@ -110,10 +112,43 @@ export default function FicheEvaluation() {
           </div>
         </>
       )}
-      {ecriture && brouillon && observations.length === 0 && (
-        <button type="button" className="btn danger" style={{ marginTop: 16 }} onClick={() => window.confirm('Supprimer cette évaluation ?') && executer(async () => { await supprimer('Evaluation', ev.id); navigate('/evaluations'); })}>Supprimer l’évaluation</button>
+      {ecriture && u.role !== 'consultation' && (
+        <button type="button" className="btn danger" style={{ marginTop: 16 }} onClick={() => setSuppression(true)} data-supprimer-evaluation><Icone nom="supprimer" /> Supprimer l’évaluation</button>
+      )}
+      {suppression && (
+        <FenetreSuppression ev={ev} classe={classe} observations={observations.length} fermer={() => setSuppression(false)}
+          confirmer={() => executer(async () => {
+            try { await fermerSeance(ev.id); } catch { /* séance wifi déjà fermée ou serveur injoignable */ }
+            await supprimerEvaluation(ev.id);
+            setSuppression(false);
+            navigate('/evaluations');
+          })} />
       )}
       <Toast toast={toast} fermer={fermer} />
+    </div>
+  );
+}
+
+/** Confirmation de suppression, au milieu de l'écran. Si des observations existent, une case à cocher est exigée. */
+function FenetreSuppression({ ev, classe, observations, fermer, confirmer }) {
+  const [compris, setCompris] = useState(false);
+  const avecDonnees = observations > 0;
+  return (
+    <div className="fenetre-maj" role="dialog" aria-modal="true" aria-labelledby="titre-suppr" onClick={fermer}>
+      <div className="carte-maj" onClick={(e) => e.stopPropagation()} style={{ textAlign: 'left' }}>
+        <div className="icone-maj" aria-hidden="true" style={{ background: 'linear-gradient(135deg,#b3261e,#e05a4f)' }}><Icone nom="supprimer" /></div>
+        <h2 id="titre-suppr" style={{ textAlign: 'center', color: '#9b1c14' }}>Supprimer « {ev.nom} » ?</h2>
+        <p style={{ textAlign: 'center' }}>{classe?.nom}{classe ? ' · ' : ''}{LIBELLES_STATUT[ev.statut]}</p>
+        {avecDonnees ? (
+          <>
+            <div className="message alerte"><Icone nom="alerte" /> {observations} observation{observations > 1 ? 's' : ''} et toutes les notes de cette évaluation seront définitivement effacées de cet appareil.</div>
+            <p className="petit">Pour garder une trace, exportez d’abord le bilan (Bilans → PDF ou Excel).</p>
+            <label className="case"><input type="checkbox" checked={compris} onChange={(e) => setCompris(e.target.checked)} /> Je comprends que ces données ne pourront pas être récupérées.</label>
+          </>
+        ) : <p>Aucune observation n’a été saisie. L’évaluation sera retirée de vos listes.</p>}
+        <button type="button" className="btn danger plein" disabled={avecDonnees && !compris} onClick={confirmer}>Supprimer définitivement</button>
+        <button type="button" className="btn plein" onClick={fermer} autoFocus>Annuler</button>
+      </div>
     </div>
   );
 }
