@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useListe, useUtilisateur, useAction } from '../outils/useDonnees.js';
-import { DONNEES_STOCKEES, archiverAnnee, supprimerAnnee, donneesEleve } from '../../lib/serviceConfidentialite.js';
+import { DONNEES_STOCKEES, archiverAnnee, supprimerAnnee, donneesEleve, anneesSupprimables } from '../../lib/serviceConfidentialite.js';
+import { anneesASupprimer, echeanceSuppression, dateLongue, sauvegardeRecente } from '../../lib/finAnnee.js';
+import Sauvegarde, { CLE_DERNIERE } from '../composants/Sauvegarde.jsx';
 import { telechargerJson } from '../../lib/exports.js';
 import { peutExporter } from '../../lib/droits.js';
 
@@ -15,6 +18,14 @@ export default function Confidentialite() {
   const [eleveId, setEleveId] = useState('');
   const [message, setMessage] = useState(null);
   const { erreur, executer, enCours } = useAction();
+  const [derniere, setDerniere] = useState(() => { try { return localStorage.getItem(CLE_DERNIERE); } catch { return null; } });
+  const [sansSauvegarde, setSansSauvegarde] = useState(false);
+  const location = useLocation();
+  useEffect(() => { if (location.hash === '#fin-annee') document.getElementById('fin-annee')?.scrollIntoView(); }, [location.hash]);
+  const supprimables = anneesSupprimables(u, classes).sort();
+  const aFaire = anneesASupprimer(supprimables);
+  const sauvegardeOk = sauvegardeRecente(derniere) || sansSauvegarde;
+  const mesClasses = (a) => classes.filter((c) => c.anneeScolaire === a && (u.role === 'admin' || c.enseignantId === u.id));
   const elevesExportables = eleves.filter((e) => peutExporter(u, classes.find((c) => c.id === e.classeId))).sort((a, b) => `${a.nom} ${a.prenom}`.localeCompare(`${b.nom} ${b.prenom}`, 'fr'));
 
   return (
@@ -27,7 +38,7 @@ export default function Confidentialite() {
       </table></div>
       <p className="muet">Finalité générale : évaluation pédagogique en EPS. Ne sont jamais stockés : adresse, téléphone, responsables légaux, motifs médicaux.</p>
       <h2>Durée de conservation</h2>
-      <p>Les données d’une année scolaire sont archivées (lecture seule) à la fin de l’année, le temps de reporter les notes dans le logiciel officiel, puis supprimées par l’administrateur au plus tard le 15 août qui suit la fin de l’année scolaire, sauf obligation contraire de l’établissement. Les saisies des tablettes sont effacées à la fin de chaque séance. Les journaux d’actions sont conservés avec les données qu’ils concernent.</p>
+      <p>Les données d’une année scolaire sont archivées (lecture seule) à la fin de l’année, le temps de reporter les notes dans le logiciel officiel, puis supprimées au plus tard le 15 août qui suit la fin de l’année scolaire, sauf obligation contraire de l’établissement. À partir du 1er juin, un bandeau le rappelle. Les saisies des tablettes sont effacées à la fin de chaque séance. Les journaux d’actions sont conservés avec les données qu’ils concernent.</p>
       <div className="message info petit">Dans cette version de démonstration, toutes les données restent dans ce navigateur.</div>
       {erreur && <div className="message erreur">{erreur}</div>}
       {message && <div className="message ok">{message}</div>}
@@ -57,21 +68,38 @@ export default function Confidentialite() {
         </>
       )}
 
-      {u.role === 'admin' && (
+      {u.role !== 'consultation' && (
         <>
-          <h2>Supprimer les données d’une année</h2>
-          <div className="carte" style={{ borderColor: 'var(--rouge)' }}>
-            <p>Supprime définitivement les classes, élèves, séances, présences, évaluations, observations et résultats de l’année choisie.</p>
-            <select aria-label="Année à supprimer" value={anneeSuppr} onChange={(e) => { setAnneeSuppr(e.target.value); setConfirmation(''); }}>
-              <option value="">Choisir une année…</option>{annees.map((a) => <option key={a}>{a}</option>)}
-            </select>
-            {anneeSuppr && (
-              <label className="champ" style={{ marginTop: 10 }}><span>Pour confirmer, saisissez « {anneeSuppr} »</span><input value={confirmation} onChange={(e) => setConfirmation(e.target.value)} /></label>
+          <h2 id="fin-annee" style={{ scrollMarginTop: 90 }}>Fin d’année : supprimer les données</h2>
+          <div className="carte pile" style={{ borderColor: 'var(--rouge)' }}>
+            <p style={{ margin: 0 }}>Au plus tard le <strong>15 août</strong> qui suit la fin de l’année scolaire, une fois les notes reportées dans le logiciel officiel, supprimez les données de l’année. {u.role === 'admin' ? 'Vous supprimez toutes les classes de l’année.' : 'Vous supprimez vos classes ; celles qu’un collègue partage avec vous restent.'}</p>
+            {aFaire.length > 0 && (
+              <div className={`message ${aFaire.some((a) => a.depassee) ? 'erreur' : 'alerte'}`} style={{ margin: 0 }}>
+                {aFaire.map((a) => <div key={a.anneeScolaire}>{a.anneeScolaire} : à supprimer avant le {dateLongue(a.echeance)}{a.depassee ? ' (date dépassée)' : ''}.</div>)}
+              </div>
             )}
-            <button type="button" className="btn danger" disabled={!anneeSuppr || confirmation !== anneeSuppr || enCours} onClick={() => {
-              if (!window.confirm(`Dernière confirmation : supprimer définitivement toutes les données ${anneeSuppr} ?`)) return;
-              executer(async () => { const r = await supprimerAnnee(anneeSuppr); setMessage(`Supprimé : ${r.classes} classe(s), ${r.eleves} élève(s).`); setAnneeSuppr(''); setConfirmation(''); });
-            }}>Supprimer définitivement</button>
+            <h3 style={{ margin: '6px 0 0' }}>1. Sauvegarder</h3>
+            <p className="petit muet" style={{ margin: 0 }}>Gardez une sauvegarde protégée par un mot de passe, rangée dans un espace validé par l’établissement, le temps nécessaire (réclamation, conseil de classe). Supprimez-la ensuite elle aussi.</p>
+            <Sauvegarde ouvert titre="💾 Sauvegarder mes données avant la suppression" apresSauvegarde={setDerniere} />
+            <p className={`petit ${sauvegardeRecente(derniere) ? '' : 'muet'}`} style={{ margin: 0, color: sauvegardeRecente(derniere) ? 'var(--vert)' : undefined }}>
+              {sauvegardeRecente(derniere) ? '✓ Sauvegarde faite il y a moins de 24 h.' : 'Aucune sauvegarde depuis moins de 24 h sur cet appareil.'}
+            </p>
+            <h3 style={{ margin: '6px 0 0' }}>2. Supprimer</h3>
+            <p className="petit" style={{ margin: 0 }}>Supprime définitivement les classes, élèves, groupes, séances, présences, évaluations, observations et résultats de l’année choisie. L’action est inscrite au journal.</p>
+            <select aria-label="Année à supprimer" value={anneeSuppr} onChange={(e) => { setAnneeSuppr(e.target.value); setConfirmation(''); }}>
+              <option value="">Choisir une année…</option>
+              {supprimables.map((a) => <option key={a} value={a}>{a} · {mesClasses(a).length} classe(s) · avant le {echeanceSuppression(a) ? dateLongue(echeanceSuppression(a)) : '?'}</option>)}
+            </select>
+            {anneeSuppr && !sauvegardeRecente(derniere) && (
+              <label className="ligne petit" style={{ gap: 8 }}><input type="checkbox" checked={sansSauvegarde} onChange={(e) => setSansSauvegarde(e.target.checked)} /> Supprimer sans nouvelle sauvegarde (j’en ai déjà une, ou les notes sont reportées et je n’en ai plus besoin)</label>
+            )}
+            {anneeSuppr && sauvegardeOk && (
+              <label className="champ"><span>Classes concernées : {mesClasses(anneeSuppr).map((c) => c.nom).join(', ')}. Pour confirmer, saisissez « {anneeSuppr} »</span><input value={confirmation} onChange={(e) => setConfirmation(e.target.value)} /></label>
+            )}
+            <button type="button" className="btn danger" disabled={!anneeSuppr || !sauvegardeOk || confirmation !== anneeSuppr || enCours} onClick={() => {
+              if (!window.confirm(`Dernière confirmation : supprimer définitivement les données ${anneeSuppr} ?`)) return;
+              executer(async () => { const r = await supprimerAnnee(anneeSuppr); setMessage(`Données ${anneeSuppr} supprimées : ${r.classes} classe(s), ${r.eleves} élève(s).`); setAnneeSuppr(''); setConfirmation(''); setSansSauvegarde(false); window.scrollTo(0, 0); });
+            }}>🗑️ Supprimer définitivement</button>
           </div>
         </>
       )}

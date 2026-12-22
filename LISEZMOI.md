@@ -139,6 +139,14 @@ Les données sont enregistrées dans le navigateur, sur un seul appareil. Dans *
 
 Le rôle Consultation n’a pas accès à la sauvegarde. Le fichier contient des données personnelles d’élèves : protégez-le par un mot de passe et rangez-le dans un espace validé par l’établissement.
 
+## Fin d’année : suppression des données
+
+La fiche DPO prévoit la suppression des données d’une année scolaire au plus tard le **15 août** qui suit sa fin (`lib/finAnnee.js`).
+
+- À partir du **1er juin**, un bandeau en haut de l’application rappelle l’échéance (bouton **Plus tard** : masqué jusqu’au lendemain). Après le 15 août, il passe au rouge et ne peut plus être masqué.
+- **Données et confidentialité → Fin d’année** : 1. sauvegarder (fichier protégé par mot de passe), 2. choisir l’année, taper l’année pour confirmer, **Supprimer définitivement**. Sans sauvegarde de moins de 24 h sur l’appareil, une case à cocher demande de confirmer la suppression sans nouvelle sauvegarde.
+- Un enseignant supprime ses propres classes (les classes qu’un collègue partage avec lui restent) ; l’administrateur supprime toutes les classes de l’année ; le rôle Consultation ne supprime rien. La suppression est inscrite au journal.
+
 ## Rubrique Aide
 
 Menu **❓ Aide** (barre latérale, ou **Mon compte → ❓ Aide** sur téléphone) : les tutoriels de l’enseignant en chapitres dépliables — déroulé d’une séance, avant le cours, observer soi-même, mode élève sur tablette, récupérer les saisies, fin de séance, codes et sécurité, problèmes fréquents.

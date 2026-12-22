@@ -3,12 +3,12 @@ import * as sv from '../../lib/sauvegarde.js';
 import { exporterTout, restaurer, restaurationAnnulable, annulerRestauration, utilisateurCourant } from '../../lib/accesDonnees.js';
 import { envoyerFichier, nomFichier } from '../outils/fichiers.js';
 
-const CLE_DERNIERE = 'evaleps:derniereSauvegarde:v1';
+export const CLE_DERNIERE = 'evaleps:derniereSauvegarde:v1';
 const date = (iso) => new Date(iso).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 const texteResume = (r) => [pluriel(r.classes, 'classe'), pluriel(r.eleves, 'élève'), pluriel(r.evaluations, 'évaluation'), pluriel(r.observations, 'observation')].join(' · ');
 
-export default function Sauvegarde() {
+export default function Sauvegarde({ ouvert = false, titre = '💾 Sauvegarder / restaurer mes données', apresSauvegarde }) {
   const [motDePasse, setMotDePasse] = useState('');
   const [message, setMessage] = useState(null);
   const [occupe, setOccupe] = useState(false);
@@ -30,6 +30,7 @@ export default function Sauvegarde() {
     const maintenant = new Date().toISOString();
     localStorage.setItem(CLE_DERNIERE, maintenant); setDerniere(maintenant);
     setMotDePasse('');
+    apresSauvegarde?.(maintenant);
     setMessage({ type: 'ok', texte: `Sauvegarde ${mode === 'partage' ? 'envoyée' : 'téléchargée'} (${texteResume(f.resume)})${f.chiffre ? ', protégée par mot de passe' : ''}. Rangez-la en lieu sûr (clé USB, espace de l’ENT…).` });
   });
 
@@ -59,8 +60,8 @@ export default function Sauvegarde() {
   const ancienne = !derniere || Date.now() - Date.parse(derniere) > 14 * 864e5;
 
   return (
-    <details className="carte" data-sauvegarde>
-      <summary style={{ cursor: 'pointer', minHeight: 40, fontWeight: 700 }}>💾 Sauvegarder / restaurer mes données</summary>
+    <details className="carte" data-sauvegarde open={ouvert || undefined}>
+      <summary style={{ cursor: 'pointer', minHeight: 40, fontWeight: 700 }}>{titre}</summary>
       <div className="pile" style={{ marginTop: 10 }}>
         <p className="petit muet" style={{ margin: 0 }}>Vos données sont enregistrées dans ce navigateur, sur cet appareil seulement. Une sauvegarde les protège (navigateur effacé, appareil perdu) et permet de les retrouver sur un autre appareil.</p>
         <p className={`petit ${ancienne ? '' : 'muet'}`} style={{ margin: 0, color: ancienne ? '#8a5a00' : undefined }}>

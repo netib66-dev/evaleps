@@ -263,6 +263,7 @@ export default function Aide() {
           <li><strong>Un seul code à retenir</strong> : votre code enseignant à 4 chiffres, choisi à chaque lancement du mode élève. Sans lui, impossible d’ouvrir l’espace enseignant de la tablette ni d’en récupérer les saisies.</li>
           <li><strong>Ce qui circule</strong> : le QR code et le fichier de séance contiennent la liste (prénom + initiale, et sexe F / M si l’évaluation a des barèmes filles / garçons), les critères et le barème des critères chiffrés ; les QR codes et fichiers de saisies ne contiennent aucun nom ni aucune note. Le serveur wifi ne reçoit que des identifiants et des valeurs.</li>
           <li><strong>Où sont les données</strong> : sur votre appareil. Faites des sauvegardes régulières et ne videz pas les données du navigateur.</li>
+          <li><strong>Fin d’année</strong> : à partir du 1er juin, un bandeau rappelle de supprimer les données de l’année <strong>avant le 15 août</strong>. Dans <Link to="/confidentialite#fin-annee">Données et confidentialité → Fin d’année</Link> : 1. sauvegardez (avec mot de passe), 2. choisissez l’année, tapez-la pour confirmer, puis <strong>Supprimer définitivement</strong>. Un enseignant supprime ses classes ; l’administrateur, toutes les classes de l’année. Après le 15 août, le bandeau passe au rouge.</li>
           <li><strong>Pas de dictée vocale</strong> dans l’application, pour qu’aucune voix ne parte vers un service extérieur.</li>
         </ul>
         <p>Voir aussi <Link to="/confidentialite">🔒 Données et confidentialité</Link>.</p>

@@ -1,5 +1,6 @@
 import { NavLink, Link } from 'react-router-dom';
 import Recherche from './Recherche.jsx';
+import RappelFinAnnee from './RappelFinAnnee.jsx';
 
 export const ESPACES = [
   { chemin: '/', libelle: 'Tableau de bord', court: 'Accueil', ico: '🏠', fin: true },
@@ -33,7 +34,7 @@ export default function Coque({ utilisateur, children }) {
           <Recherche />
           <Link className="pastille-compte" to="/compte" aria-label="Mon compte">{initiales}</Link>
         </header>
-        <main className="contenu">{children}</main>
+        <main className="contenu"><RappelFinAnnee />{children}</main>
       </div>
       <nav className="onglets-bas" aria-label="Navigation principale">
         {ESPACES.map((e) => (
