@@ -20,7 +20,7 @@ export default function ImportEleves() {
   const [classeCible, setClasseCible] = useState(params.get('classe') || '');
   const [choixClasses, setChoixClasses] = useState({ mode: 'toutes', seule: '' });
   const [bilan, setBilan] = useState(null);
-  const [initiale, setInitiale] = useState(() => { try { return localStorage.getItem('evaleps:import:initiale') === '1'; } catch { return false; } });
+  const [initiale, setInitiale] = useState(() => { try { return localStorage.getItem('evaleps:import:initiale') !== '0'; } catch { return true; } });
   const changerInitiale = (v) => { setInitiale(v); try { localStorage.setItem('evaleps:import:initiale', v ? '1' : '0'); } catch { /* sans stockage */ } };
   const { erreur, executer, enCours, setErreur } = useAction();
 
