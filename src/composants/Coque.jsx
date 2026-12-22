@@ -26,11 +26,16 @@ export function espaceDe(chemin) {
 
 export default function Coque({ utilisateur, children }) {
   const { pathname } = useLocation();
+  const espace = espaceDe(pathname);
+  // Illustration de l'espace : bandeau discret en haut des pages et filigrane en bas.
+  // Pas de bandeau dans un outil ouvert ni pendant une saisie : tout l'écran sert au terrain.
+  const decor = new URL(`${import.meta.env.BASE_URL}decor/${espace}.webp`, window.location.href).href;
+  const avecBandeau = !/^\/(outils|observations)\/./.test(pathname);
   const initiales = utilisateur.nom.split(/\s+/).map((m) => m[0]).join('').slice(0, 2).toUpperCase();
   const admin = utilisateur.role === 'admin';
   const etablissement = modeDonnees() === 'etablissement';
   return (
-    <div className={`coque espace-${espaceDe(pathname)}`}>
+    <div className={`coque espace-${espace}`}>
       <VerrouAuto />
       <nav className="lateral" aria-label="Navigation principale">
         <div className="marque">ÉvalEPS</div>
@@ -54,7 +59,11 @@ export default function Coque({ utilisateur, children }) {
           {etablissement && <button type="button" className="pastille-compte" onClick={deconnexion} aria-label="Verrouiller" title="Verrouiller"><Icone nom="verrou" /></button>}
           <Link className="pastille-compte" to="/compte" aria-label="Mon compte">{initiales}</Link>
         </header>
-        <main className="contenu"><RappelFinAnnee />{children}</main>
+        <main className="contenu">
+          {avecBandeau && <div className="bandeau-espace" style={{ '--decor': `url(${decor})` }} aria-hidden="true" />}
+          <RappelFinAnnee />{children}
+        </main>
+        <div className="filigrane-espace" style={{ '--decor': `url(${decor})` }} aria-hidden="true" />
       </div>
       <nav className="onglets-bas" aria-label="Navigation principale">
         {ESPACES.map((e) => (

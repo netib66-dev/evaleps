@@ -358,3 +358,24 @@ input:focus, select:focus, textarea:focus { border-color: #3b82c4; box-shadow: 0
 .grille > .carte.tuile-outil.avec-image:has(.pastille-icone.orange) { background: linear-gradient(180deg, #fff8f1 0%, #ffeedd 100%); border-color: #fbe2c2; }
 .grille > .carte.tuile-outil.avec-image:has(.pastille-icone.violet) { background: linear-gradient(180deg, #f8f5fe 0%, #ede6fb 100%); border-color: #e0d5f6; }
 .grille > .carte.tuile-outil.avec-image:has(.pastille-icone.bleu) { background: linear-gradient(180deg, #f3f7fe 0%, #e4edfb 100%); border-color: #d2e2f5; }
+
+/* Illustrations d'espace : bandeau discret et filigrane */
+.contenu { position: relative; z-index: 1; }
+.bandeau-espace { height: 92px; margin: -16px -16px 16px; border-radius: 0 0 18px 18px; background:
+    linear-gradient(90deg, var(--c-pale, #eef5fd) 0%, color-mix(in srgb, var(--c-pale, #eef5fd) 70%, transparent) 30%, transparent 62%),
+    var(--decor) right 30% / cover no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); }
+@media (min-width: 700px) { .bandeau-espace { height: 120px; } }
+@media (min-width: 900px) { .bandeau-espace { margin: 0 0 16px; border-radius: 18px; height: 128px; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); } }
+.filigrane-espace { position: fixed; right: 0; bottom: 0; z-index: 0; width: min(560px, 70vw); aspect-ratio: 2 / 1; background: var(--decor) center / cover no-repeat; opacity: .10; pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse at 100% 100%, #000 25%, transparent 70%); mask-image: radial-gradient(ellipse at 100% 100%, #000 25%, transparent 70%); }
+@media (max-width: 899px) { .filigrane-espace { bottom: calc(var(--barre) + env(safe-area-inset-bottom)); } }
+@media print { .bandeau-espace, .filigrane-espace { display: none; } }
+
+/* Couleurs d'espace harmonisées avec leurs illustrations */
+.espace-accueil, .teinte-accueil         { --c: #1b5c9e; --c2: #3d9be6; --c-clair: #d6eafc; --c-pale: #eef6fe; --c-nav: #8fd0ff; }
+.espace-classes, .teinte-classes         { --c: #a12f48; --c2: #db5a6b; --c-clair: #fbdde0; --c-pale: #fdf2f1; --c-nav: #ffa3b2; }
+.espace-evaluations, .teinte-evaluations { --c: #a24f0c; --c2: #e98a2c; --c-clair: #ffe3c2; --c-pale: #fff5e8; --c-nav: #ffc27a; }
+.espace-observer, .teinte-observer       { --c: #2d7438; --c2: #67ab3c; --c-clair: #dcefcb; --c-pale: #f2f9ea; --c-nav: #addf84; }
+.espace-bilans, .teinte-bilans           { --c: #6a3a8a; --c2: #b06aa6; --c-clair: #eedbea; --c-pale: #f9f1f7; --c-nav: #e6b6ea; }
+.espace-outils, .teinte-outils           { --c: #0c7187; --c2: #22b5d1; --c-clair: #cff1f7; --c-pale: #ecfafd; --c-nav: #80e6f6; }
