@@ -3,6 +3,7 @@ import Chronometre from './Chronometre.jsx';
 import Intervalles from './Intervalles.jsx';
 import ChronoNatation from './ChronoNatation.jsx';
 import SixChronos from './SixChronos.jsx';
+import CompetitionNatation from './CompetitionNatation.jsx';
 import Calculs from './Calculs.jsx';
 import Equipes from './Equipes.jsx';
 import Score from './Score.jsx';
@@ -11,6 +12,7 @@ export const OUTILS = [
   { id: 'chrono', ico: '⏱️', nom: 'Chronomètre de course', texte: 'Un départ commun, un bouton par coureur : tours, temps au tour, vitesse moyenne.', Composant: Chronometre },
   { id: 'six-chronos', ico: '⏲️', nom: '6 chronos simultanés', texte: 'Six chronomètres indépendants : chacun son départ, son arrêt et ses temps intermédiaires.', Composant: SixChronos },
   { id: 'natation', ico: '🏊', nom: 'Chronomètre natation (6 lignes)', texte: 'Six lignes d’eau, bassin 25 ou 50 m, contrats 6, 9 ou 12 min : longueurs, temps, vitesse.', Composant: ChronoNatation },
+  { id: 'competition', ico: '🏅', nom: 'Compétition natation (6 nageurs)', texte: 'Départ commun, virages et arrivée par couloir, classement des séries avec médailles.', Composant: CompetitionNatation },
   { id: 'intervalles', ico: '🔁', nom: 'Minuteur de fractionné', texte: 'Travail / récupération, répétitions, bips et décompte 3-2-1.', Composant: Intervalles },
   { id: 'calculs', ico: '🧮', nom: 'Vitesse et temps de passage', texte: 'Distance et temps → vitesse ; VMA et % → temps à chaque plot.', Composant: Calculs },
   { id: 'equipes', ico: '🎲', nom: 'Tirage d’équipes', texte: 'Équipes au hasard dans une classe, avec mixité filles / garçons.', Composant: Equipes },
