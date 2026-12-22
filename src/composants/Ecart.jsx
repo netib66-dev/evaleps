@@ -1,4 +1,4 @@
-import { detailEcart, estCritereEcart, legendeEcart } from '../../lib/bareme.js';
+import { detailEcart, estCritereEcart, estNote, legendeEcart, pointsDepuisValeur, pointsMaxCritere } from '../../lib/bareme.js';
 
 const nombre = (x) => String(x).replace('.', ',');
 
@@ -7,6 +7,14 @@ export function suffixeEcart(critere, observations, criteresParId, sexe, baremes
   if (!estCritereEcart(critere)) return null;
   const d = detailEcart(critere, observations, criteresParId, sexe, baremesSexues);
   return { texte: `${d.points === null ? '—' : nombre(d.points)} / ${nombre(d.pointsMax)} pts`, vert: d.points !== null };
+}
+
+/** Points d'une valeur saisie (ex. vitesse moyenne sur 10), à afficher dans la case : seulement si une valeur est saisie. */
+export function suffixePoints(critere, valeur, sexe, baremesSexues) {
+  if (estCritereEcart(critere) || !estNote(critere) || valeur === null || valeur === undefined || valeur === '') return null;
+  const p = pointsDepuisValeur(critere, valeur, sexe, baremesSexues);
+  if (p === null) return null;
+  return { texte: `${nombre(p)} / ${nombre(pointsMaxCritere(critere))} pts`, vert: true };
 }
 
 /** Sous le champ : valeur réalisée, écart, et rappel du barème de l'écart. */

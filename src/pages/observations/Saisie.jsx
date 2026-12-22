@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useEnregistrement, useListe, useUtilisateur, useToast } from '../../outils/useDonnees.js';
 import { peutEcrireClasse } from '../../../lib/droits.js';
-import { noteFinale, criteresDeCopie, valeurRetenue } from '../../../lib/bareme.js';
-import { DetailEcart, suffixeEcart } from '../../composants/Ecart.jsx';
+import { noteFinale, criteresDeCopie, valeurRetenue, estCritereEcart } from '../../../lib/bareme.js';
+import { DetailEcart, suffixeEcart, suffixePoints } from '../../composants/Ecart.jsx';
 import { fusionnerEnAttente, tauxCompletion } from '../../../lib/resultats.js';
 import { saisirObservation, annulerSaisie } from '../../../lib/serviceResultats.js';
 import * as file from '../../../lib/fileSynchro.js';
@@ -115,8 +115,10 @@ export default function Saisie() {
   // Critère « écart » (ex. vitesse projetée) : écart calculé avec la valeur réalisée, points et barème.
   const propsEcart = (e) => ({ observations: observationsValides(observations.filter((o) => o.eleveId === e.id)), criteresParId, sexe: e.sexe, baremesSexues: !!ev.baremesSexues });
   const infoEcart = (e, k, legende = true) => <DetailEcart critere={k} {...propsEcart(e)} points={notesVisibles} legende={legende} />;
-  const suffixe = (e, k) => {
+  // Points dans la case de saisie : critère « écart » (vitesse projetée) ou valeur notée (vitesse moyenne sur 10).
+  const suffixe = (e, k, essai = 1) => {
     if (!notesVisibles) return null;
+    if (!estCritereEcart(k)) return suffixePoints(k, valeurDe(e.id, k.id, essai), e.sexe, !!ev.baremesSexues);
     const x = propsEcart(e);
     return suffixeEcart(k, x.observations, x.criteresParId, x.sexe, x.baremesSexues);
   };
@@ -132,7 +134,7 @@ export default function Saisie() {
         {Array.from({ length: essais }, (_, i) => i + 1).map((essai) => (
           <div key={essai} style={{ marginTop: essai > 1 ? 10 : 0 }}>
             {essais > 1 && <div className="petit muet" style={{ fontWeight: 700 }}>Essai {essai}</div>}
-            <ControleSaisie critere={k} valeur={valeurDe(e.id, k.id, essai)} cleChrono={`${ev.id}:${e.id}:${k.id}:${essai}`} changer={(v) => saisir([e], k, essai, v)} suffixe={suffixe(e, k)} />
+            <ControleSaisie critere={k} valeur={valeurDe(e.id, k.id, essai)} cleChrono={`${ev.id}:${e.id}:${k.id}:${essai}`} changer={(v) => saisir([e], k, essai, v)} suffixe={suffixe(e, k, essai)} />
             {parEleveObservateur(e.id, k.id, essai)}
           </div>
         ))}
@@ -207,7 +209,7 @@ export default function Saisie() {
             <div className="ligne entre" style={{ opacity: grise(e) ? 0.55 : 1 }}>
               <span style={{ minWidth: 140, flex: '1 1 140px' }}><strong>{e.nom}</strong> {e.prenom}</span>
               <div style={{ flex: '2 1 240px' }}>
-                <ControleSaisie compact critere={critere} valeur={valeurDe(e.id, critere.id, essaiActif)} cleChrono={`${ev.id}:${e.id}:${critere.id}:${essaiActif}`} changer={(v) => saisir([e], critere, essaiActif, v)} suffixe={suffixe(e, critere)} />
+                <ControleSaisie compact critere={critere} valeur={valeurDe(e.id, critere.id, essaiActif)} cleChrono={`${ev.id}:${e.id}:${critere.id}:${essaiActif}`} changer={(v) => saisir([e], critere, essaiActif, v)} suffixe={suffixe(e, critere, essaiActif)} />
                 {infoEcart(e, critere, false)}
               </div>
             </div>
