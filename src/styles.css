@@ -343,3 +343,18 @@ input:focus, select:focus, textarea:focus { border-color: #3b82c4; box-shadow: 0
 .coque section[class*="teinte-"] .btn:not(.vert) { border-color: var(--c2); color: var(--c); }
 .coque .btn[class*="teinte-"]:not(:disabled):hover { background: var(--c-pale); }
 .coque section[class*="teinte-"] .carte { border-color: color-mix(in srgb, var(--c2) 22%, #fff); }
+
+/* Tuiles Outils illustrées (images générées par IA, style futuriste, tons clairs) */
+.carte.tuile-outil.avec-image { padding: 0 0 14px; grid-template-columns: auto 1fr; overflow: hidden; }
+.tuile-outil.avec-image .tuile-image { grid-column: 1 / -1; display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: 12px; transition: transform .35s ease; -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent); mask-image: linear-gradient(180deg, #000 78%, transparent); }
+.tuile-outil.avec-image:hover .tuile-image { transform: scale(1.03); }
+.tuile-outil.avec-image .pastille-icone { margin-left: 14px; margin-top: -30px; box-shadow: 0 4px 14px rgba(15,108,120,.18); border: 2px solid #fff; }
+.tuile-outil.avec-image > strong, .tuile-outil.avec-image > div { padding-right: 14px; }
+.tuile-outil.avec-image > strong { align-self: start; margin-top: -4px; }
+.contenu .carte.tuile-outil.avec-image::before { display: none; }
+@media (prefers-reduced-motion: reduce) { .tuile-outil.avec-image .tuile-image { transition: none; } }
+.grille > .carte.tuile-outil.avec-image:has(.pastille-icone.vert) { background: linear-gradient(180deg, #f1faf5 0%, #e3f5eb 100%); border-color: #cfeedb; }
+.grille > .carte.tuile-outil.avec-image:has(.pastille-icone.cyan) { background: linear-gradient(180deg, #effafc 0%, #dff3f6 100%); border-color: #c9ebef; }
+.grille > .carte.tuile-outil.avec-image:has(.pastille-icone.orange) { background: linear-gradient(180deg, #fff8f1 0%, #ffeedd 100%); border-color: #fbe2c2; }
+.grille > .carte.tuile-outil.avec-image:has(.pastille-icone.violet) { background: linear-gradient(180deg, #f8f5fe 0%, #ede6fb 100%); border-color: #e0d5f6; }
+.grille > .carte.tuile-outil.avec-image:has(.pastille-icone.bleu) { background: linear-gradient(180deg, #f3f7fe 0%, #e4edfb 100%); border-color: #d2e2f5; }
