@@ -113,6 +113,11 @@ export default function ModeEleve() {
           <div>
             <button type="button" className="btn discret" onClick={() => setCamaradeId(null)}>‹ Liste des camarades</button>
             <h1 style={{ marginTop: 6 }}>{nomComplet(camarade)}</h1>
+            {binome && (
+              <p className="petit muet" style={{ marginTop: -6 }}>
+                Évaluation individuelle de <strong>{nomComplet(camarade)}</strong>{membres.includes(camarade) ? <>, saisie par <strong>{nomComplet(membres.find((m) => m !== camarade))}</strong></> : null}
+              </p>
+            )}
             {(copie.competences || []).map((c) => (
               <section key={c.id}>
                 <h3>{c.nom}</h3>

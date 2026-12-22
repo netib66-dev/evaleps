@@ -166,7 +166,7 @@ export default function Aide() {
           <li><strong>« Qui êtes-vous ? »</strong> : l’élève observateur touche <strong>son propre nom</strong>. À deux sur la tablette, son binôme touche aussi le sien. Puis <strong>Commencer</strong> (ou <strong>Commencer à deux</strong>).</li>
           <li><strong>« Qui observes-tu ? »</strong> : il touche le camarade à observer ; le compteur (ex. 1/4) indique les critères déjà remplis.</li>
           <li>Il saisit (chrono, + / −, niveaux). Chaque touche est enregistrée (« ✓ Enregistré »). Les points des critères chiffrés s’affichent dans la case ; la note finale n’est jamais montrée. <strong>Suivant ›</strong> passe au camarade suivant, <strong>‹ Liste des camarades</strong> revient à la liste.</li>
-          <li>En binôme, les deux noms apparaissent en tête de la liste (« binôme ») : chacun peut observer l’autre, par exemple l’un court pendant que l’autre saisit. Une saisie sur l’un des deux est enregistrée au nom de l’autre ; une saisie sur un autre camarade, au nom des deux.</li>
+          <li>En binôme, les deux noms apparaissent en tête de la liste (« binôme ») : chacun peut observer l’autre, par exemple l’un court pendant que l’autre saisit. Une saisie sur l’un des deux est enregistrée au nom de l’autre ; une saisie sur un autre camarade, au nom des deux. Les deux évaluations restent indépendantes : chaque élève du binôme a ses propres valeurs et sa propre note.</li>
           <li>Changement d’observateur : <strong>Ce n’est pas moi</strong> (ou <strong>Ce n’est pas nous</strong>), puis les nouveaux élèves touchent leur nom.</li>
         </ol>
         <div className="aide-galerie">
