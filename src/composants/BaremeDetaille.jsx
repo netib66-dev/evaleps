@@ -90,14 +90,13 @@ function DetailCritere({ critere: k, tous, sexues }) {
 }
 
 /** Explication du calcul d'une compétence et part de la note de chaque critère. */
-function calculCompetence(c, pointsCompetence) {
+function calculCompetence(c, pointsCompetence, tous = []) {
   const notes = (c.criteres || []).filter(estNote);
   if (c.gardien?.encaisses && c.gardien?.tentes) {
-    const nom = (id) => (c.criteres.find((k) => k.id === id)?.libelle || id).replace(/^gardien\s*[–-]\s*/i, '');
-    const autres = (c.criteres || []).filter((k) => ![c.gardien.encaisses, c.gardien.tentes].includes(k.id) && estNote(k));
-    const pc = repartitionPoids(autres);
-    const parts = Object.fromEntries(autres.map((k, i) => [k.id, (pc[i] / 100) * pointsCompetence]));
-    return { texte: `Élève passé gardien (« ${nom(c.gardien.tentes)} » saisi) : noté seulement sur 1 − ${nom(c.gardien.encaisses).toLowerCase()} ÷ ${nom(c.gardien.tentes).toLowerCase()}, × ${nb(pointsCompetence)} points (ex. 3 buts encaissés sur 10 tirs → 70 %). Les autres élèves : ${autres.map((k) => k.libelle.toLowerCase()).join(', ')}, sur ${nb(pointsCompetence)} points.`, parts };
+    const nom = (id) => (tous.find((k) => k.id === id)?.libelle || id).replace(/^gardien\s*[–-]\s*/i, '').toLowerCase();
+    const roles = [c.gardien.encaisses, c.gardien.tentes];
+    const base = calculCompetence({ ...c, gardien: null, criteres: (c.criteres || []).filter((k) => !roles.includes(k.id)) }, pointsCompetence, tous);
+    return { texte: `🧤 Élève passé gardien (tirs adverses saisis) : noté seulement sur 1 − ${nom(c.gardien.encaisses)} ÷ ${nom(c.gardien.tentes)}, × ${nb(pointsCompetence)} points (ex. 3 buts encaissés sur 10 tirs → 70 %). Les autres élèves : ${base.texte.charAt(0).toLowerCase()}${base.texte.slice(1)}`, parts: base.parts };
   }
   if (c.quotient?.num && c.quotient?.den) {
     const nom = (id) => c.criteres.find((k) => k.id === id)?.libelle || id;
@@ -135,7 +134,7 @@ export default function BaremeDetaille({ evaluation: ev }) {
       </table></div>
       {competences.map((c, i) => {
         const pointsC = (pc[i] / 100) * noteMax;
-        const calc = calculCompetence(c, pointsC);
+        const calc = calculCompetence(c, pointsC, tous);
         return (
           <div className="carte" key={c.id} data-bareme-competence={c.id}>
             <div className="ligne entre"><strong>{c.nom}</strong><span className="badge vert">{nb(pointsC)} / {noteMax} pts</span></div>

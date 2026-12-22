@@ -52,6 +52,7 @@ export function DetailEcart({ critere, observations, criteresParId, sexe, bareme
 export function LigneEfficacite({ competence, observations, points = true }) {
   if (competence?.gardien?.encaisses && competence?.gardien?.tentes) {
     const g = gardienCompetence(competence, observations);
+    if (g.pourcentage === null && competence.ratio) return LigneEfficacite({ competence: { ...competence, gardien: null }, observations, points });
     if (g.pourcentage === null) return <div className="petit muet" style={{ margin: '0 0 8px' }}>🧤 Gardien : saisir les tirs adverses et les buts encaissés seulement s’il a été gardien (il n’est alors noté que là-dessus).</div>;
     return (
       <div className="carte ligne entre" style={{ margin: '0 0 8px', padding: '8px 12px', background: 'var(--bleu-clair)', borderColor: 'var(--bleu-clair)' }} data-efficacite>
