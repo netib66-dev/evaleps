@@ -10,7 +10,7 @@ function lireCommentaires() {
   try { return JSON.parse(localStorage.getItem(CLE_COMMENTAIRES)) || COMMENTAIRES_DEFAUT; } catch { return COMMENTAIRES_DEFAUT; }
 }
 
-function ChampNombre({ valeur, changer, label, decimal }) {
+function ChampNombre({ valeur, changer, label, decimal, suffixe }) {
   const [texte, setTexte] = useState(valeur ?? '');
   useEffect(() => setTexte(valeur ?? ''), [valeur]);
   const valider = () => {
@@ -19,10 +19,18 @@ function ChampNombre({ valeur, changer, label, decimal }) {
     const n = Number(t);
     if (Number.isFinite(n) && n !== valeur) changer(n);
   };
-  return (
+  const champ = (
     <input type="text" inputMode={decimal ? 'decimal' : 'numeric'} aria-label={label} value={texte}
       onChange={(e) => setTexte(e.target.value)} onBlur={valider} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-      style={{ fontSize: '1.3rem', textAlign: 'center', fontWeight: 700 }} />
+      style={{ fontSize: '1.3rem', textAlign: 'center', fontWeight: 700, ...(suffixe ? { paddingRight: 100, paddingLeft: 12, width: '100%' } : {}) }} />
+  );
+  if (!suffixe) return champ;
+  // Points affichés dans la case (ex. vitesse projetée : points de l'écart).
+  return (
+    <div style={{ position: 'relative', minWidth: 0 }}>
+      {champ}
+      <span className={`badge suffixe-champ ${suffixe.vert ? 'vert' : ''}`} aria-live="polite">{suffixe.texte}</span>
+    </div>
   );
 }
 
@@ -55,7 +63,7 @@ function ZoneTexte({ valeur, changer, label }) {
 }
 
 /** Contrôle de saisie adapté au typeSaisie du critère. changer(valeur) enregistre aussitôt. */
-export default function ControleSaisie({ critere, valeur, changer, cleChrono, compact = false }) {
+export default function ControleSaisie({ critere, valeur, changer, cleChrono, compact = false, suffixe = null }) {
   const label = critere.libelle;
   switch (critere.typeSaisie) {
     case 'case': {
@@ -88,9 +96,9 @@ export default function ControleSaisie({ critere, valeur, changer, cleChrono, co
     case 'nombre': {
       const v = Number.isFinite(Number(valeur)) && valeur !== null && valeur !== '' ? Number(valeur) : null;
       return (
-        <div style={{ display: 'grid', gridTemplateColumns: '64px 1fr 64px', gap: 6, maxWidth: compact ? 260 : 'none' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '64px 1fr 64px', gap: 6, maxWidth: compact ? (suffixe ? 360 : 260) : 'none' }}>
           <button type="button" className="btn" aria-label={`${label} : moins 1`} style={{ fontSize: '1.6rem', minHeight: 56 }} onClick={() => changer(Math.max(0, (v ?? 0) - 1))}>−</button>
-          <ChampNombre valeur={v} changer={changer} label={label} decimal />
+          <ChampNombre valeur={v} changer={changer} label={label} decimal suffixe={suffixe} />
           <button type="button" className="btn" aria-label={`${label} : plus 1`} style={{ fontSize: '1.6rem', minHeight: 56 }} onClick={() => changer((v ?? 0) + 1)}>+</button>
         </div>
       );

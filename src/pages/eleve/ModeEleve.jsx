@@ -3,7 +3,7 @@ import * as modeEleve from '../../../lib/modeEleve.js';
 import * as donnees from '../../../lib/accesDonnees.js';
 import { importerSaisiesEleves } from '../../../lib/serviceResultats.js';
 import { criteresDeCopie } from '../../../lib/bareme.js';
-import { BadgeEcart, DetailEcart } from '../../composants/Ecart.jsx';
+import { DetailEcart, suffixeEcart } from '../../composants/Ecart.jsx';
 import { useModeEleve } from '../../outils/useModeEleve.js';
 import { useSynchroTablette } from '../../outils/useSynchroTablette.js';
 import { useToast } from '../../outils/useDonnees.js';
@@ -100,11 +100,11 @@ export default function ModeEleve() {
                   const essais = Math.max(1, Number(k.nbEssais) || 1);
                   return (
                     <div key={k.id} className="carte">
-                      <div className="ligne entre"><strong>{k.libelle}</strong><BadgeEcart critere={k} observations={saisiesDe(camarade.id)} criteresParId={criteresParId} /></div>
+                      <strong>{k.libelle}</strong>
                       {Array.from({ length: essais }, (_, i) => i + 1).map((essai) => (
                         <div key={essai} style={{ marginTop: 8 }}>
                           {essais > 1 && <div className="petit muet" style={{ fontWeight: 700 }}>Essai {essai}</div>}
-                          <ControleSaisie critere={k} valeur={valeurDe(camarade.id, k.id, essai)} cleChrono={`eleve:${p.id}:${camarade.id}:${k.id}:${essai}`} changer={(v) => saisir(k, essai, v)} />
+                          <ControleSaisie critere={k} valeur={valeurDe(camarade.id, k.id, essai)} cleChrono={`eleve:${p.id}:${camarade.id}:${k.id}:${essai}`} changer={(v) => saisir(k, essai, v)} suffixe={suffixeEcart(k, saisiesDe(camarade.id), criteresParId)} />
                         </div>
                       ))}
                       <DetailEcart critere={k} observations={saisiesDe(camarade.id)} criteresParId={criteresParId} />

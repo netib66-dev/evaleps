@@ -163,3 +163,6 @@ table.tableau th button { all: unset; cursor: pointer; font-weight: 700; }
 .aide-coches { list-style: none; padding-left: 0; }
 .aide-coches li { padding-left: 28px; position: relative; }
 .aide-coches li::before { content: '☐'; position: absolute; left: 4px; color: var(--bleu); }
+
+/* Points affichés dans la case de saisie (critère « écart ») */
+.suffixe-champ { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); pointer-events: none; white-space: nowrap; }
