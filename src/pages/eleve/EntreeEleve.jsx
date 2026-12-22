@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import * as modeEleve from '../../../lib/modeEleve.js';
 import { lireFichierTexte } from '../../outils/fichiers.js';
+import Icone from '../../composants/Icone.jsx';
 
 /** Sur la page de connexion : ouvrir le fichier de séance reçu de l'enseignant. */
 export default function EntreeEleve() {
@@ -14,7 +15,7 @@ export default function EntreeEleve() {
     setErreur(null);
     try { modeEleve.demarrer(modeEleve.lirePaquet(await lireFichierTexte(fichier))); } catch (e) { setErreur(e.message); }
   };
-  if (!ouvert) return <button type="button" className="btn plein" style={{ minHeight: 56, fontSize: '1.1rem' }} onClick={() => setOuvert(true)}>🎓 Je suis élève</button>;
+  if (!ouvert) return <button type="button" className="btn plein" style={{ minHeight: 56, fontSize: '1.1rem' }} onClick={() => setOuvert(true)}><Icone nom="modeEleve" /> Je suis élève</button>;
   return (
     <div className="carte pile">
       <h2 style={{ marginTop: 0 }}>Je suis élève</h2>

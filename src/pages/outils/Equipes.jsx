@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { tirerEquipes } from '../../../lib/outils.js';
 import ChoixEleves, { nomsCourts } from './ChoixEleves.jsx';
+import Icone from '../../composants/Icone.jsx';
 
 const COULEURS = ['#d64545', '#2f6fd6', '#2e9d5b', '#e0a100', '#8a4fd1', '#e0662b', '#1f9aa8', '#c2417f'];
 
@@ -19,7 +20,7 @@ export default function Equipes() {
           <label className="ligne" style={{ gap: 6 }}>Équipes : <input type="number" min="2" max="12" value={nombre} onChange={(e) => setNombre(e.target.value)} style={{ width: 70 }} /></label>
           <label className="case"><input type="checkbox" checked={mixite} onChange={(e) => setMixite(e.target.checked)} />Mixité filles / garçons</label>
         </div>
-        <button type="button" className="btn principal-btn" disabled={eleves.length < 2} onClick={tirer}>🎲 {equipes ? 'Retirer au sort' : 'Tirer au sort'}</button>
+        <button type="button" className="btn principal-btn" disabled={eleves.length < 2} onClick={tirer}><Icone nom="des" /> {equipes ? 'Retirer au sort' : 'Tirer au sort'}</button>
       </div>
       {equipes && (
         <div className="grille" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))' }} data-equipes>

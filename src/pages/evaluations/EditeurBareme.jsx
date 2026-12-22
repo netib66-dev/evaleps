@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NIVEAUX_ECHELLE_DEFAUT, pointsDepuisValeur, pointsMaxCritere, TYPES_NUMERIQUES } from '../../../lib/bareme.js';
 import { lireTemps } from '../../../lib/temps.js';
 import ChampTemps from '../../composants/ChampTemps.jsx';
+import Icone from '../../composants/Icone.jsx';
 
 const nombre = (v) => (v === '' || v === null || v === undefined ? '' : Number(String(v).replace(',', '.')));
 
@@ -24,13 +25,13 @@ function Paliers({ critere, paliers, changer }) {
                 <td><ChampValeur critere={critere} valeur={p.de} changer={(v) => maj(i, 'de', v)} label={`Palier ${i + 1}, de`} /></td>
                 <td><ChampValeur critere={critere} valeur={p.a} changer={(v) => maj(i, 'a', v)} label={`Palier ${i + 1}, à`} /></td>
                 <td><input type="number" step="any" aria-label={`Palier ${i + 1}, points`} value={p.points ?? ''} onChange={(e) => maj(i, 'points', nombre(e.target.value))} style={{ maxWidth: 100 }} /></td>
-                <td><button type="button" className="btn discret danger" aria-label="Supprimer le palier" onClick={() => changer(liste.filter((_, j) => j !== i))}>✕</button></td>
+                <td><button type="button" className="btn discret danger" aria-label="Supprimer le palier" onClick={() => changer(liste.filter((_, j) => j !== i))}><Icone nom="fermer" /></button></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <button type="button" className="btn" style={{ marginTop: 8 }} onClick={() => changer([...liste, { de: liste.at(-1)?.a ?? 0, a: '', points: 0 }])}>➕ Ligne</button>
+      <button type="button" className="btn" style={{ marginTop: 8 }} onClick={() => changer([...liste, { de: liste.at(-1)?.a ?? 0, a: '', points: 0 }])}><Icone nom="ajouter" /> Ligne</button>
     </div>
   );
 }
@@ -97,10 +98,10 @@ export default function EditeurBareme({ critere, changer, lectureSeule, autresCr
             <div className="ligne" key={i} style={{ marginBottom: 6 }}>
               <input aria-label={`Niveau ${i + 1}`} value={n.libelle} onChange={(e) => maj({ niveaux: tous.map((x, j) => (j === i ? { ...x, libelle: e.target.value } : x)) })} style={{ flex: 2, minWidth: 140 }} />
               <input aria-label={`Points du niveau ${i + 1}`} type="number" step="any" value={n.points} onChange={(e) => maj({ niveaux: tous.map((x, j) => (j === i ? { ...x, points: nombre(e.target.value) } : x)) })} style={{ flex: 1, maxWidth: 110 }} />
-              <button type="button" className="btn discret danger" aria-label="Supprimer le niveau" onClick={() => maj({ niveaux: tous.filter((_, j) => j !== i) })}>✕</button>
+              <button type="button" className="btn discret danger" aria-label="Supprimer le niveau" onClick={() => maj({ niveaux: tous.filter((_, j) => j !== i) })}><Icone nom="fermer" /></button>
             </div>
           ))}
-          <button type="button" className="btn" onClick={() => { const t = b.niveaux || NIVEAUX_ECHELLE_DEFAUT; maj({ niveaux: [...t, { libelle: `Niveau ${t.length + 1}`, points: (t.at(-1)?.points ?? 0) + 1 }] }); }}>➕ Niveau</button>
+          <button type="button" className="btn" onClick={() => { const t = b.niveaux || NIVEAUX_ECHELLE_DEFAUT; maj({ niveaux: [...t, { libelle: `Niveau ${t.length + 1}`, points: (t.at(-1)?.points ?? 0) + 1 }] }); }}><Icone nom="ajouter" /> Niveau</button>
         </div>
       )}
       {numerique && (

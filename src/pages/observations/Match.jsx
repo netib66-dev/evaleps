@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { nomsCourts } from '../outils/ChoixEleves.jsx';
 import { estParAction } from '../../../lib/bareme.js';
+import Icone, { avecIcone } from '../../composants/Icone.jsx';
 
 const COULEURS = { A: '#1f4e78', B: '#b3261e' };
 
@@ -60,8 +61,8 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
               <span className="petit muet">{compo[eq].ids.length} joueur(s)</span>
               {critTirAdv && (
                 <select aria-label={`Gardien de l’équipe ${eq}`} value={compo[eq].gardien || ''} onChange={(e) => setCompo({ ...compo, [eq]: { ...compo[eq], gardien: e.target.value || null } })}>
-                  <option value="">🧤 Gardien : aucun</option>
-                  {compo[eq].ids.map((id) => <option key={id} value={id}>🧤 {noms[id]}</option>)}
+                  <option value="">Gardien : aucun</option>
+                  {compo[eq].ids.map((id) => <option key={id} value={id}>{noms[id]}</option>)}
                 </select>
               )}
             </div>
@@ -79,7 +80,7 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
             );
           })}
         </div>
-        <button type="button" className="btn principal-btn plein" style={{ minHeight: 56, fontSize: '1.1rem' }} disabled={!compo.A.ids.length || !compo.B.ids.length} onClick={() => setEquipes({ A: { ...compo.A, gardienChange: false }, B: { ...compo.B, gardienChange: false } })}>▶ Commencer le match</button>
+        <button type="button" className="btn principal-btn plein" style={{ minHeight: 56, fontSize: '1.1rem' }} disabled={!compo.A.ids.length || !compo.B.ids.length} onClick={() => setEquipes({ A: { ...compo.A, gardienChange: false }, B: { ...compo.B, gardienChange: false } })}><Icone nom="lecture" /> Commencer le match</button>
       </div>
     );
   }
@@ -104,7 +105,7 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
     if (gardienAdverse && estParAction(k) && Number(k.bareme?.points) > 0) {
       if (critTirAdv) await plus1(gardienAdverse, critTirAdv);
       if (critEncaisse && /^but/i.test(k.libelle)) await plus1(gardienAdverse, critEncaisse);
-      texte += ` (🧤 ${noms[gardienAdverse.id]})`;
+      texte += ` (gardien : ${noms[gardienAdverse.id]})`;
     }
     setAnnulables(faites);
     setDernier(texte);
@@ -124,13 +125,13 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
           {but && <div style={{ fontSize: '2.4rem', fontWeight: 900, lineHeight: 1.1 }} data-score>{total(ids, but)}</div>}
           {critTirAdv && (
             <select aria-label={`Gardien de ${equipes[eq].nom}`} value={equipes[eq].gardien || ''} onChange={(e) => changerGardien(eq, e.target.value)} style={{ marginTop: 4, width: '100%', fontWeight: 700, color: 'var(--texte, #1b2733)', background: '#fff' }}>
-              <option value="">🧤 Gardien : aucun</option>
-              {ids.map((id) => <option key={id} value={id}>🧤 {noms[id]}</option>)}
+              <option value="">Gardien : aucun</option>
+              {ids.map((id) => <option key={id} value={id}>{noms[id]}</option>)}
             </select>
           )}
           {critTitulaire && equipes[eq].gardien && (
             <div className="petit" style={{ marginTop: 4, opacity: 0.95 }} data-titulaire={eq}>
-              {equipes[eq].gardienChange ? 'Gardien changé : barème commun' : '🧤 Gardien tout le match (si pas de changement)'}
+              {avecIcone(equipes[eq].gardienChange ? 'Gardien changé : barème commun' : '🧤 Gardien tout le match (si pas de changement)')}
             </div>
           )}
         </div>
@@ -139,7 +140,7 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
           return (
             <button key={id} type="button" onClick={() => setJoueur(id)} data-joueur={id}
               style={{ minHeight: 64, borderRadius: 12, border: `3px solid ${COULEURS[eq]}`, background: joueur === id ? COULEURS[eq] : '#fff', color: joueur === id ? '#fff' : 'inherit', cursor: 'pointer', padding: '6px 10px', textAlign: 'left', opacity: grise(e) ? 0.5 : 1 }}>
-              <div style={{ fontWeight: 800, fontSize: '1.1rem' }}>{equipes[eq].gardien === id ? '🧤 ' : ''}{noms[id]}</div>
+              <div style={{ fontWeight: 800, fontSize: '1.1rem' }}>{equipes[eq].gardien === id ? <><Icone nom="gardien" /> </> : ''}{noms[id]}</div>
               <div className="ligne" style={{ gap: 4, marginTop: 4, flexWrap: 'wrap' }}>
                 {[...compteurs, ...[critTirAdv, critEncaisse].filter(Boolean)].map((k) => {
                   const v = Number(valeurDe(id, k.id)) || 0;
@@ -176,11 +177,11 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
     <div className="pile">
       <div className="ligne entre">
         <span className="petit muet">Touchez un joueur, puis l’action.{dernier ? <> Dernière : <strong>{dernier}</strong></> : null}
-          {annulables.length > 0 && <button type="button" className="btn petit" style={{ marginLeft: 8 }} onClick={annulerDerniere}>↩ Annuler la dernière action</button>}</span>
+          {annulables.length > 0 && <button type="button" className="btn petit" style={{ marginLeft: 8 }} onClick={annulerDerniere}><Icone nom="annuler" /> Annuler la dernière action</button>}</span>
         <button type="button" className="btn discret petit" onClick={() => { if (window.confirm('Changer la composition des équipes ? Les saisies déjà faites sont gardées.')) { setCompo(equipes); setEquipes(null); } }}>Modifier les équipes</button>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>{colonne('A')}{colonne('B')}</div>
-      {critJoue && <button type="button" className="btn plein" style={{ minHeight: 56, fontSize: '1.1rem', fontWeight: 800 }} onClick={() => setFin(true)}>🏁 Fin du match</button>}
+      {critJoue && <button type="button" className="btn plein" style={{ minHeight: 56, fontSize: '1.1rem', fontWeight: 800 }} onClick={() => setFin(true)}><Icone nom="fin" /> Fin du match</button>}
       {fin && (
         <div role="dialog" aria-label="Fin du match" onClick={() => setFin(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.45)', zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 12 }}>
           <div className="carte" onClick={(x) => x.stopPropagation()} style={{ width: 'min(520px, 100%)', margin: 0, display: 'grid', gap: 10 }}>
@@ -189,7 +190,7 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
             {['A', 'B'].map((eq) => (
               <button key={eq} type="button" data-gagnant={eq} onClick={() => terminer(eq)}
                 style={{ minHeight: 72, borderRadius: 14, border: 0, background: COULEURS[eq], color: '#fff', fontSize: '1.25rem', fontWeight: 800, cursor: 'pointer', outline: but && scoreDe(eq) > scoreDe(eq === 'A' ? 'B' : 'A') ? '4px solid #f5c518' : 'none' }}>
-                🏆 {equipes[eq].nom}
+                <Icone nom="score" /> {equipes[eq].nom}
               </button>
             ))}
             <button type="button" className="btn" style={{ minHeight: 56 }} data-gagnant="nul" onClick={() => terminer(null)}>Match nul</button>
@@ -203,7 +204,7 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
           style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.45)', zIndex: 300, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
           <div className="carte" onClick={(x) => x.stopPropagation()} style={{ width: 'min(640px, 100%)', margin: 0, display: 'grid', borderRadius: '18px 18px 0 0', paddingBottom: 'calc(16px + env(safe-area-inset-bottom))', marginBottom: 'var(--hauteur-onglets-bas, 0px)', borderTop: `10px solid ${COULEURS[equipeChoisie]}`, gap: 8 }}>
             <div className="ligne entre"><strong style={{ fontSize: '1.3rem' }}>{noms[choisi.id]} <span className="muet petit">· {equipes[equipeChoisie].nom}</span></strong>
-              <button type="button" className="btn discret" onClick={() => setJoueur(null)}>✕ Fermer</button></div>
+              <button type="button" className="btn discret" onClick={() => setJoueur(null)}><Icone nom="fermer" /> Fermer</button></div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
               {compteurs.map((k) => (
                 <button key={k.id} type="button" onClick={() => ajouter(k)} data-action={k.id}

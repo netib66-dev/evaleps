@@ -4,6 +4,7 @@ import { LIBELLES_ROLES } from '../../lib/droits.js';
 import Installer from '../composants/Installer.jsx';
 import MentionAuteur from '../composants/MentionAuteur.jsx';
 import EntreeEleve from './eleve/EntreeEleve.jsx';
+import Icone from '../composants/Icone.jsx';
 
 export default function Connexion() {
   const [email, setEmail] = useState('');
@@ -40,7 +41,7 @@ export default function Connexion() {
       </form>
       <Installer />
       <div className="carte pile" style={{ marginTop: 24 }}>
-        <strong>🏫 Utiliser avec mes vraies classes</strong>
+        <strong><Icone nom="etablissement" /> Utiliser avec mes vraies classes</strong>
         <span className="petit muet">Mode établissement : application vide, protégée par un code, séparée de la démonstration. Seulement après l’accord du chef d’établissement et l’avis du DPO.</span>
         <button type="button" className="btn plein" onClick={() => choisirMode('etablissement')} data-vers-etablissement>Passer au mode établissement</button>
       </div>

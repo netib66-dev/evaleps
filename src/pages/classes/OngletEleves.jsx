@@ -5,6 +5,7 @@ import { creer, modifier, supprimer, lister } from '../../../lib/accesDonnees.js
 import { normaliser } from '../../../lib/importCsv.js';
 import { LIBELLES_APTITUDE } from '../../outils/format.js';
 import Toast from '../../composants/Toast.jsx';
+import Icone from '../../composants/Icone.jsx';
 
 const VIDE = { nom: '', prenom: '', sexe: 'non_renseigne', aptitude: 'apte', idExterne: '' };
 
@@ -68,7 +69,7 @@ export default function OngletEleves({ classe, ecriture }) {
     <div>
       <div className="ligne" style={{ marginBottom: 10 }}>
         <input type="search" placeholder="Rechercher dans la classe…" aria-label="Rechercher dans la classe" value={recherche} onChange={(e) => setRecherche(e.target.value)} style={{ flex: 1, minWidth: 200 }} />
-        {ecriture && !ajout && <button type="button" className="btn principal-btn" onClick={() => setAjout(true)}>➕ Ajouter</button>}
+        {ecriture && !ajout && <button type="button" className="btn principal-btn" onClick={() => setAjout(true)}><Icone nom="ajouter" /> Ajouter</button>}
       </div>
       <p className="muet petit">{eleves.filter((e) => e.actif !== false).length} élèves actifs · <label><input type="checkbox" checked={inactifs} onChange={(e) => setInactifs(e.target.checked)} style={{ width: 18, height: 18, verticalAlign: 'middle' }} /> afficher les désactivés</label></p>
       {erreur && <div className="message erreur">{erreur}</div>}
@@ -101,7 +102,7 @@ export default function OngletEleves({ classe, ecriture }) {
                   {e.aptitude !== 'apte' && <> <span className={`badge ${e.aptitude === 'inapte' ? 'rouge' : 'orange'}`}>{LIBELLES_APTITUDE[e.aptitude]}</span></>}
                   {e.actif === false && <> <span className="badge">Désactivé</span></>}
                 </Link>
-                {ecriture && <button type="button" className="btn discret" aria-label={`Modifier ${e.nom} ${e.prenom}`} onClick={() => setEdition(e.id)}>✏️</button>}
+                {ecriture && <button type="button" className="btn discret" aria-label={`Modifier ${e.nom} ${e.prenom}`} onClick={() => setEdition(e.id)}><Icone nom="modifier" /></button>}
               </div>
             )}
           </li>

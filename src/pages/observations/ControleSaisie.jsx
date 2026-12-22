@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import ChampTemps from '../../composants/ChampTemps.jsx';
 import { ChronoIndividuel } from './Chronos.jsx';
+import Icone, { avecIcone } from '../../composants/Icone.jsx';
 
 const COULEURS_NIVEAUX = ['#fdecea', '#ffe3c2', '#fff6cc', '#d8f0df', '#a8dcb9'];
 const CLE_COMMENTAIRES = 'evaleps:commentairesRapides';
@@ -48,7 +49,7 @@ function ZoneTexte({ valeur, changer, label }) {
       <textarea aria-label={label} value={texte} onChange={(e) => setTexte(e.target.value)} onBlur={() => enregistrer(texte)} />
       <div className="ligne" style={{ marginTop: 6, gap: 6 }}>
         {rapides.map((c) => <button key={c} type="button" className="btn" style={{ minHeight: 44, fontWeight: 600 }} onClick={() => ajouter(c)}>{c}</button>)}
-        <button type="button" className="btn discret petit" onClick={() => setEdition(!edition)}>✏️ Modifier la liste</button>
+        <button type="button" className="btn discret petit" onClick={() => setEdition(!edition)}><Icone nom="modifier" /> Modifier la liste</button>
       </div>
       {edition && (
         <label className="champ" style={{ marginTop: 8 }}><span>Commentaires rapides (un par ligne)</span>
@@ -92,7 +93,7 @@ export default function ControleSaisie({ critere, valeur, changer, cleChrono, co
       return (
         <button type="button" role="switch" aria-checked={oui} aria-label={label} onClick={() => changer(!oui)}
           className={`btn ${oui ? 'vert' : ''} ${compact ? '' : 'plein'}`} style={{ minHeight: 56, fontSize: '1.1rem', minWidth: 120 }}>
-          {oui ? '✓ Oui' : valeur === false || valeur === 'false' ? '✗ Non' : 'Non saisi'}
+          {avecIcone(oui ? '✓ Oui' : valeur === false || valeur === 'false' ? '✗ Non' : 'Non saisi')}
         </button>
       );
     }

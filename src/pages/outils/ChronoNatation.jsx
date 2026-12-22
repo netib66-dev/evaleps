@@ -4,6 +4,7 @@ import { useEcranAllume } from '../../outils/useEcranAllume.js';
 import { bip, preparerSon, vibrer } from '../../outils/bip.js';
 import ChoixEleves, { nomsCourts } from './ChoixEleves.jsx';
 import ReportNatation from './ReportNatation.jsx';
+import Icone, { avecIcone } from '../../composants/Icone.jsx';
 
 const CLE = 'evaleps:outil:natation:v1';
 const NB_LIGNES = 6;
@@ -57,8 +58,8 @@ export default function ChronoNatation() {
       <div className="carte ligne entre" style={{ position: 'sticky', top: 0, zIndex: 5, flexWrap: 'wrap', gap: 8 }}>
         <span style={{ fontSize: '2.6rem', fontWeight: 800, fontVariantNumeric: 'tabular-nums' }} data-chrono-natation>{formatTemps(ecoule)}</span>
         <span className="ligne" style={{ gap: 8, flexWrap: 'wrap' }}>
-          {enCours ? <button type="button" className="btn danger" onClick={arreter}>■ Arrêter</button>
-            : <button type="button" className="btn principal-btn" onClick={demarrer} disabled={!c.lignes.some((l) => l.nom)}>{ecoule ? '▶ Reprendre' : '▶ Départ'}</button>}
+          {enCours ? <button type="button" className="btn danger" onClick={arreter}><Icone nom="stop" /> Arrêter</button>
+            : <button type="button" className="btn principal-btn" onClick={demarrer} disabled={!c.lignes.some((l) => l.nom)}>{avecIcone(ecoule ? '▶ Reprendre' : '▶ Départ')}</button>}
           {!enCours && ecoule > 0 && <button type="button" className="btn" onClick={nouvelleCourse}>Nouvelle course (garder les résultats)</button>}
         </span>
       </div>
@@ -107,8 +108,8 @@ export default function ChronoNatation() {
                     {e.restant !== null ? <>reste {formatTemps(e.restant, { dixiemes: false })}</> : e.termine ? <strong>Arrivée : {formatTemps(e.temps)}</strong> : null}
                     {e.termine && e.vitesse ? <> · {km(e.vitesse)}</> : null}
                   </span>
-                  {!e.termine && <button type="button" className="btn" disabled={!enCours} onClick={() => majLigne(i, () => ({ arrivee: ecoule }))}>🏁 Arrivée</button>}
-                  {(e.longueurs > 0 || l.arrivee) && <button type="button" className="btn discret" aria-label={`Annuler ligne ${l.numero}`} onClick={() => majLigne(i, (x) => (x.arrivee ? { arrivee: null } : { passages: x.passages.slice(0, -1) }))}>↩</button>}
+                  {!e.termine && <button type="button" className="btn" disabled={!enCours} onClick={() => majLigne(i, () => ({ arrivee: ecoule }))}><Icone nom="fin" /> Arrivée</button>}
+                  {(e.longueurs > 0 || l.arrivee) && <button type="button" className="btn discret" aria-label={`Annuler ligne ${l.numero}`} onClick={() => majLigne(i, (x) => (x.arrivee ? { arrivee: null } : { passages: x.passages.slice(0, -1) }))}><Icone nom="annuler" /></button>}
                 </div>
               )}
             </div>
@@ -123,7 +124,7 @@ export default function ChronoNatation() {
           </div>
           <div className="scroll"><table data-resultats-natation>
             <thead><tr><th>Nageur</th><th>Ligne</th><th>Contrat</th><th>Longueurs</th><th>Distance</th><th>Temps</th><th>Vitesse</th><th /></tr></thead>
-            <tbody>{c.historique.map((r, k) => <tr key={k}><td>{r.nom}</td><td>{r.ligne}</td><td>{r.contrat ? `${r.contrat} min` : 'libre'}</td><td>{r.longueurs}</td><td>{r.distance} m</td><td>{formatTemps(r.temps)}</td><td>{r.vitesse ? km(r.vitesse) : '—'}</td><td>{r.reporte?.length ? '✓ reporté' : ''}</td></tr>)}</tbody>
+            <tbody>{c.historique.map((r, k) => <tr key={k}><td>{r.nom}</td><td>{r.ligne}</td><td>{r.contrat ? `${r.contrat} min` : 'libre'}</td><td>{r.longueurs}</td><td>{r.distance} m</td><td>{formatTemps(r.temps)}</td><td>{r.vitesse ? km(r.vitesse) : '—'}</td><td>{avecIcone(r.reporte?.length ? '✓ reporté' : '')}</td></tr>)}</tbody>
           </table></div>
           <p className="petit muet" style={{ margin: '6px 0 0' }}>Gardés le temps de la séance sur cet appareil (rien n’est envoyé). </p>
           <hr style={{ border: 0, borderTop: '1px solid var(--bord)', margin: '12px 0' }} />

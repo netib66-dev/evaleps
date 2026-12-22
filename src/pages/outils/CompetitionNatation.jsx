@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { formatTemps, classer } from '../../../lib/outils.js';
 import { useEcranAllume } from '../../outils/useEcranAllume.js';
 import { bip, preparerSon, vibrer } from '../../outils/bip.js';
+import Icone, { avecIcone } from '../../composants/Icone.jsx';
 
 const CLE = 'evaleps:outil:competition:v2';
 const NB = 6;
@@ -53,10 +54,10 @@ export default function CompetitionNatation() {
           <span style={{ fontSize: '2.6rem', fontWeight: 800, fontVariantNumeric: 'tabular-nums' }} data-chrono-competition>{formatTemps(ecoule)}</span>
         </span>
         <span className="ligne" style={{ gap: 8, flexWrap: 'wrap' }}>
-          {pret && <button type="button" className="btn principal-btn" style={{ minHeight: 64, fontSize: '1.2rem' }} onClick={depart}>🔔 Départ</button>}
+          {pret && <button type="button" className="btn principal-btn" style={{ minHeight: 64, fontSize: '1.2rem' }} onClick={depart}><Icone nom="depart" /> Départ</button>}
           {!pret && c.arrivees.every((a) => a === null) && <button type="button" className="btn" onClick={() => setC((x) => ({ ...x, depart: null, fin: null }))}>Faux départ (annuler)</button>}
-          {enCours && <button type="button" className="btn danger" onClick={() => setC((x) => ({ ...x, fin: Date.now() }))}>■ Fin de la course</button>}
-          {!pret && <button type="button" className="btn principal-btn" disabled={c.arrivees.every((a) => a === null)} onClick={valider}>✓ Valider la série</button>}
+          {enCours && <button type="button" className="btn danger" onClick={() => setC((x) => ({ ...x, fin: Date.now() }))}><Icone nom="stop" /> Fin de la course</button>}
+          {!pret && <button type="button" className="btn principal-btn" disabled={c.arrivees.every((a) => a === null)} onClick={valider}><Icone nom="valider" /> Valider la série</button>}
         </span>
       </div>
 
@@ -70,11 +71,11 @@ export default function CompetitionNatation() {
                 style={{ minHeight: 120, borderRadius: 16, border: 0, background: arrivee ? '#fff' : COULEURS[i], color: arrivee ? COULEURS[i] : '#fff', outline: arrivee ? `4px solid ${COULEURS[i]}` : 'none', outlineOffset: -4, cursor: enCours && !arrivee ? 'pointer' : 'default', opacity: !enCours && !arrivee ? 0.55 : 1, boxShadow: '0 3px 0 rgba(0,0,0,.2)', touchAction: 'manipulation' }}>
                 <div style={{ fontSize: '1.4rem', fontWeight: 800 }}>Ligne {i + 1}</div>
                 <div style={{ fontSize: '2rem', fontWeight: 900, fontVariantNumeric: 'tabular-nums' }} data-temps-ligne>
-                  {arrivee ? `${MEDAILLES[place] || ''} ${formatTemps(t)}` : enCours ? '■ Stop' : '—'}
+                  {arrivee ? `${MEDAILLES[place] || ''} ${formatTemps(t)}` : enCours ? avecIcone('■ Stop') : '—'}
                 </div>
                 {arrivee && <div style={{ fontWeight: 700 }}>{place === 1 ? '1er' : `${place}e`}</div>}
               </button>
-              {arrivee && <button type="button" className="btn" aria-label={`Annuler l’arrivée de la ligne ${i + 1}`} onClick={() => annuler(i)} style={{ minHeight: 120 }}>↩</button>}
+              {arrivee && <button type="button" className="btn" aria-label={`Annuler l’arrivée de la ligne ${i + 1}`} onClick={() => annuler(i)} style={{ minHeight: 120 }}><Icone nom="annuler" /></button>}
             </div>
           );
         })}
@@ -83,7 +84,7 @@ export default function CompetitionNatation() {
       {liste.length > 0 && (
         <div className="carte" data-classement>
           <div className="ligne entre"><strong>Classement de toutes les séries</strong>
-            <button type="button" className="btn discret petit" onClick={copier}>{copie ? '✓ Copié' : '📋 Copier'}</button>
+            <button type="button" className="btn discret petit" onClick={copier}>{avecIcone(copie ? '✓ Copié' : '📋 Copier')}</button>
           </div>
           <div className="scroll"><table>
             <thead><tr><th>Place</th><th>Série</th><th>Ligne</th><th>Temps</th><th>Écart</th></tr></thead>
@@ -96,7 +97,7 @@ export default function CompetitionNatation() {
       {c.resultats.length > 0 && pret && (
         <button type="button" className="btn discret" onClick={() => { if (window.confirm('Effacer toutes les séries et le classement ?')) setC(vide()); }}>Effacer la compétition</button>
       )}
-      <p className="petit muet" style={{ margin: 0 }}>🔔 Départ lance les 6 chronos ensemble ; chaque bouton « Ligne » arrête celui de sa ligne à l’arrivée du nageur. ↩ annule une arrivée touchée par erreur. Classement au dixième (ex aequo possibles), gardé le temps de la séance sur cet appareil.</p>
+      <p className="petit muet" style={{ margin: 0 }}><Icone nom="depart" /> Départ lance les 6 chronos ensemble ; chaque bouton « Ligne » arrête celui de sa ligne à l’arrivée du nageur. <Icone nom="annuler" /> annule une arrivée touchée par erreur. Classement au dixième (ex aequo possibles), gardé le temps de la séance sur cet appareil.</p>
     </div>
   );
 }

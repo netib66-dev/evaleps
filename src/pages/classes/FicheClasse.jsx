@@ -8,6 +8,7 @@ import OngletGroupes from './OngletGroupes.jsx';
 import OngletAppel from './OngletAppel.jsx';
 import OngletHistorique from './OngletHistorique.jsx';
 import Partage from './Partage.jsx';
+import Icone from '../../composants/Icone.jsx';
 
 const LIBELLES_ACCES = { proprietaire: 'Ma classe', modification: 'Partagée (modification)', lecture: 'Partagée (lecture seule)' };
 
@@ -43,7 +44,7 @@ export default function FicheClasse() {
           <div className="muet">{classe.niveau} · {classe.anneeScolaire} · <span className="badge">{LIBELLES_ACCES[accesClasse(u, classe)]}</span> {classe.archivee && <span className="badge orange">Archivée (lecture seule)</span>}</div>
         </div>
         <div className="ligne">
-          {ecriture && <Link className="btn" to={`/import?classe=${classe.id}`}>📥 Importer</Link>}
+          {ecriture && <Link className="btn" to={`/import?classe=${classe.id}`}><Icone nom="importer" /> Importer</Link>}
           {proprietaire && (
             <button type="button" className="btn discret" onClick={() => executer(() => modifier('Classe', classe.id, { archivee: !classe.archivee }))}>
               {classe.archivee ? 'Désarchiver' : 'Archiver'}

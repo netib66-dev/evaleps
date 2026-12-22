@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { formatTemps } from '../../../lib/outils.js';
 import { useEcranAllume } from '../../outils/useEcranAllume.js';
 import { bip, preparerSon, vibrer } from '../../outils/bip.js';
+import Icone, { avecIcone } from '../../composants/Icone.jsx';
 
 const CLE = 'evaleps:outil:sixchronos:v1';
 export const NB_MAX = 12;
@@ -20,7 +21,7 @@ function ChoixNombre({ enCours, choisir, reprendre }) {
           <button key={i} type="button" className="btn" data-nombre={i + 1} style={{ minHeight: 60, fontSize: '1.3rem', fontWeight: 800, borderTop: `5px solid ${COULEURS[i]}` }} onClick={() => choisir(i + 1)}>{i + 1}</button>
         ))}
       </div>
-      {enCours && <button type="button" className="btn principal-btn" onClick={reprendre}>↻ Reprendre les {enCours.length} chronos en cours</button>}
+      {enCours && <button type="button" className="btn principal-btn" onClick={reprendre}><Icone nom="reprendre" /> Reprendre les {enCours.length} chronos en cours</button>}
     </div>
   );
 }
@@ -84,10 +85,10 @@ function Chronos({ chronos, setChronos, changer }) {
   return (
     <div className="pile">
       <div className="ligne" style={plein ? { gap: 6, display: 'grid', gridAutoFlow: 'column', gridAutoColumns: 'max-content', overflowX: 'auto', fontSize: '0.9rem', whiteSpace: 'nowrap' } : { gap: 8, flexWrap: 'wrap' }}>
-        <button type="button" className="btn principal-btn" onClick={() => { bip({ frequence: 1200, duree: 0.3 }); tous(lancer); }}>▶ Tout démarrer</button>
-        <button type="button" className="btn danger" disabled={!actifs} onClick={() => tous(stopper)}>■ Tout arrêter</button>
-        <button type="button" className="btn" disabled={actifs} onClick={() => { if (window.confirm(`Remettre les ${chronos.length} chronos à zéro ?`)) setChronos((l) => l.map((c) => ({ ...c, depart: null, cumul: 0, tours: [] }))); }}>↺ Tout à zéro</button>
-        <button type="button" className="btn discret" disabled={actifs} onClick={() => { if (!utilises(chronos) || window.confirm('Changer le nombre de chronos ? Les temps affichés seront effacés.')) { try { sessionStorage.removeItem(CLE); } catch { /* sans stockage */ } changer(); } }}>🔢 Changer le nombre ({chronos.length})</button>
+        <button type="button" className="btn principal-btn" onClick={() => { bip({ frequence: 1200, duree: 0.3 }); tous(lancer); }}><Icone nom="lecture" /> Tout démarrer</button>
+        <button type="button" className="btn danger" disabled={!actifs} onClick={() => tous(stopper)}><Icone nom="stop" /> Tout arrêter</button>
+        <button type="button" className="btn" disabled={actifs} onClick={() => { if (window.confirm(`Remettre les ${chronos.length} chronos à zéro ?`)) setChronos((l) => l.map((c) => ({ ...c, depart: null, cumul: 0, tours: [] }))); }}><Icone nom="zero" /> Tout à zéro</button>
+        <button type="button" className="btn discret" disabled={actifs} onClick={() => { if (!utilises(chronos) || window.confirm('Changer le nombre de chronos ? Les temps affichés seront effacés.')) { try { sessionStorage.removeItem(CLE); } catch { /* sans stockage */ } changer(); } }}><Icone nom="nombre" /> Changer le nombre ({chronos.length})</button>
       </div>
       <div ref={grille} className="grille" data-plein-ecran={plein ? 'oui' : 'non'} style={plein ? { gridTemplateColumns: `repeat(${colonnes}, 1fr)`, gridTemplateRows: `repeat(${rangees}, 1fr)`, gap: 10, height: hauteur || undefined } : { gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 10 }}>
         {chronos.map((c, i) => {
@@ -98,9 +99,9 @@ function Chronos({ chronos, setChronos, changer }) {
               <input aria-label={`Nom du chrono ${i + 1}`} value={c.nom} onChange={(e) => maj(i, () => ({ nom: e.target.value }))} style={{ fontWeight: 700, ...(plein ? { padding: serre ? '1px 6px' : '4px 8px', minHeight: 0, fontSize: serre ? '0.8rem' : etroit ? '0.85rem' : undefined, flexShrink: 0 } : {}) }} />
               <div style={{ fontSize: `${taillePolice}rem`, lineHeight: 1.05, fontWeight: 800, textAlign: 'center', fontVariantNumeric: 'tabular-nums', color: enCours ? COULEURS[i % COULEURS.length] : undefined }} data-temps>{formatTemps(t)}</div>
               <div className={plein ? undefined : 'ligne'} style={plein ? { flex: 1, minHeight: 70, display: 'grid', gridTemplateColumns: etroit ? '1fr 1fr' : '2fr 1fr', gridTemplateRows: etroit ? '2fr 1fr' : '1fr 1fr', gap: 6 } : { gap: 6 }}>
-                <button type="button" className={`btn ${enCours ? 'danger' : 'principal-btn'}`} style={{ flex: 2, gridRow: plein && !etroit ? '1 / span 2' : undefined, gridColumn: etroit ? '1 / span 2' : undefined, minHeight: plein ? 0 : 64, whiteSpace: 'nowrap', fontSize: plein ? `${Math.max(1.2, taillePolice * 0.42)}rem` : '1.1rem', fontWeight: 800 }} onClick={() => basculer(i)}>{enCours ? '■ Stop' : t ? '▶ Reprendre' : '▶ Départ'}</button>
-                <button type="button" className="btn" style={{ flex: 1, minHeight: plein ? 0 : 64, padding: plein ? 2 : undefined, whiteSpace: 'nowrap', fontSize: plein ? `${Math.max(0.95, taillePolice * 0.26)}rem` : undefined, fontWeight: 700 }} disabled={!enCours} onClick={() => { vibrer(30); maj(i, (x, n) => ({ tours: [...x.tours, temps(x, n)] })); }}>⏱ Tour</button>
-                <button type="button" className="btn discret" style={{ minHeight: plein ? 0 : 64, padding: plein ? 2 : undefined, fontSize: plein ? '1.4rem' : undefined }} disabled={enCours || (!t && !c.tours.length)} aria-label={`Remettre le chrono ${i + 1} à zéro`} onClick={() => maj(i, () => ({ cumul: 0, tours: [] }))}>↺</button>
+                <button type="button" className={`btn ${enCours ? 'danger' : 'principal-btn'}`} style={{ flex: 2, gridRow: plein && !etroit ? '1 / span 2' : undefined, gridColumn: etroit ? '1 / span 2' : undefined, minHeight: plein ? 0 : 64, whiteSpace: 'nowrap', fontSize: plein ? `${Math.max(1.2, taillePolice * 0.42)}rem` : '1.1rem', fontWeight: 800 }} onClick={() => basculer(i)}>{avecIcone(enCours ? '■ Stop' : t ? '▶ Reprendre' : '▶ Départ')}</button>
+                <button type="button" className="btn" style={{ flex: 1, minHeight: plein ? 0 : 64, padding: plein ? 2 : undefined, whiteSpace: 'nowrap', fontSize: plein ? `${Math.max(0.95, taillePolice * 0.26)}rem` : undefined, fontWeight: 700 }} disabled={!enCours} onClick={() => { vibrer(30); maj(i, (x, n) => ({ tours: [...x.tours, temps(x, n)] })); }}><Icone nom="chrono" /> Tour</button>
+                <button type="button" className="btn discret" style={{ minHeight: plein ? 0 : 64, padding: plein ? 2 : undefined, fontSize: plein ? '1.4rem' : undefined }} disabled={enCours || (!t && !c.tours.length)} aria-label={`Remettre le chrono ${i + 1} à zéro`} onClick={() => maj(i, () => ({ cumul: 0, tours: [] }))}><Icone nom="zero" /></button>
               </div>
               {c.tours.length > 0 && (
                 <ol className="petit" start={plein ? Math.max(1, c.tours.length - (serre ? 0 : 1)) : undefined} style={{ margin: 0, paddingLeft: 22, maxHeight: plein ? (serre ? 20 : 44) : 110, overflow: 'auto', flexShrink: 0 }}>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as modeEleve from '../../../lib/modeEleve.js';
 import * as sd from '../../../lib/synchroDirect.js';
 import { importerSaisiesEleves, exclureTablette } from '../../../lib/serviceResultats.js';
+import Icone from '../../composants/Icone.jsx';
 
 const INTERVALLE = 4000;
 
@@ -82,12 +83,12 @@ export default function PanneauDirect({ ev, eleves, observations, nom, fermee })
 
   return (
     <section className="carte pile" data-direct>
-      <h2 style={{ marginTop: 0 }}>📶 En direct (wifi)</h2>
+      <h2 style={{ marginTop: 0 }}><Icone nom="wifi" /> En direct (wifi)</h2>
       <p className="petit muet" style={{ margin: 0 }}>Les saisies des tablettes arrivent toutes seules et sont intégrées au fur et à mesure. Le serveur ne reçoit aucun nom, seulement des identifiants.</p>
       {erreur && <div className="message erreur">{erreur} — nouvel essai dans quelques secondes.</div>}
       {recues > 0 && <div className="message ok" role="status">{recues} saisie{recues > 1 ? 's' : ''} intégrée{recues > 1 ? 's' : ''} depuis l’ouverture de cette page.</div>}
       {doubles.map((d) => (
-        <div key={d.observateur} className="message alerte">⚠ {nom(d.observateur)} a été choisi sur {d.tablettes.length} tablettes. Vérifiez et excluez la mauvaise.</div>
+        <div key={d.observateur} className="message alerte"><Icone nom="alerte" /> {nom(d.observateur)} a été choisi sur {d.tablettes.length} tablettes. Vérifiez et excluez la mauvaise.</div>
       ))}
       {lecture && tablettes.length === 0 && <div className="vide">Aucune tablette connectée pour l’instant. Faites scanner le QR code de séance.</div>}
       {tablettes.length > 0 && (

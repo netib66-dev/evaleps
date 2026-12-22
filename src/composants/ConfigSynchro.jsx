@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import * as sd from '../../lib/synchroDirect.js';
 import scriptSql from '../../docs/supabase.sql?raw';
+import Icone from './Icone.jsx';
 
 /** « Mon compte » : connexion au serveur Supabase pour la synchronisation wifi des séances en mode élève. */
 export default function ConfigSynchro() {
@@ -27,7 +28,7 @@ export default function ConfigSynchro() {
 
   return (
     <details className="carte" open={!existante}>
-      <summary style={{ cursor: 'pointer', minHeight: 40, fontWeight: 700 }}>📶 Synchronisation wifi (Supabase) {existante && <span className="badge vert" style={{ marginLeft: 6 }}>Active</span>}</summary>
+      <summary style={{ cursor: 'pointer', minHeight: 40, fontWeight: 700 }}><Icone nom="wifi" /> Synchronisation wifi (Supabase) {existante && <span className="badge vert" style={{ marginLeft: 6 }}>Active</span>}</summary>
       <div className="pile" style={{ marginTop: 10 }}>
         <p className="petit muet" style={{ margin: 0 }}>Les saisies des tablettes élèves remontent en direct. Le serveur ne reçoit aucun nom d’élève, seulement des identifiants et des valeurs.</p>
         <ol className="petit" style={{ paddingLeft: 20, margin: 0 }}>

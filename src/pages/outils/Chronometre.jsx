@@ -3,6 +3,7 @@ import { formatTemps } from '../../../lib/outils.js';
 import { useEcranAllume } from '../../outils/useEcranAllume.js';
 import { bip, preparerSon, vibrer } from '../../outils/bip.js';
 import ChoixEleves, { nomsCourts } from './ChoixEleves.jsx';
+import Icone, { avecIcone } from '../../composants/Icone.jsx';
 
 const CLE = 'evaleps:outil:chrono:v1';
 const lire = () => { try { return JSON.parse(sessionStorage.getItem(CLE)); } catch { return null; } };
@@ -46,15 +47,15 @@ export default function Chronometre() {
       <div className="carte ligne entre" style={{ position: 'sticky', top: 0, zIndex: 5, flexWrap: 'wrap', gap: 8 }}>
         <span style={{ fontSize: '2.6rem', fontWeight: 800, fontVariantNumeric: 'tabular-nums' }} data-chrono>{formatTemps(ecoule)}</span>
         <span className="ligne" style={{ gap: 8 }}>
-          {enCours ? <button type="button" className="btn danger" onClick={arreter}>■ Arrêter</button>
-            : <button type="button" className="btn principal-btn" onClick={demarrer}>{ecoule ? '▶ Reprendre' : '▶ Départ'}</button>}
+          {enCours ? <button type="button" className="btn danger" onClick={arreter}><Icone nom="stop" /> Arrêter</button>
+            : <button type="button" className="btn principal-btn" onClick={demarrer}>{avecIcone(ecoule ? '▶ Reprendre' : '▶ Départ')}</button>}
           {!enCours && <button type="button" className="btn" onClick={() => { if (window.confirm('Effacer le chronomètre et les coureurs ?')) setC(vide); }}>Remettre à zéro</button>}
         </span>
       </div>
       <label className="ligne petit" style={{ gap: 8 }}>Longueur du tour (m), pour la vitesse :
         <input inputMode="decimal" value={c.longueur} onChange={(e) => setC((x) => ({ ...x, longueur: e.target.value }))} style={{ width: 90 }} placeholder="ex. 200" />
       </label>
-      <p className="petit muet" style={{ margin: 0 }}>Touchez le coureur à chaque passage. ↩ annule son dernier passage.</p>
+      <p className="petit muet" style={{ margin: 0 }}>Touchez le coureur à chaque passage. <Icone nom="annuler" /> annule son dernier passage.</p>
       <div className="grille" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 8 }}>
         {c.coureurs.map((r) => {
           const n = r.passages.length;
@@ -67,7 +68,7 @@ export default function Chronometre() {
                 <span className="petit">{n} tour{n > 1 ? 's' : ''}{n ? ` · ${formatTemps(r.passages[n - 1])}` : ''}</span>
                 {dernier !== null && <span className="petit muet">dernier : {formatTemps(dernier)}{vitesse ? ` · ${vitesse.toFixed(1).replace('.', ',')} km/h` : ''}</span>}
               </button>
-              {n > 0 && <button type="button" className="btn discret petit" aria-label={`Annuler le dernier passage de ${r.nom}`} style={{ position: 'absolute', top: 2, right: 2, minHeight: 32, padding: '0 8px' }} onClick={() => annulerPassage(r.id)}>↩</button>}
+              {n > 0 && <button type="button" className="btn discret petit" aria-label={`Annuler le dernier passage de ${r.nom}`} style={{ position: 'absolute', top: 2, right: 2, minHeight: 32, padding: '0 8px' }} onClick={() => annulerPassage(r.id)}><Icone nom="annuler" /></button>}
             </div>
           );
         })}

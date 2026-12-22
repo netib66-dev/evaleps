@@ -9,6 +9,7 @@ import { classeNiveau, note as fNote, LIBELLES_STATUT, COULEUR_STATUT } from '..
 import { Histogramme } from '../../composants/Graphiques.jsx';
 import Onglets from '../../composants/Onglets.jsx';
 import Toast from '../../composants/Toast.jsx';
+import Icone from '../../composants/Icone.jsx';
 
 function Ajustement({ resultat, noteMax, executer, afficher, fermer }) {
   const [n, setN] = useState(resultat?.note ?? '');
@@ -124,22 +125,22 @@ export default function BilanEvaluation() {
       <p className="muet">{classe?.nom} · {ev.copieCriteres?.activite?.nom} · notes sur {ev.noteMax}, arrondi {String(ev.pasArrondi).replace('.', ',')}</p>
       {erreur && <div className="message erreur">{erreur}</div>}
       {ev.statut === 'cloturee'
-        ? <div className="message ok" data-statut-notes>✓ Notes finales : calculées à la clôture de l’évaluation.</div>
-        : <div className="message info" data-statut-notes>⏳ Notes provisoires : les observations s’actualisent à chaque saisie et à chaque match ; la note finale sera calculée à la clôture (■ Clôturer sur la fiche de l’évaluation).</div>}
+        ? <div className="message ok" data-statut-notes><Icone nom="valider" /> Notes finales : calculées à la clôture de l’évaluation.</div>
+        : <div className="message info" data-statut-notes><Icone nom="attente" /> Notes provisoires : les observations s’actualisent à chaque saisie et à chaque match ; la note finale sera calculée à la clôture (<Icone nom="stop" /> Clôturer sur la fiche de l’évaluation).</div>}
 
       {ecriture && (
         <div className="ligne" style={{ marginBottom: 10 }}>
-          <button type="button" className="btn" disabled={enCours} onClick={() => executer(async () => { await recalculerEvaluation(ev.id); afficher('Notes recalculées'); })}>↻ Recalculer</button>
-          {ev.statut === 'cloturee' && !verrouillees && <button type="button" className="btn orange" onClick={() => window.confirm('Verrouiller toutes les notes ? Elles ne seront plus recalculées.') && executer(async () => { await verrouillerNotes(ev.id, true); afficher('Notes verrouillées'); })}>🔒 Verrouiller les notes</button>}
-          {verrouillees && <button type="button" className="btn discret" onClick={() => window.confirm('Déverrouiller les notes ? Elles seront recalculées (ajustements manuels perdus).') && executer(async () => { await verrouillerNotes(ev.id, false); await recalculerEvaluation(ev.id); afficher('Notes déverrouillées'); })}>🔓 Déverrouiller</button>}
+          <button type="button" className="btn" disabled={enCours} onClick={() => executer(async () => { await recalculerEvaluation(ev.id); afficher('Notes recalculées'); })}><Icone nom="reprendre" /> Recalculer</button>
+          {ev.statut === 'cloturee' && !verrouillees && <button type="button" className="btn orange" onClick={() => window.confirm('Verrouiller toutes les notes ? Elles ne seront plus recalculées.') && executer(async () => { await verrouillerNotes(ev.id, true); afficher('Notes verrouillées'); })}><Icone nom="verrou" /> Verrouiller les notes</button>}
+          {verrouillees && <button type="button" className="btn discret" onClick={() => window.confirm('Déverrouiller les notes ? Elles seront recalculées (ajustements manuels perdus).') && executer(async () => { await verrouillerNotes(ev.id, false); await recalculerEvaluation(ev.id); afficher('Notes déverrouillées'); })}><Icone nom="deverrou" /> Déverrouiller</button>}
           {ev.statut !== 'cloturee' && <span className="muet petit">Le verrouillage est proposé à la clôture.</span>}
         </div>
       )}
       {exportable && (
         <div className="ligne" style={{ marginBottom: 10 }}>
-          <button type="button" className="btn" onClick={() => executer(() => pdfIndividuels(donneesExport))}>📄 PDF individuels</button>
-          <button type="button" className="btn" onClick={() => executer(() => pdfSynthese(donneesExport))}>📄 PDF de synthèse</button>
-          <button type="button" className="btn" onClick={() => executer(() => exporterExcel(donneesExport))}>📊 Excel</button>
+          <button type="button" className="btn" onClick={() => executer(() => pdfIndividuels(donneesExport))}><Icone nom="pdf" /> PDF individuels</button>
+          <button type="button" className="btn" onClick={() => executer(() => pdfSynthese(donneesExport))}><Icone nom="pdf" /> PDF de synthèse</button>
+          <button type="button" className="btn" onClick={() => executer(() => exporterExcel(donneesExport))}><Icone nom="bilans" /> Excel</button>
         </div>
       )}
 
@@ -161,7 +162,7 @@ export default function BilanEvaluation() {
                   <tr key={e.id}>
                     <td><Link to={`/eleves/${e.id}`}>{e.nom} {e.prenom}</Link></td>
                     {competences.map((c) => { const s = r?.scoresCompetences?.[c.id]; return <td key={c.id} className={classeNiveau(s?.niveau)}>{s?.niveau || '—'}{s ? <span className="muet petit"> ({String(s.pourcentage).replace('.', ',')} %)</span> : ''}</td>; })}
-                    <td><strong>{r ? fNote(r.note, ev.noteMax) : '—'}</strong>{r?.verrouille && ' 🔒'}{r?.ajusteManuellement && <div className="petit muet">ajustée : {r.motifAjustement}</div>}{r?.motif && !r.ajusteManuellement && <div className="petit muet">{r.motif}</div>}</td>
+                    <td><strong>{r ? fNote(r.note, ev.noteMax) : '—'}</strong>{r?.verrouille && <> <Icone nom="verrou" /></>}{r?.ajusteManuellement && <div className="petit muet">ajustée : {r.motifAjustement}</div>}{r?.motif && !r.ajusteManuellement && <div className="petit muet">{r.motif}</div>}</td>
                     {ecriture && <td>{r && <button type="button" className="btn discret" onClick={() => { setAjuste(r.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Ajuster</button>}</td>}
                   </tr>
                 ))}
@@ -175,7 +176,7 @@ export default function BilanEvaluation() {
             </select>
             {lignes.map(({ e, r }) => (
               <div key={e.id} className="carte">
-                <div className="ligne entre"><Link to={`/eleves/${e.id}`}><strong>{e.nom} {e.prenom}</strong></Link><strong>{r ? fNote(r.note, ev.noteMax) : '—'}{r?.verrouille && ' 🔒'}</strong></div>
+                <div className="ligne entre"><Link to={`/eleves/${e.id}`}><strong>{e.nom} {e.prenom}</strong></Link><strong>{r ? fNote(r.note, ev.noteMax) : '—'}{r?.verrouille && <> <Icone nom="verrou" /></>}</strong></div>
                 <div className="ligne" style={{ gap: 6, marginTop: 6 }}>
                   {competences.map((c) => { const s = r?.scoresCompetences?.[c.id]; return <span key={c.id} className={`badge ${classeNiveau(s?.niveau)}`} style={{ color: 'var(--texte)' }}>{c.nom} : {s?.niveau || '—'}</span>; })}
                 </div>

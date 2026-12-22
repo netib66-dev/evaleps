@@ -6,7 +6,7 @@ import { anneesASupprimer, echeanceSuppression, dateLongue, sauvegardeRecente } 
 import Sauvegarde, { CLE_DERNIERE } from '../composants/Sauvegarde.jsx';
 import { telechargerJson } from '../../lib/exports.js';
 import { peutExporter } from '../../lib/droits.js';
-import { TitrePage } from '../composants/Icone.jsx';
+import Icone, { TitrePage, avecIcone } from '../composants/Icone.jsx';
 
 export default function Confidentialite() {
   const u = useUtilisateur();
@@ -83,7 +83,7 @@ export default function Confidentialite() {
             <p className="petit muet" style={{ margin: 0 }}>Gardez une sauvegarde protégée par un mot de passe, rangée dans un espace validé par l’établissement, le temps nécessaire (réclamation, conseil de classe). Supprimez-la ensuite elle aussi.</p>
             <Sauvegarde ouvert titre="💾 Sauvegarder mes données avant la suppression" apresSauvegarde={setDerniere} />
             <p className={`petit ${sauvegardeRecente(derniere) ? '' : 'muet'}`} style={{ margin: 0, color: sauvegardeRecente(derniere) ? 'var(--vert)' : undefined }}>
-              {sauvegardeRecente(derniere) ? '✓ Sauvegarde faite il y a moins de 24 h.' : 'Aucune sauvegarde depuis moins de 24 h sur cet appareil.'}
+              {avecIcone(sauvegardeRecente(derniere) ? '✓ Sauvegarde faite il y a moins de 24 h.' : 'Aucune sauvegarde depuis moins de 24 h sur cet appareil.')}
             </p>
             <h3 style={{ margin: '6px 0 0' }}>2. Supprimer</h3>
             <p className="petit" style={{ margin: 0 }}>Supprime définitivement les classes, élèves, groupes, séances, présences, évaluations, observations et résultats de l’année choisie. L’action est inscrite au journal.</p>
@@ -100,7 +100,7 @@ export default function Confidentialite() {
             <button type="button" className="btn danger" disabled={!anneeSuppr || !sauvegardeOk || confirmation !== anneeSuppr || enCours} onClick={() => {
               if (!window.confirm(`Dernière confirmation : supprimer définitivement les données ${anneeSuppr} ?`)) return;
               executer(async () => { const r = await supprimerAnnee(anneeSuppr); setMessage(`Données ${anneeSuppr} supprimées : ${r.classes} classe(s), ${r.eleves} élève(s).`); setAnneeSuppr(''); setConfirmation(''); setSansSauvegarde(false); window.scrollTo(0, 0); });
-            }}>🗑️ Supprimer définitivement</button>
+            }}><Icone nom="supprimer" /> Supprimer définitivement</button>
           </div>
         </>
       )}

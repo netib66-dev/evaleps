@@ -9,6 +9,7 @@ import QrSeance from './QrSeance.jsx';
 import ScannerQr from './ScannerQr.jsx';
 import PanneauDirect from './PanneauDirect.jsx';
 import * as sd from '../../../lib/synchroDirect.js';
+import Icone from '../../composants/Icone.jsx';
 
 export default function PreparerModeEleve() {
   const { id } = useParams();
@@ -131,29 +132,29 @@ export default function PreparerModeEleve() {
           <input type="password" inputMode="numeric" maxLength={4} autoComplete="off" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} style={{ maxWidth: 200, fontSize: '1.4rem', letterSpacing: 10 }} />
         </label>
         <p className="petit muet" style={{ margin: 0 }}>Ce code sert à reprendre la main sur la tablette. Il n’est jamais montré aux élèves.</p>
-        <button type="button" className="btn principal-btn plein" disabled={!enCours} onClick={lancerIci}>📱 Sur cet appareil (je le passe aux élèves)</button>
-        <button type="button" className="btn plein" disabled={!enCours} onClick={afficherQr}>🔳 QR code pour les tablettes</button>
-        <button type="button" className="btn plein" disabled={!enCours} onClick={envoyerSeance}>📤 Fichier de séance pour d’autres tablettes</button>
+        <button type="button" className="btn principal-btn plein" disabled={!enCours} onClick={lancerIci}><Icone nom="appareil" /> Sur cet appareil (je le passe aux élèves)</button>
+        <button type="button" className="btn plein" disabled={!enCours} onClick={afficherQr}><Icone nom="qr" /> QR code pour les tablettes</button>
+        <button type="button" className="btn plein" disabled={!enCours} onClick={envoyerSeance}><Icone nom="envoyer" /> Fichier de séance pour d’autres tablettes</button>
         <details className="petit">
           <summary style={{ cursor: 'pointer', minHeight: 32 }}>Comment préparer d’autres tablettes ?</summary>
           <ol style={{ paddingLeft: 20 }}>
             <li><strong>QR code</strong> : affichez-le et scannez-le avec l’appareil photo de chaque tablette. ÉvalEPS s’ouvre directement en mode élève.</li>
             <li>Ou <strong>fichier</strong> : envoyez-le aux tablettes (AirDrop, ENT, e-mail, clé USB…), puis sur chaque tablette touchez <strong>« Je suis élève »</strong> et choisissez le fichier.</li>
             <li>Chaque élève touche son nom, puis observe ses camarades.</li>
-            <li>À la fin, touchez <strong>🔒 Enseignant</strong>, tapez votre code, puis <strong>« Montrer le QR code des saisies »</strong> et scannez-le ici (ou envoyez le fichier).</li>
+            <li>À la fin, touchez <strong><Icone nom="verrou" /> Enseignant</strong>, tapez votre code, puis <strong>« Montrer le QR code des saisies »</strong> et scannez-le ici (ou envoyez le fichier).</li>
           </ol>
         </details>
       </section>
 
       {direct && <PanneauDirect key={ev.id} ev={ev} eleves={eleves} observations={observations} nom={nom} fermee={() => { setDirect(false); setInfo('Séance fermée : les données ont été effacées du serveur.'); }} />}
-      {!config && <p className="petit muet" style={{ margin: 0 }}>📶 Astuce : avec le wifi, les saisies peuvent arriver toutes seules. Activez la synchronisation dans <Link to="/compte">Mon compte</Link>.</p>}
+      {!config && <p className="petit muet" style={{ margin: 0 }}><Icone nom="wifi" /> Astuce : avec le wifi, les saisies peuvent arriver toutes seules. Activez la synchronisation dans <Link to="/compte">Mon compte</Link>.</p>}
 
       <section className="carte pile">
         <h2 style={{ marginTop: 0 }}>{direct ? 'Sans wifi : récupérer' : '2. Récupérer'} les saisies des tablettes</h2>
-        {!scan && <button type="button" className="btn principal-btn plein" onClick={commencerScan}>📷 Scanner les QR codes des tablettes</button>}
+        {!scan && <button type="button" className="btn principal-btn plein" onClick={commencerScan}><Icone nom="camera" /> Scanner les QR codes des tablettes</button>}
         {scan && (
           <div className="pile">
-            <p className="petit muet" style={{ margin: 0 }}>Sur chaque tablette : 🔒 Enseignant → code → « Montrer le QR code des saisies ». Visez le QR code avec la caméra.</p>
+            <p className="petit muet" style={{ margin: 0 }}>Sur chaque tablette : <Icone nom="verrou" /> Enseignant → code → « Montrer le QR code des saisies ». Visez le QR code avec la caméra.</p>
             <ScannerQr lire={lireQr} />
             {scan.message && <div className={`message ${scan.message.type === 'ok' ? 'ok' : 'erreur'}`} role="status">{scan.message.texte}</div>}
             {scan.lots.length > 0 && (
@@ -174,7 +175,7 @@ export default function PreparerModeEleve() {
           </div>
         )}
         <label className="btn plein" style={{ cursor: 'pointer' }}>
-          📥 Choisir les fichiers de saisies
+          <Icone nom="importer" /> Choisir les fichiers de saisies
           <input type="file" accept=".json,application/json" multiple hidden onChange={(e) => { choisirFichiers([...e.target.files]); e.target.value = ''; }} />
         </label>
         {plan && (
@@ -186,7 +187,7 @@ export default function PreparerModeEleve() {
               {plan.autreEvaluation > 0 && ` · ${plan.autreEvaluation} d’une autre évaluation (ignorée${plan.autreEvaluation > 1 ? 's' : ''})`}
             </div>
             {plan.alertes.map((a) => (
-              <div key={a.observateurEleveId} className="message alerte">⚠ {nom(a.observateurEleveId)} a été choisi sur {a.tablettes.length} tablettes. Vérifiez et excluez la mauvaise.</div>
+              <div key={a.observateurEleveId} className="message alerte"><Icone nom="alerte" /> {nom(a.observateurEleveId)} a été choisi sur {a.tablettes.length} tablettes. Vérifiez et excluez la mauvaise.</div>
             ))}
             <ul className="liste">
               {plan.observateurs.map((o) => (

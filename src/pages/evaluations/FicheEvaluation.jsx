@@ -9,6 +9,7 @@ import { tauxCompletion } from '../../../lib/resultats.js';
 import { LIBELLES_STATUT, COULEUR_STATUT, dateCourte } from '../../outils/format.js';
 import Toast from '../../composants/Toast.jsx';
 import BaremeDetaille from '../../composants/BaremeDetaille.jsx';
+import Icone, { avecIcone } from '../../composants/Icone.jsx';
 
 const LIBELLE_TRANSITION = { en_cours: '▶ Démarrer (en cours)', cloturee: '■ Clôturer', brouillon: 'Repasser en brouillon' };
 
@@ -50,8 +51,8 @@ export default function FicheEvaluation() {
       {erreur && <div className="message erreur">{erreur}</div>}
 
       <div className="grille">
-        {ev.statut === 'en_cours' && ecriture && <Link className="btn vert geant" to={`/observations/${ev.id}`}>⏱️ Observer</Link>}
-        <Link className="btn geant" to={`/bilans/${ev.id}`}>📊 Bilan</Link>
+        {ev.statut === 'en_cours' && ecriture && <Link className="btn vert geant" to={`/observations/${ev.id}`}><Icone nom="chrono" /> Observer</Link>}
+        <Link className="btn geant" to={`/bilans/${ev.id}`}><Icone nom="bilans" /> Bilan</Link>
       </div>
       {u.role !== 'consultation' && (
         <div className="carte" style={{ marginTop: 12 }}>
@@ -63,7 +64,7 @@ export default function FicheEvaluation() {
       {ecriture && (
         <div className="ligne" style={{ margin: '12px 0' }}>
           {(TRANSITIONS[ev.statut] || []).map((s) => (
-            <button key={s} type="button" className={`btn ${s === 'cloturee' ? 'orange' : s === 'en_cours' ? 'principal-btn' : ''}`} onClick={() => passer(s)}>{LIBELLE_TRANSITION[s]}</button>
+            <button key={s} type="button" className={`btn ${s === 'cloturee' ? 'orange' : s === 'en_cours' ? 'principal-btn' : ''}`} onClick={() => passer(s)}>{avecIcone(LIBELLE_TRANSITION[s])}</button>
           ))}
         </div>
       )}
@@ -92,7 +93,7 @@ export default function FicheEvaluation() {
         {!brouillon && <p className="muet petit">Mode, note maximale, arrondi et barèmes sont figés depuis le démarrage de l’évaluation.</p>}
       </fieldset>
 
-      <div className="ligne entre"><h2>📏 Barème</h2>
+      <div className="ligne entre"><h2><Icone nom="bareme" /> Barème</h2>
         {brouillon && ecriture && <button type="button" className="btn" onClick={() => executer(async () => { await actualiserCopie(ev.id); afficher('Référentiel actualisé'); })}>Reprendre le référentiel actuel</button>}
       </div>
       <BaremeDetaille evaluation={ev} />

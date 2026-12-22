@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { programmeIntervalles, etapeA, formatTemps } from '../../../lib/outils.js';
 import { useEcranAllume } from '../../outils/useEcranAllume.js';
 import { bip, preparerSon, vibrer } from '../../outils/bip.js';
+import Icone, { avecIcone } from '../../composants/Icone.jsx';
 
 export default function Intervalles() {
   const [r, setR] = useState({ travail: 30, recup: 30, repetitions: 10 });
@@ -46,7 +47,7 @@ export default function Intervalles() {
           ))}
         </div>
         <p className="muet" style={{ margin: 0 }}>Durée totale : {formatTemps(programme.total * 1000, { dixiemes: false })}</p>
-        <button type="button" className="btn principal-btn plein" onClick={lancer}>▶ Démarrer</button>
+        <button type="button" className="btn principal-btn plein" onClick={lancer}><Icone nom="lecture" /> Démarrer</button>
       </div>
     );
   }
@@ -59,9 +60,9 @@ export default function Intervalles() {
       {!fini && <div className="muet">Répétition {etape.repetition} / {programme.etapes.filter((e) => e.type === 'travail').length}</div>}
       <div className="ligne" style={{ gap: 8, justifyContent: 'center' }}>
         {!fini && (pause === null
-          ? <button type="button" className="btn" onClick={() => setPause((Date.now() - depart) / 1000)}>⏸ Pause</button>
-          : <button type="button" className="btn principal-btn" onClick={() => { setDepart(Date.now() - pause * 1000); setPause(null); }}>▶ Reprendre</button>)}
-        <button type="button" className="btn" onClick={() => { setDepart(null); setPause(null); }}>{fini ? 'Recommencer' : '■ Arrêter'}</button>
+          ? <button type="button" className="btn" onClick={() => setPause((Date.now() - depart) / 1000)}><Icone nom="pause" /> Pause</button>
+          : <button type="button" className="btn principal-btn" onClick={() => { setDepart(Date.now() - pause * 1000); setPause(null); }}><Icone nom="lecture" /> Reprendre</button>)}
+        <button type="button" className="btn" onClick={() => { setDepart(null); setPause(null); }}>{avecIcone(fini ? 'Recommencer' : '■ Arrêter')}</button>
       </div>
     </div>
   );

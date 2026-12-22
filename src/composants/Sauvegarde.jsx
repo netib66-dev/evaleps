@@ -2,6 +2,7 @@ import { useState } from 'react';
 import * as sv from '../../lib/sauvegarde.js';
 import { exporterTout, restaurer, restaurationAnnulable, annulerRestauration, utilisateurCourant } from '../../lib/accesDonnees.js';
 import { envoyerFichier, nomFichier } from '../outils/fichiers.js';
+import Icone, { avecIcone } from './Icone.jsx';
 
 export const CLE_DERNIERE = 'evaleps:derniereSauvegarde:v1';
 const date = (iso) => new Date(iso).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
@@ -61,7 +62,7 @@ export default function Sauvegarde({ ouvert = false, titre = '💾 Sauvegarder /
 
   return (
     <details className="carte" data-sauvegarde open={ouvert || undefined}>
-      <summary style={{ cursor: 'pointer', minHeight: 40, fontWeight: 700 }}>{titre}</summary>
+      <summary style={{ cursor: 'pointer', minHeight: 40, fontWeight: 700 }}>{avecIcone(titre)}</summary>
       <div className="pile" style={{ marginTop: 10 }}>
         <p className="petit muet" style={{ margin: 0 }}>Vos données sont enregistrées dans ce navigateur, sur cet appareil seulement. Une sauvegarde les protège (navigateur effacé, appareil perdu) et permet de les retrouver sur un autre appareil.</p>
         <p className={`petit ${ancienne ? '' : 'muet'}`} style={{ margin: 0, color: ancienne ? '#8a5a00' : undefined }}>
@@ -73,18 +74,18 @@ export default function Sauvegarde({ ouvert = false, titre = '💾 Sauvegarder /
           <input type="password" autoComplete="new-password" value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} placeholder="Laisser vide pour ne pas protéger" />
         </label>
         <p className="petit muet" style={{ margin: 0 }}>Le fichier contient les noms et les notes de vos élèves : protégez-le par un mot de passe, surtout sur une clé USB ou par e-mail. Sans ce mot de passe, la sauvegarde ne pourra pas être rouverte.</p>
-        <button type="button" className="btn principal-btn plein" disabled={occupe} onClick={sauvegarder}>💾 Sauvegarder mes données</button>
+        <button type="button" className="btn principal-btn plein" disabled={occupe} onClick={sauvegarder}><Icone nom="sauver" /> Sauvegarder mes données</button>
 
         <h3 style={{ margin: '6px 0 0' }}>Restaurer</h3>
         <label className="btn plein" style={{ cursor: 'pointer' }}>
-          📂 Choisir un fichier de sauvegarde
+          <Icone nom="ouvrir" /> Choisir un fichier de sauvegarde
           <input type="file" accept=".json,application/json" hidden onChange={(e) => { choisir(e.target.files[0]); e.target.value = ''; }} />
         </label>
         {fichier && (
           <div className="pile">
             <div className="message info">
               <strong>{fichier.nom}</strong><br />
-              Sauvegarde du {date(fichier.entete.creeLe)} · {texteResume(fichier.entete.resume || {})}{fichier.entete.chiffre ? ' · 🔒 protégée' : ''}
+              Sauvegarde du {date(fichier.entete.creeLe)} · {texteResume(fichier.entete.resume || {})}{fichier.entete.chiffre ? <> · <Icone nom="verrou" /> protégée</> : ''}
             </div>
             {fichier.entete.chiffre && (
               <label className="champ"><span>Mot de passe de la sauvegarde</span>
@@ -97,7 +98,7 @@ export default function Sauvegarde({ ouvert = false, titre = '💾 Sauvegarder /
             </div>
           </div>
         )}
-        {annulable && <button type="button" className="btn plein" disabled={occupe} onClick={annuler}>↩️ Annuler la restauration du {date(annulable)}</button>}
+        {annulable && <button type="button" className="btn plein" disabled={occupe} onClick={annuler}><Icone nom="annuler" /> Annuler la restauration du {date(annulable)}</button>}
         <p className="petit muet" style={{ margin: 0 }}>Sur un autre appareil : connectez-vous avec la même adresse e-mail, puis restaurez. Les classes, élèves, évaluations et notes s’ajoutent à celles déjà présentes.</p>
         {message && <div className={`message ${message.type === 'ok' ? 'ok' : 'erreur'}`} role="status">{message.texte}</div>}
       </div>

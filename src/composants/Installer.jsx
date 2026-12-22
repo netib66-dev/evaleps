@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Icone from './Icone.jsx';
 
 // Propose d'installer l'application (PWA) sur l'écran d'accueil.
 // Android / Chrome / Edge : bouton d'installation natif. iPad / iPhone : marche à suivre (Safari n'a pas de bouton).
@@ -29,14 +30,14 @@ export default function Installer() {
   if (possible) {
     return (
       <button type="button" className="btn plein" onClick={async () => { await invitation?.prompt(); invitation = null; setPossible(false); }}>
-        📲 Installer l’application sur cet appareil
+        <Icone nom="installer" /> Installer l’application sur cet appareil
       </button>
     );
   }
   if (!estApple()) return null;
   return (
     <div>
-      <button type="button" className="btn plein" onClick={() => setAide(!aide)}>📲 Installer l’application sur cet iPad / iPhone</button>
+      <button type="button" className="btn plein" onClick={() => setAide(!aide)}><Icone nom="installer" /> Installer l’application sur cet iPad / iPhone</button>
       {aide && (
         <ol className="message info petit" style={{ paddingLeft: 32 }}>
           <li>Ouvrez cette page dans <strong>Safari</strong>.</li>

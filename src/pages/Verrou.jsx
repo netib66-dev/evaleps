@@ -5,6 +5,7 @@ import { LONGUEUR_MIN } from '../../lib/codeVerrou.js';
 import Installer from '../composants/Installer.jsx';
 import MentionAuteur from '../composants/MentionAuteur.jsx';
 import EntreeEleve from './eleve/EntreeEleve.jsx';
+import Icone from '../composants/Icone.jsx';
 
 const Code = ({ label, valeur, changer, nouveau, autoFocus }) => (
   <label className="champ"><span>{label}</span>
@@ -83,7 +84,7 @@ export default function Verrou() {
       <EntreeEleve />
       {comptes.length === 0 ? <CreationCompte premier /> : ajout ? <CreationCompte annuler={() => setAjout(false)} /> : (
         <>
-          <h2>🔒 Application verrouillée</h2>
+          <h2><Icone nom="verrou" /> Application verrouillée</h2>
           <ul className="liste">
             {comptes.map((c) => (
               <li key={c.id}>
@@ -102,11 +103,11 @@ export default function Verrou() {
             </form>
           )}
           <CodeOublie />
-          <button type="button" className="btn discret" onClick={() => setAjout(true)}>➕ Ajouter un compte sur cet appareil</button>
+          <button type="button" className="btn discret" onClick={() => setAjout(true)}><Icone nom="ajouter" /> Ajouter un compte sur cet appareil</button>
         </>
       )}
       <Installer />
-      <button type="button" className="btn discret plein" style={{ marginTop: 24 }} onClick={() => choisirMode('demo')}>🧪 Ouvrir la démonstration (données fictives, vos données restent à part)</button>
+      <button type="button" className="btn discret plein" style={{ marginTop: 24 }} onClick={() => choisirMode('demo')}><Icone nom="demo" /> Ouvrir la démonstration (données fictives, vos données restent à part)</button>
       <MentionAuteur />
     </main>
   );
@@ -121,10 +122,10 @@ export function PremierLancement() {
       <EntreeEleve />
       <div className="pile">
         <button type="button" className="carte element" onClick={() => choisirMode('etablissement')} style={{ textAlign: 'left' }} data-choix-etablissement>
-          <span style={{ flex: 1 }}><strong>🏫 Utiliser avec mes classes</strong><br /><span className="petit muet">Application vide, protégée par votre code. Seulement après l’accord du chef d’établissement et l’avis du DPO.</span></span>
+          <span style={{ flex: 1 }}><strong><Icone nom="etablissement" /> Utiliser avec mes classes</strong><br /><span className="petit muet">Application vide, protégée par votre code. Seulement après l’accord du chef d’établissement et l’avis du DPO.</span></span>
         </button>
         <button type="button" className="carte element" onClick={() => choisirMode('demo')} style={{ textAlign: 'left' }}>
-          <span style={{ flex: 1 }}><strong>🧪 Essayer avec des données fictives</strong><br /><span className="petit muet">Classes et élèves inventés, pour découvrir l’application ou former des collègues.</span></span>
+          <span style={{ flex: 1 }}><strong><Icone nom="demo" /> Essayer avec des données fictives</strong><br /><span className="petit muet">Classes et élèves inventés, pour découvrir l’application ou former des collègues.</span></span>
         </button>
       </div>
       <p className="petit muet">Les deux restent séparées : vous pourrez passer de l’une à l’autre sans les mélanger.</p>

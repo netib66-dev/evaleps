@@ -16,6 +16,7 @@ import Onglets from '../../composants/Onglets.jsx';
 import Match from './Match.jsx';
 import BaremeDetaille from '../../composants/BaremeDetaille.jsx';
 import Toast from '../../composants/Toast.jsx';
+import Icone from '../../composants/Icone.jsx';
 
 function IndicateurSynchro() {
   const [etat, setEtat] = useState({ enAttente: 0, erreur: null });
@@ -77,7 +78,7 @@ export default function Saisie() {
     const o = observations.find((x) => x.eleveId === eid && x.critereId === kid && (Number(x.essai) || 1) === essai);
     if (!o?.observateurEleveId) return null;
     const obs = nomObservateur(o.observateurEleveId, eleves);
-    return <div className="petit muet" style={{ marginTop: 4 }}>🎓 Saisi par {obs || 'un élève'}{o.douteuse ? ' · exclu du calcul' : ''}</div>;
+    return <div className="petit muet" style={{ marginTop: 4 }}><Icone nom="modeEleve" /> Saisi par {obs || 'un élève'}{o.douteuse ? ' · exclu du calcul' : ''}</div>;
   };
   const valeurDe = (eid, kid, essai = 1) => observations.find((o) => o.eleveId === eid && o.critereId === kid && (Number(o.essai) || 1) === essai)?.valeur ?? null;
   const grise = (e) => e.aptitude === 'inapte' || ['absent', 'dispense'].includes(statutDuJour(e.id));
@@ -284,9 +285,9 @@ export default function Saisie() {
         </div>
       </div>
       {!ecriture && <div className="message alerte">Saisie impossible : {ev.statut !== 'en_cours' ? 'l’évaluation n’est pas en cours.' : 'classe en lecture seule.'}</div>}
-      {ecriture && <Link className="btn plein" style={{ marginBottom: 10 }} to={`/observations/${ev.id}/eleves`}>🎓 Mode élève (tablettes)</Link>}
+      {ecriture && <Link className="btn plein" style={{ marginBottom: 10 }} to={`/observations/${ev.id}/eleves`}><Icone nom="modeEleve" /> Mode élève (tablettes)</Link>}
       <details className="carte" style={{ marginBottom: 10 }}>
-        <summary style={{ cursor: 'pointer', fontWeight: 700, minHeight: 32 }}>📏 Voir le barème</summary>
+        <summary style={{ cursor: 'pointer', fontWeight: 700, minHeight: 32 }}><Icone nom="bareme" /> Voir le barème</summary>
         <BaremeDetaille evaluation={ev} />
       </details>
       <div className="ligne entre">

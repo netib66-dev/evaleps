@@ -9,7 +9,7 @@ import Installer from '../composants/Installer.jsx';
 import MentionAuteur from '../composants/MentionAuteur.jsx';
 import ConfigSynchro from '../composants/ConfigSynchro.jsx';
 import Sauvegarde from '../composants/Sauvegarde.jsx';
-import { TitrePage } from '../composants/Icone.jsx';
+import Icone, { TitrePage, avecIcone } from '../composants/Icone.jsx';
 
 function ChangerCode({ u }) {
   const [f, setF] = useState({ ancien: '', nouveau: '', nouveau2: '' });
@@ -22,7 +22,7 @@ function ChangerCode({ u }) {
   };
   return (
     <details className="carte">
-      <summary style={{ cursor: 'pointer', minHeight: 40, fontWeight: 700 }}>🔑 Changer mon code</summary>
+      <summary style={{ cursor: 'pointer', minHeight: 40, fontWeight: 700 }}><Icone nom="cle" /> Changer mon code</summary>
       <form className="pile" onSubmit={valider}>
         <label className="champ"><span>Code actuel</span><input type="password" autoComplete="current-password" value={f.ancien} onChange={maj('ancien')} /></label>
         <label className="champ"><span>Nouveau code ({LONGUEUR_MIN} caractères minimum)</span><input type="password" autoComplete="new-password" value={f.nouveau} onChange={maj('nouveau')} /></label>
@@ -43,7 +43,7 @@ function ComptesAppareil({ u, executer }) {
   };
   return (
     <details className="carte">
-      <summary style={{ cursor: 'pointer', minHeight: 40, fontWeight: 700 }}>👥 Comptes de cet appareil</summary>
+      <summary style={{ cursor: 'pointer', minHeight: 40, fontWeight: 700 }}><Icone nom="classes" /> Comptes de cet appareil</summary>
       <p className="petit muet">Vous êtes responsable de cet appareil. Pour ajouter un collègue : écran de verrouillage → « Ajouter un compte », avec votre code.</p>
       {autres.length === 0 ? <p className="muet">Aucun autre compte.</p> : (
         <ul className="liste">
@@ -71,15 +71,15 @@ export default function Compte() {
         <strong>{u.nom}</strong><br />
         <span className="muet">{u.email}</span><br />
         <span className="badge">{LIBELLES_ROLES[u.role]}</span>{' '}
-        <span className="badge">{etablissement ? '🏫 Mode établissement' : '🧪 Démonstration'}</span>
+        <span className="badge">{avecIcone(etablissement ? '🏫 Mode établissement' : '🧪 Démonstration')}</span>
         {etablissement && <p className="petit muet" style={{ margin: '8px 0 0' }}>L’application se verrouille après {DELAI_VERROU_MIN} minutes sans activité, et à chaque fermeture.</p>}
       </div>
       <ul className="liste">
-        <li><Link className="element" to="/aide">❓ Aide : tutoriels pas à pas</Link></li>
-        <li><Link className="element" to="/confidentialite">🔒 Données et confidentialité</Link></li>
-        {u.role === 'admin' && <li><Link className="element" to="/admin/utilisateurs">🛡️ Utilisateurs</Link></li>}
-        {u.role === 'admin' && <li><Link className="element" to="/admin/classes">🏫 Toutes les classes</Link></li>}
-        {u.role === 'admin' && <li><Link className="element" to="/admin/journal">🧾 Journal</Link></li>}
+        <li><Link className="element" to="/aide"><Icone nom="aide" /> Aide : tutoriels pas à pas</Link></li>
+        <li><Link className="element" to="/confidentialite"><Icone nom="verrou" /> Données et confidentialité</Link></li>
+        {u.role === 'admin' && <li><Link className="element" to="/admin/utilisateurs"><Icone nom="utilisateurs" /> Utilisateurs</Link></li>}
+        {u.role === 'admin' && <li><Link className="element" to="/admin/classes"><Icone nom="etablissement" /> Toutes les classes</Link></li>}
+        {u.role === 'admin' && <li><Link className="element" to="/admin/journal"><Icone nom="journal" /> Journal</Link></li>}
       </ul>
       {etablissement && <ChangerCode u={u} />}
       {etablissement && peutGererAppareil(u) && <ComptesAppareil u={u} executer={executer} />}
@@ -87,9 +87,9 @@ export default function Compte() {
       {u.role !== 'consultation' && <ConfigSynchro />}
       <Installer />
       {erreur && <div className="message erreur">{erreur}</div>}
-      <button type="button" className="btn plein" onClick={deconnexion}>{etablissement ? '🔒 Verrouiller' : 'Se déconnecter'}</button>
+      <button type="button" className="btn plein" onClick={deconnexion}>{avecIcone(etablissement ? '🔒 Verrouiller' : 'Se déconnecter')}</button>
       <button type="button" className="btn discret plein" onClick={() => choisirMode(etablissement ? 'demo' : 'etablissement')}>
-        {etablissement ? '🧪 Ouvrir la démonstration (données fictives, à part)' : '🏫 Passer au mode établissement (mes vraies classes)'}
+        {avecIcone(etablissement ? '🧪 Ouvrir la démonstration (données fictives, à part)' : '🏫 Passer au mode établissement (mes vraies classes)')}
       </button>
       {u.role === 'admin' && !etablissement && (
         <button type="button" className="btn danger plein" onClick={() => {

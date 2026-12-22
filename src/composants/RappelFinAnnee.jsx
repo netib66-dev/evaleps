@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useListe, useUtilisateur } from '../outils/useDonnees.js';
 import { anneesASupprimer, dateLongue } from '../../lib/finAnnee.js';
 import { anneesSupprimables } from '../../lib/serviceConfidentialite.js';
+import Icone from './Icone.jsx';
 
 const CLE_REPORT = 'evaleps:rappelFinAnnee:reporte:v1';
 const aujourdhui = () => new Date().toLocaleDateString('fr-CA'); // AAAA-MM-JJ, date locale
@@ -22,7 +23,7 @@ export default function RappelFinAnnee() {
     : `Fin d’année : sauvegardez puis supprimez les données ${premiere.anneeScolaire} avant le ${dateLongue(premiere.echeance)} (${premiere.joursRestants === 0 ? 'aujourd’hui' : `dans ${premiere.joursRestants} jour${premiere.joursRestants > 1 ? 's' : ''}`}).`;
   return (
     <div className={`message ${retard ? 'erreur' : 'alerte'} ligne entre`} role="status" style={{ flexWrap: 'wrap', gap: 8 }} data-rappel-fin-annee>
-      <span style={{ flex: '1 1 260px' }}>🗓️ {texte}</span>
+      <span style={{ flex: '1 1 260px' }}><Icone nom="calendrier" /> {texte}</span>
       <span className="ligne" style={{ gap: 8 }}>
         <Link className="btn" to="/confidentialite#fin-annee">Voir</Link>
         {!retard && <button type="button" className="btn discret" onClick={() => { try { localStorage.setItem(CLE_REPORT, aujourdhui()); } catch { /* sans stockage */ } setReporte(aujourdhui()); }}>Plus tard</button>}

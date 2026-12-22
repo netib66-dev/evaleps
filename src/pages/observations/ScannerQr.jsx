@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import Icone from '../../composants/Icone.jsx';
 
 /**
  * Lit des QR codes avec la caméra (ou à partir d'une photo).
@@ -60,7 +61,7 @@ export default function ScannerQr({ lire, actif = true }) {
       </div>
       {erreur && <div className="message alerte">{erreur}</div>}
       <label className="btn plein" style={{ cursor: 'pointer' }}>
-        🖼️ Lire le QR code sur une photo
+        <Icone nom="photo" /> Lire le QR code sur une photo
         <input type="file" accept="image/*" capture="environment" hidden onChange={(e) => { if (e.target.files[0]) depuisPhoto(e.target.files[0]); e.target.value = ''; }} />
       </label>
     </div>

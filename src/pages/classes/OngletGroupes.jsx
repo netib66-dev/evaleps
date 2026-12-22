@@ -3,6 +3,7 @@ import { useListe, useAction, useToast } from '../../outils/useDonnees.js';
 import { creer, modifier, supprimer } from '../../../lib/accesDonnees.js';
 import { genererGroupesAleatoires, deplacerEleve } from '../../../lib/groupes.js';
 import Toast from '../../composants/Toast.jsx';
+import Icone from '../../composants/Icone.jsx';
 
 export default function OngletGroupes({ classe, ecriture }) {
   const { donnees: groupes } = useListe('Groupe', { classeId: classe.id });
@@ -90,8 +91,8 @@ export default function OngletGroupes({ classe, ecriture }) {
             <select value={usage} onChange={(e) => setUsage(e.target.value)}>{usages.map((x) => <option key={x}>{x}</option>)}</select>
           </label>
         )}
-        {ecriture && <button type="button" className="btn" onClick={() => setNouveau({ nom: '', usage: usage || '' })}>➕ Groupe</button>}
-        {ecriture && <button type="button" className="btn principal-btn" onClick={() => setAleatoire({ usage: usage || 'Équipes', critere: 'nbGroupes', valeur: 4, equilibrer: true })}>🎲 Groupes aléatoires</button>}
+        {ecriture && <button type="button" className="btn" onClick={() => setNouveau({ nom: '', usage: usage || '' })}><Icone nom="ajouter" /> Groupe</button>}
+        {ecriture && <button type="button" className="btn principal-btn" onClick={() => setAleatoire({ usage: usage || 'Équipes', critere: 'nbGroupes', valeur: 4, equilibrer: true })}><Icone nom="des" /> Groupes aléatoires</button>}
       </div>
       {erreur && <div className="message erreur">{erreur}</div>}
 

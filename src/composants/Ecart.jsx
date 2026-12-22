@@ -1,4 +1,5 @@
 import { efficaciteCompetence, quotientCompetence, gardienCompetence, detailEcart, estCritereEcart, estNote, legendeEcart, pointsDepuisValeur, pointsMaxCritere } from '../../lib/bareme.js';
+import Icone from './Icone.jsx';
 
 const nombre = (x) => String(x).replace('.', ',');
 
@@ -50,14 +51,14 @@ export function DetailEcart({ critere, observations, criteresParId, sexe, bareme
 
 /** Sous le titre d'une compétence « ratio » : tirs tentés, points obtenus sur points possibles, efficacité. */
 export function LigneEfficacite({ competence, observations, points = true, gardienTitulaire = false }) {
-  if (gardienTitulaire && competence?.exclueGardien) return <div className="message info petit" style={{ margin: '0 0 8px' }} data-exclue>🧤 Gardien tout le match : cette compétence ne compte pas dans sa note.</div>;
+  if (gardienTitulaire && competence?.exclueGardien) return <div className="message info petit" style={{ margin: '0 0 8px' }} data-exclue><Icone nom="gardien" /> Gardien tout le match : cette compétence ne compte pas dans sa note.</div>;
   if (competence?.gardien?.encaisses && competence?.gardien?.tentes) {
     const g = gardienCompetence(competence, observations);
     if (g.pourcentage === null && competence.ratio) return LigneEfficacite({ competence: { ...competence, gardien: null }, observations, points });
-    if (g.pourcentage === null) return <div className="petit muet" style={{ margin: '0 0 8px' }}>🧤 Gardien : saisir les tirs adverses et les buts encaissés seulement s’il a été gardien (il n’est alors noté que là-dessus).</div>;
+    if (g.pourcentage === null) return <div className="petit muet" style={{ margin: '0 0 8px' }}><Icone nom="gardien" /> Gardien : saisir les tirs adverses et les buts encaissés seulement s’il a été gardien (il n’est alors noté que là-dessus).</div>;
     return (
       <div className="carte ligne entre" style={{ margin: '0 0 8px', padding: '8px 12px', background: 'var(--bleu-clair)', borderColor: 'var(--bleu-clair)' }} data-efficacite>
-        <span>🧤 Gardien : <strong>{g.encaisses}</strong> but(s) encaissé(s) sur {g.tentes} tir(s) adverse(s) cadré(s)</span>
+        <span><Icone nom="gardien" /> Gardien : <strong>{g.encaisses}</strong> but(s) encaissé(s) sur {g.tentes} tir(s) adverse(s) cadré(s)</span>
         <strong style={{ fontSize: '1.2rem' }}>{`Efficacité ${nombre(g.pourcentage)} %`}</strong>
       </div>
     );

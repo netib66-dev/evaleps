@@ -7,6 +7,7 @@ import { appliquerOrdre, dupliquerActivite } from '../../../lib/serviceReferenti
 import { CHAMPS_APPRENTISSAGE, LIBELLES_TYPE } from '../../outils/format.js';
 import EditeurBareme from './EditeurBareme.jsx';
 import Toast from '../../composants/Toast.jsx';
+import Icone from '../../composants/Icone.jsx';
 
 const parOrdre = (a, b) => (Number(a.ordre) || 0) - (Number(b.ordre) || 0);
 
@@ -113,12 +114,12 @@ function BlocCompetence({ competence, criteres, tousCriteres, pourcentage, lectu
         <span className="badge">{pourcentage} %</span>
         {!lectureSeule && (
           <>
-            <button type="button" className="btn discret" aria-label="Monter" onClick={() => glisser.monter(competence)}>↑</button>
-            <button type="button" className="btn discret" aria-label="Descendre" onClick={() => glisser.descendre(competence)}>↓</button>
+            <button type="button" className="btn discret" aria-label="Monter" onClick={() => glisser.monter(competence)}><Icone nom="haut" /></button>
+            <button type="button" className="btn discret" aria-label="Descendre" onClick={() => glisser.descendre(competence)}><Icone nom="bas" /></button>
             <button type="button" className="btn discret danger" aria-label="Supprimer la compétence" onClick={() => window.confirm(`Supprimer « ${competence.nom} » et ses critères ?`) && executer(async () => {
               for (const k of criteres) await supprimer('Critere', k.id);
               await supprimer('Competence', competence.id);
-            })}>✕</button>
+            })}><Icone nom="fermer" /></button>
           </>
         )}
       </div>
@@ -156,14 +157,14 @@ function BlocCompetence({ competence, criteres, tousCriteres, pourcentage, lectu
                   <strong>{k.libelle}</strong><br /><span className="muet petit">{LIBELLES_TYPE[k.typeSaisie]}{k.unite ? ` (${k.unite})` : ''}{k.nbEssais > 1 ? ` · ${k.nbEssais} essais, ${k.essaiRetenu}` : ''}</span>
                 </button>
                 <span className="badge">{k.typeSaisie === 'texte' ? '—' : `${poidsCrit[i]} %`}</span>
-                {!lectureSeule && <button type="button" className="btn discret" aria-label="Monter" onClick={() => glisserCrit.monter(k)}>↑</button>}
-                {!lectureSeule && <button type="button" className="btn discret" aria-label="Descendre" onClick={() => glisserCrit.descendre(k)}>↓</button>}
+                {!lectureSeule && <button type="button" className="btn discret" aria-label="Monter" onClick={() => glisserCrit.monter(k)}><Icone nom="haut" /></button>}
+                {!lectureSeule && <button type="button" className="btn discret" aria-label="Descendre" onClick={() => glisserCrit.descendre(k)}><Icone nom="bas" /></button>}
               </div>
             )}
           </li>
         ))}
       </ul>
-      {!lectureSeule && <button type="button" className="btn" style={{ marginTop: 8 }} onClick={ajouter}>➕ Critère</button>}
+      {!lectureSeule && <button type="button" className="btn" style={{ marginTop: 8 }} onClick={ajouter}><Icone nom="ajouter" /> Critère</button>}
     </div>
   );
 }
@@ -216,7 +217,7 @@ export default function EditeurActivite() {
         <button type="button" className="btn principal-btn" onClick={() => executer(async () => {
           const n = (await lister('Competence', { activiteId: activite.id })).length;
           await creer('Competence', { activiteId: activite.id, nom: `Compétence ${n + 1}`, description: '', poids: 1, ordre: n + 1 });
-        })}>➕ Compétence</button>
+        })}><Icone nom="ajouter" /> Compétence</button>
       )}
       <Toast toast={toast} fermer={fermer} />
     </div>
