@@ -1,0 +1,44 @@
+import { Link, useParams } from 'react-router-dom';
+import Chronometre from './Chronometre.jsx';
+import Intervalles from './Intervalles.jsx';
+import Calculs from './Calculs.jsx';
+import Equipes from './Equipes.jsx';
+import Score from './Score.jsx';
+
+export const OUTILS = [
+  { id: 'chrono', ico: '⏱️', nom: 'Chronomètre de course', texte: 'Un départ commun, un bouton par coureur : tours, temps au tour, vitesse moyenne.', Composant: Chronometre },
+  { id: 'intervalles', ico: '🔁', nom: 'Minuteur de fractionné', texte: 'Travail / récupération, répétitions, bips et décompte 3-2-1.', Composant: Intervalles },
+  { id: 'calculs', ico: '🧮', nom: 'Vitesse et temps de passage', texte: 'Distance et temps → vitesse ; VMA et % → temps à chaque plot.', Composant: Calculs },
+  { id: 'equipes', ico: '🎲', nom: 'Tirage d’équipes', texte: 'Équipes au hasard dans une classe, avec mixité filles / garçons.', Composant: Equipes },
+  { id: 'score', ico: '🏆', nom: 'Tableau de score', texte: 'Deux équipes, +1 / +2 / +3, en grand pour le gymnase.', Composant: Score },
+];
+
+export default function Outils() {
+  const { outil } = useParams();
+  const choisi = OUTILS.find((o) => o.id === outil);
+  if (choisi) {
+    const { Composant } = choisi;
+    return (
+      <div>
+        <Link className="btn discret" to="/outils">‹ Outils</Link>
+        <h1>{choisi.ico} {choisi.nom}</h1>
+        <Composant />
+      </div>
+    );
+  }
+  return (
+    <div>
+      <h1>Outils</h1>
+      <p className="muet">Pour le cours, sur le terrain. Tout fonctionne sans réseau ; aucun résultat n’est envoyé nulle part.</p>
+      <div className="grille">
+        {OUTILS.map((o) => (
+          <Link key={o.id} className="carte cliquable" to={`/outils/${o.id}`} data-outil={o.id}>
+            <div style={{ fontSize: '2rem' }} aria-hidden>{o.ico}</div>
+            <strong>{o.nom}</strong>
+            <div className="muet petit">{o.texte}</div>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -152,6 +152,10 @@ Pour les vraies classes (`lib/accesDonnees.js`, `lib/codeVerrou.js`, `src/pages/
 - **Changer d’appareil** : créer son compte avec la même adresse e-mail, puis restaurer la sauvegarde.
 - Pas d’écran de comptes de démonstration ni de « réinitialisation » en mode établissement.
 
+## Espace Outils
+
+Menu **🧰 Outils** (`src/pages/outils/`, calculs dans `lib/outils.js`, testés) : chronomètre de course à plusieurs coureurs (tours, temps au tour, vitesse moyenne ; gardé en `sessionStorage`), minuteur de fractionné (bips Web Audio, décompte 3-2-1), calcul de vitesse et de temps de passage (VMA, %, plots), tirage d’équipes (mixité filles / garçons, inaptes exclus d’office), tableau de score. Rien n’est enregistré dans les évaluations ; l’écran reste allumé pendant le chronomètre, le fractionné et le score.
+
 ## Fin d’année : suppression des données
 
 La fiche DPO prévoit la suppression des données d’une année scolaire au plus tard le **15 août** qui suit sa fin (`lib/finAnnee.js`).

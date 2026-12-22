@@ -10,6 +10,7 @@ export const ESPACES = [
   { chemin: '/evaluations', libelle: 'Mes évaluations', court: 'Évaluations', ico: '📋' },
   { chemin: '/observations', libelle: 'Observations', court: 'Observer', ico: '⏱️' },
   { chemin: '/bilans', libelle: 'Bilans', court: 'Bilans', ico: '📊' },
+  { chemin: '/outils', libelle: 'Outils', court: 'Outils', ico: '🧰' },
 ];
 
 export default function Coque({ utilisateur, children }) {

@@ -27,6 +27,7 @@ import ClassesAdmin from './pages/admin/ClassesAdmin.jsx';
 import Journal from './pages/admin/Journal.jsx';
 import Confidentialite from './pages/Confidentialite.jsx';
 import Aide from './pages/Aide.jsx';
+import Outils from './pages/outils/Outils.jsx';
 
 export default function App() {
   const utilisateur = useUtilisateur();
@@ -59,6 +60,8 @@ export default function App() {
         <Route path="/compte" element={<Compte />} />
         <Route path="/confidentialite" element={<Confidentialite />} />
         <Route path="/aide" element={<Aide />} />
+        <Route path="/outils" element={<Outils />} />
+        <Route path="/outils/:outil" element={<Outils />} />
         {admin && <Route path="/admin/utilisateurs" element={<Utilisateurs />} />}
         {admin && <Route path="/admin/classes" element={<ClassesAdmin />} />}
         {admin && <Route path="/admin/journal" element={<Journal />} />}

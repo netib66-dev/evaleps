@@ -23,6 +23,7 @@ const CHAPITRES = [
   { id: 'eleves', titre: '🎓 Le mode élève sur tablette' },
   { id: 'recuperer', titre: '📲 Récupérer les saisies des tablettes' },
   { id: 'fin', titre: '✅ En fin de séance' },
+  { id: 'outils', titre: '🧰 Les outils du cours' },
   { id: 'securite', titre: '🔒 Codes, sécurité et données' },
   { id: 'problemes', titre: '🛠️ Problèmes fréquents' },
 ];
@@ -258,6 +259,18 @@ export default function Aide() {
         </ul>
         <p><strong>Règle d’or : importer, vérifier, puis effacer.</strong> Une tablette effacée ne garde aucune trace de la séance.</p>
         <p className="muet">L’évaluation peut rester « En cours » sur plusieurs séances : vous reprenez là où vous vous étiez arrêté.</p>
+      </Chapitre>
+
+      <Chapitre id="outils" {...p}>
+        <p>Menu <Link to="/outils">🧰 Outils</Link> : des outils de terrain, sans réseau. Rien n’est enregistré dans les évaluations ni envoyé.</p>
+        <ul>
+          <li><strong>⏱️ Chronomètre de course</strong> : choisissez la classe (décochez les absents) ou des dossards, indiquez la longueur du tour, puis <strong>▶ Départ</strong>. Touchez un coureur à chaque passage : tours, temps au tour et vitesse moyenne s’affichent ; ↩ annule son dernier passage. Le chronomètre continue si la page se recharge.</li>
+          <li><strong>🔁 Minuteur de fractionné</strong> : travail, récupération, répétitions (raccourcis 30/30, 15/15…). Un bip marque chaque changement, avec un décompte 3-2-1. Montez le son de l’appareil.</li>
+          <li><strong>🧮 Vitesse et temps de passage</strong> : distance et temps → vitesse et allure ; VMA et % → vitesse visée et temps de passage à chaque plot, pour une distance ou une durée.</li>
+          <li><strong>🎲 Tirage d’équipes</strong> : équipes au hasard dans la classe, effectifs égaux à un près, avec mixité filles / garçons. Les élèves inaptes sont décochés d’office.</li>
+          <li><strong>🏆 Tableau de score</strong> : deux équipes, +1 / +2 / +3 / −1, en grand.</li>
+        </ul>
+        <p className="muet">Pendant le chronomètre, le fractionné et le score, l’écran reste allumé.</p>
       </Chapitre>
 
       <Chapitre id="securite" {...p}>
