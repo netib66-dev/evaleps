@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import * as modeEleve from '../../../lib/modeEleve.js';
 import * as donnees from '../../../lib/accesDonnees.js';
 import { importerSaisiesEleves } from '../../../lib/serviceResultats.js';
-import { criteresDeCopie, estCritereEcart, ecartEntre, valeurReference, valeurRetenue } from '../../../lib/bareme.js';
+import { criteresDeCopie, estCritereEcart, ecartEntre, valeurReference, valeurRetenue, pointsCritere, pointsMaxCritere } from '../../../lib/bareme.js';
 import { useModeEleve } from '../../outils/useModeEleve.js';
 import { useSynchroTablette } from '../../outils/useSynchroTablette.js';
 import { useToast } from '../../outils/useDonnees.js';
@@ -13,7 +13,7 @@ import CodeQr from '../../composants/CodeQr.jsx';
 
 const nomComplet = (e) => (e ? `${e.prenom} ${e.nom}` : '');
 
-/** Critère « écart » (ex. vitesse projetée) : écart avec la valeur réalisée saisie sur cette tablette (sans points). */
+/** Critère « écart » (ex. vitesse projetée) : écart avec la valeur réalisée saisie sur cette tablette, et points obtenus. */
 function EcartTablette({ critere, saisies, criteresParId }) {
   if (!estCritereEcart(critere)) return null;
   const reference = valeurReference(critere, saisies, criteresParId);
@@ -22,9 +22,11 @@ function EcartTablette({ critere, saisies, criteresParId }) {
   const nombre = (x) => String(x).replace('.', ',');
   if (reference === null) return <p className="muet petit" style={{ margin: '8px 0 0' }}>L’écart s’affichera quand la valeur réalisée sera saisie.</p>;
   const ecart = ecartEntre(saisie, reference);
+  const r = ecart === null ? null : pointsCritere(critere, saisies.filter((s) => s.critereId === critere.id), undefined, false, reference);
   return (
     <p className="petit ecart-calcule" style={{ margin: '8px 0 0' }}>
       Réalisé : {nombre(reference)}{unite}{ecart !== null && <> · <strong>écart : {nombre(ecart)}{unite}</strong></>}
+      {r && ` → ${nombre(r.points)} / ${nombre(pointsMaxCritere(critere))} pts`}
     </p>
   );
 }

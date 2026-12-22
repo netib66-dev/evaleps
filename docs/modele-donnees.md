@@ -65,12 +65,12 @@ En mode linéaire, `min` est la valeur qui donne 0 point et `max` celle qui donn
 
 ## Mode élève (sans serveur)
 
-- **Fichier de séance** (`evaleps-seance`) : évaluation (copie figée des critères), classe, élèves (id, prénom, initiale du nom — quelques lettres de plus seulement si deux élèves ont le même prénom et la même initiale), empreinte SHA-256 salée du code enseignant. Aucune note, aucun barème chiffré, aucune autre donnée personnelle.
+- **Fichier de séance** (`evaleps-seance`) : évaluation (copie figée des critères), classe, élèves (id, prénom, initiale du nom — quelques lettres de plus seulement si deux élèves ont le même prénom et la même initiale), empreinte SHA-256 salée du code enseignant. Aucune note, aucun barème chiffré (sauf, pour un critère « écart » comme la vitesse projetée, le barème de l’écart, affiché à l’élève), aucune autre donnée personnelle.
 - **Fichier de saisies** (`evaleps-saisies`) : saisies de la tablette, chacune avec `observateurEleveId` (élève qui a saisi), `tabletteId` et `saisieLe`.
 - À l'import, une saisie ne remplace une observation existante que si elle est plus récente. Un même observateur sur plusieurs tablettes est signalé.
 - `douteuse: true` (tablette exclue) : l'observation reste visible mais ne compte pas dans les notes (`observationsValides`).
 - Sur la tablette, la séance est stockée sous `evaleps:eleve:v1` et effacée à la fin (« Terminer »).
-- **QR code** : le fichier de séance (critères allégés, sans points ni poids) est compressé (deflate) et placé après `#/seance/` dans l'adresse. Cette partie de l'adresse n'est pas envoyée au serveur.
+- **QR code** : le fichier de séance (critères allégés, sans poids ni points, hors barème d’un critère « écart ») est compressé (deflate) et placé après `#/seance/` dans l'adresse. Cette partie de l'adresse n'est pas envoyée au serveur.
 - **Retour par QR code** : la tablette affiche ses saisies sous forme compacte et compressée, en une ou plusieurs parties (`EVQ1|lot|n|total|données`). L'enseignant les scanne dans n'importe quel ordre (caméra ou photo) ; le lot est importé quand toutes ses parties sont lues.
 
 ## Synchronisation wifi (Supabase)
