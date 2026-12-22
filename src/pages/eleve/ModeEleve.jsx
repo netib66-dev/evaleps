@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import * as modeEleve from '../../../lib/modeEleve.js';
 import * as donnees from '../../../lib/accesDonnees.js';
 import { importerSaisiesEleves } from '../../../lib/serviceResultats.js';
-import { criteresDeCopie } from '../../../lib/bareme.js';
+import { criteresDeCopie, estCritereEcart, ecartEntre, valeurReference, valeurRetenue } from '../../../lib/bareme.js';
 import { useModeEleve } from '../../outils/useModeEleve.js';
 import { useSynchroTablette } from '../../outils/useSynchroTablette.js';
 import { useToast } from '../../outils/useDonnees.js';
@@ -12,6 +12,22 @@ import Toast from '../../composants/Toast.jsx';
 import CodeQr from '../../composants/CodeQr.jsx';
 
 const nomComplet = (e) => (e ? `${e.prenom} ${e.nom}` : '');
+
+/** Critère « écart » (ex. vitesse projetée) : écart avec la valeur réalisée saisie sur cette tablette (sans points). */
+function EcartTablette({ critere, saisies, criteresParId }) {
+  if (!estCritereEcart(critere)) return null;
+  const reference = valeurReference(critere, saisies, criteresParId);
+  const saisie = valeurRetenue(critere, saisies.filter((s) => s.critereId === critere.id));
+  const unite = critere.unite ? ` ${critere.unite}` : '';
+  const nombre = (x) => String(x).replace('.', ',');
+  if (reference === null) return <p className="muet petit" style={{ margin: '8px 0 0' }}>L’écart s’affichera quand la valeur réalisée sera saisie.</p>;
+  const ecart = ecartEntre(saisie, reference);
+  return (
+    <p className="petit ecart-calcule" style={{ margin: '8px 0 0' }}>
+      Réalisé : {nombre(reference)}{unite}{ecart !== null && <> · <strong>écart : {nombre(ecart)}{unite}</strong></>}
+    </p>
+  );
+}
 
 // ---------------------------------------------------------------- Écran élève
 export default function ModeEleve() {
@@ -56,6 +72,8 @@ export default function ModeEleve() {
     );
   } else {
     const camarades = eleves.filter((e) => e.id !== observateur.id);
+    const criteresParId = Object.fromEntries(criteres.map((k) => [k.id, k]));
+    const saisiesDe = (eid) => etat.saisies.filter((x) => x.eleveId === eid);
     const valeurDe = (eid, kid, essai = 1) => etat.saisies.find((s) => s.eleveId === eid && s.critereId === kid && s.essai === essai)?.valeur ?? null;
     const nbSaisis = (eid) => new Set(etat.saisies.filter((s) => s.eleveId === eid && s.valeur !== null && s.valeur !== '').map((s) => s.critereId)).size;
     const index = camarades.findIndex((e) => e.id === camaradeId);
@@ -105,6 +123,7 @@ export default function ModeEleve() {
                           <ControleSaisie critere={k} valeur={valeurDe(camarade.id, k.id, essai)} cleChrono={`eleve:${p.id}:${camarade.id}:${k.id}:${essai}`} changer={(v) => saisir(k, essai, v)} />
                         </div>
                       ))}
+                      <EcartTablette critere={k} saisies={saisiesDe(camarade.id)} criteresParId={criteresParId} />
                     </div>
                   );
                 })}
