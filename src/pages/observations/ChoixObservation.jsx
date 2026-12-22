@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useListe, useUtilisateur } from '../../outils/useDonnees.js';
 import { peutEcrireClasse } from '../../../lib/droits.js';
 import { dateCourte } from '../../outils/format.js';
+import { TitrePage } from '../../composants/Icone.jsx';
 
 export default function ChoixObservation() {
   const u = useUtilisateur();
@@ -11,7 +12,7 @@ export default function ChoixObservation() {
   const liste = evaluations.filter((e) => peutEcrireClasse(u, classes.find((c) => c.id === e.classeId)));
   return (
     <div>
-      <h1>Observations</h1>
+      <TitrePage icone="observer" couleur="vert">Observations</TitrePage>
       <p className="muet">Choisissez une évaluation en cours.</p>
       {!liste.length && <div className="vide">Aucune évaluation en cours. <Link to="/evaluations">Démarrer une évaluation</Link></div>}
       <ul className="liste">

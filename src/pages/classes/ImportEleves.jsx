@@ -5,6 +5,7 @@ import { creer, creerPlusieurs, modifier, lister } from '../../../lib/accesDonne
 import { peutEcrireClasse } from '../../../lib/droits.js';
 import { decoderOctets, detecterSeparateur, analyserCsv, proposerCorrespondance, lireEleves, abregerNoms, classesDuFichier, planifierImport, normaliser, CHAMPS_IMPORT } from '../../../lib/importCsv.js';
 import { anneeCourante } from './ListeClasses.jsx';
+import { TitrePage } from '../../composants/Icone.jsx';
 
 const NOMS_SEP = { ';': 'point-virgule', ',': 'virgule', '\t': 'tabulation' };
 
@@ -68,7 +69,7 @@ export default function ImportEleves() {
 
   return (
     <div style={{ maxWidth: 900 }}>
-      <h1>Importer des élèves</h1>
+      <TitrePage icone="importer" couleur="bleu">Importer des élèves</TitrePage>
       <ol className="ligne petit muet" style={{ listStyle: 'none', padding: 0, gap: 14 }}>
         {['Fichier', 'Colonnes', 'Aperçu', 'Validation'].map((t, i) => <li key={t} style={{ fontWeight: etape === i + 1 ? 800 : 400, color: etape === i + 1 ? 'var(--bleu)' : undefined }}>{i + 1}. {t}</li>)}
       </ol>

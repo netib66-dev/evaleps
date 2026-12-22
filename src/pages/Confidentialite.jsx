@@ -6,6 +6,7 @@ import { anneesASupprimer, echeanceSuppression, dateLongue, sauvegardeRecente } 
 import Sauvegarde, { CLE_DERNIERE } from '../composants/Sauvegarde.jsx';
 import { telechargerJson } from '../../lib/exports.js';
 import { peutExporter } from '../../lib/droits.js';
+import { TitrePage } from '../composants/Icone.jsx';
 
 export default function Confidentialite() {
   const u = useUtilisateur();
@@ -30,7 +31,7 @@ export default function Confidentialite() {
 
   return (
     <div style={{ maxWidth: 860 }}>
-      <h1>Données et confidentialité</h1>
+      <TitrePage icone="confidentialite" couleur="bleu">Données et confidentialité</TitrePage>
       <h2>Données stockées par élève</h2>
       <div className="defile-x"><table className="tableau">
         <thead><tr><th>Donnée</th><th>Finalité</th></tr></thead>

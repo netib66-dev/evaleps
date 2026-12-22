@@ -2,6 +2,7 @@ import { useListe, useUtilisateur, useAction, useToast } from '../../outils/useD
 import { modifier, journaliser } from '../../../lib/accesDonnees.js';
 import { ROLES, LIBELLES_ROLES } from '../../../lib/droits.js';
 import Toast from '../../composants/Toast.jsx';
+import { TitrePage } from '../../composants/Icone.jsx';
 
 export default function Utilisateurs() {
   const moi = useUtilisateur();
@@ -16,7 +17,7 @@ export default function Utilisateurs() {
   });
   return (
     <div>
-      <h1>Utilisateurs</h1>
+      <TitrePage icone="utilisateurs" couleur="bleu">Utilisateurs</TitrePage>
       <p className="muet">Un nouveau compte reçoit le rôle Enseignant. Changez ici le rôle d’un utilisateur.</p>
       {erreur && <div className="message erreur">{erreur}</div>}
       <ul className="liste">

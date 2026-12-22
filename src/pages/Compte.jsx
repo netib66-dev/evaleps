@@ -9,6 +9,7 @@ import Installer from '../composants/Installer.jsx';
 import MentionAuteur from '../composants/MentionAuteur.jsx';
 import ConfigSynchro from '../composants/ConfigSynchro.jsx';
 import Sauvegarde from '../composants/Sauvegarde.jsx';
+import { TitrePage } from '../composants/Icone.jsx';
 
 function ChangerCode({ u }) {
   const [f, setF] = useState({ ancien: '', nouveau: '', nouveau2: '' });
@@ -65,7 +66,7 @@ export default function Compte() {
   const etablissement = modeDonnees() === 'etablissement';
   return (
     <div className="pile">
-      <h1>Mon compte</h1>
+      <TitrePage icone="compte" couleur="bleu">Mon compte</TitrePage>
       <div className="carte">
         <strong>{u.nom}</strong><br />
         <span className="muet">{u.email}</span><br />

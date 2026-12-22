@@ -45,7 +45,7 @@ lib/                      logique métier, sans interface
   tests/                  tests unitaires (Vitest)
 src/
   App.jsx                 routes
-  composants/             navigation, recherche globale, graphiques, champs communs
+  composants/             navigation, recherche globale, graphiques, champs communs, icônes (Icone.jsx : Lucide, licence ISC, intégrées au code)
   pages/                  un dossier par espace : classes, evaluations, observations, bilans, admin
   outils/                 crochets React (useListe…) et formatage d'affichage
 docs/

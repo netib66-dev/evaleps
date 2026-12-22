@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useListe, useUtilisateur } from '../outils/useDonnees.js';
 import { tauxCompletion } from '../../lib/resultats.js';
 import { aujourdhui, dateCourte, LIBELLES_STATUT, COULEUR_STATUT } from '../outils/format.js';
+import Icone from '../composants/Icone.jsx';
 
 export default function TableauDeBord() {
   const u = useUtilisateur();
@@ -36,8 +37,8 @@ export default function TableauDeBord() {
 
       {!lecteur && (
         <section>
-          <button type="button" className="btn vert geant" onClick={demarrer} disabled={!enCours.length}>
-            ⏱️ Démarrer une observation
+          <button type="button" className="btn vert geant avec-icone" onClick={demarrer} disabled={!enCours.length}>
+            <Icone nom="observer" taille={26} /> Démarrer une observation
           </button>
           {!enCours.length && <p className="muet petit">Aucune évaluation en cours. Passez une évaluation au statut « En cours » pour observer.</p>}
           {choix && enCours.length > 1 && (
@@ -55,7 +56,7 @@ export default function TableauDeBord() {
 
       {!lecteur && (
         <section>
-          <h2>Mes séances du jour</h2>
+          <h2 className="titre-section"><Icone nom="seances" />Mes séances du jour</h2>
           {seances.length === 0 && <div className="vide">Aucune séance prévue aujourd’hui.</div>}
           {seances.map((s) => (
             <div className="carte ligne entre" key={s.id}>
@@ -70,7 +71,7 @@ export default function TableauDeBord() {
       )}
 
       <section>
-        <h2>Évaluations récentes</h2>
+        <h2 className="titre-section"><Icone nom="evaluations" />Évaluations récentes</h2>
         {recentes.length === 0 && <div className="vide">Aucune évaluation pour l’instant.</div>}
         {recentes.map((e) => {
           const c = completion(e);
@@ -94,7 +95,7 @@ export default function TableauDeBord() {
 
       {!lecteur && aFinaliser.length > 0 && (
         <section>
-          <h2>À finaliser</h2>
+          <h2 className="titre-section"><Icone nom="verrou" />À finaliser</h2>
           {aFinaliser.map((e) => (
             <Link className="carte cliquable ligne entre" key={e.id} to={`/bilans/${e.id}`}>
               <span><strong>{e.nom}</strong><br /><span className="muet petit">{nomClasse(e.classeId)} · notes non verrouillées</span></span>
@@ -106,11 +107,11 @@ export default function TableauDeBord() {
 
       {!lecteur && (
         <section>
-          <h2>Raccourcis</h2>
+          <h2 className="titre-section"><Icone nom="raccourcis" />Raccourcis</h2>
           <div className="grille">
-            <Link className="btn" to="/classes?nouvelle=1">➕ Nouvelle classe</Link>
-            <Link className="btn" to="/evaluations/nouvelle">➕ Nouvelle évaluation</Link>
-            <Link className="btn" to="/import">📥 Importer des élèves</Link>
+            <Link className="btn avec-icone" to="/classes?nouvelle=1"><Icone nom="nouvelleClasse" /> Nouvelle classe</Link>
+            <Link className="btn avec-icone" to="/evaluations/nouvelle"><Icone nom="nouvelleEvaluation" /> Nouvelle évaluation</Link>
+            <Link className="btn avec-icone" to="/import"><Icone nom="importer" /> Importer des élèves</Link>
           </div>
         </section>
       )}

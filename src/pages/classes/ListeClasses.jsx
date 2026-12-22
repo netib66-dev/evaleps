@@ -3,6 +3,7 @@ import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { useListe, useUtilisateur, useAction } from '../../outils/useDonnees.js';
 import { creer } from '../../../lib/accesDonnees.js';
 import { NIVEAUX_SCOLAIRES } from '../../outils/format.js';
+import Icone, { TitrePage } from '../../composants/Icone.jsx';
 
 export function anneeCourante() {
   const d = new Date();
@@ -40,8 +41,8 @@ export default function ListeClasses() {
   return (
     <div>
       <div className="ligne entre">
-        <h1>Mes classes</h1>
-        {u.role === 'enseignant' && !formulaire && <button type="button" className="btn principal-btn" onClick={() => setParams({ nouvelle: '1' })}>➕ Nouvelle classe</button>}
+        <TitrePage icone="classes" couleur="bleu">Mes classes</TitrePage>
+        {u.role === 'enseignant' && !formulaire && <button type="button" className="btn principal-btn avec-icone" onClick={() => setParams({ nouvelle: '1' })}><Icone nom="ajouter" /> Nouvelle classe</button>}
       </div>
 
       {formulaire && (
@@ -68,7 +69,7 @@ export default function ListeClasses() {
           {annees.map((a) => <option key={a} value={a}>{a}</option>)}
         </select>
         <label className="case"><input type="checkbox" checked={archivees} onChange={(e) => setArchivees(e.target.checked)} />Afficher les classes archivées</label>
-        {u.role === 'enseignant' && <Link className="btn" to="/import">📥 Importer des élèves</Link>}
+        {u.role === 'enseignant' && <Link className="btn avec-icone" to="/import"><Icone nom="importer" /> Importer des élèves</Link>}
       </div>
 
       {visibles.length === 0 && <div className="vide">Aucune classe. {u.role === 'enseignant' && 'Créez une classe ou importez un fichier d’élèves.'}</div>}

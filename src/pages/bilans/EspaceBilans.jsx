@@ -5,6 +5,7 @@ import { resume, progression } from '../../../lib/statistiques.js';
 import { CHAMPS_APPRENTISSAGE, LIBELLES_STATUT, COULEUR_STATUT, dateCourte, classeNiveau } from '../../outils/format.js';
 import { Courbe } from '../../composants/Graphiques.jsx';
 import Onglets from '../../composants/Onglets.jsx';
+import { TitrePage } from '../../composants/Icone.jsx';
 
 function Historique({ evaluations, classes, activites }) {
   const [f, setF] = useState({ annee: '', classe: '', activite: '', ca: '' });
@@ -119,7 +120,7 @@ export default function EspaceBilans() {
   const { donnees: eleves } = useListe('Eleve');
   return (
     <div>
-      <h1>Bilans</h1>
+      <TitrePage icone="bilans" couleur="violet">Bilans</TitrePage>
       <Onglets onglets={[{ cle: 'historique', libelle: 'Évaluations' }, { cle: 'progres', libelle: 'Suivi des progrès' }]} actif={onglet} changer={(o) => setParams({ onglet: o })} />
       {onglet === 'historique' && <Historique evaluations={evaluations} classes={classes} activites={activites} />}
       {onglet === 'progres' && (classes.length ? <Progres key={classes.length} evaluations={evaluations} classes={classes} resultats={resultats} eleves={eleves} /> : <div className="vide">Aucune classe.</div>)}

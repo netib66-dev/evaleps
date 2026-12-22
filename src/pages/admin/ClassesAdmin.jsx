@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useListe, useAction, useToast } from '../../outils/useDonnees.js';
 import { modifier, journaliser } from '../../../lib/accesDonnees.js';
 import Toast from '../../composants/Toast.jsx';
+import { TitrePage } from '../../composants/Icone.jsx';
 
 export default function ClassesAdmin() {
   const { donnees: classes } = useListe('Classe');
@@ -17,7 +18,7 @@ export default function ClassesAdmin() {
   });
   return (
     <div>
-      <h1>Toutes les classes</h1>
+      <TitrePage icone="etablissement" couleur="bleu">Toutes les classes</TitrePage>
       {erreur && <div className="message erreur">{erreur}</div>}
       <ul className="liste">
         {[...classes].sort((a, b) => `${b.anneeScolaire}${a.nom}`.localeCompare(`${a.anneeScolaire}${b.nom}`, 'fr', { numeric: true })).map((c) => (

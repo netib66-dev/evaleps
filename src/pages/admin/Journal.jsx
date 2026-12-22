@@ -1,5 +1,6 @@
 import { useListe } from '../../outils/useDonnees.js';
 import { dateHeure } from '../../outils/format.js';
+import { TitrePage } from '../../composants/Icone.jsx';
 
 const LIBELLES = {
   suppression: 'Suppression', partage: 'Partage', fin_partage: 'Fin de partage', ajustement_note: 'Note ajustée',
@@ -15,7 +16,7 @@ export default function Journal() {
   const liste = [...donnees].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   return (
     <div>
-      <h1>Journal</h1>
+      <TitrePage icone="journal" couleur="bleu">Journal</TitrePage>
       <p className="muet">Suppressions, partages, ajustements de notes verrouillées et autres actions sensibles.</p>
       {!liste.length && <div className="vide">Journal vide.</div>}
       <ul className="liste">

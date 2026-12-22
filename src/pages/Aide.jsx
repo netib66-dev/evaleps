@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import MentionAuteur from '../composants/MentionAuteur.jsx';
+import { TitrePage } from '../composants/Icone.jsx';
 
 // Rubrique Aide : les tutoriels de l'enseignant, avec captures d'écran (données fictives de démonstration).
 // Les images sont dans public/aide/ et mises en cache par la PWA : l'aide reste lisible hors connexion.
@@ -49,7 +50,7 @@ export default function Aide() {
 
   return (
     <div className="aide" style={{ maxWidth: 860 }}>
-      <h1>Aide</h1>
+      <TitrePage icone="aide" couleur="bleu">Aide</TitrePage>
       <p className="muet">Les trois tutoriels pas à pas (démarrer une observation, le mode élève sur tablette, récupérer les saisies des tablettes), réunis ici. Les captures montrent des données fictives.</p>
 
       <nav className="aide-sommaire" aria-label="Sommaire de l’aide">

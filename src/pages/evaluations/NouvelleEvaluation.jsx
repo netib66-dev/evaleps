@@ -4,6 +4,7 @@ import { useListe, useUtilisateur, useAction } from '../../outils/useDonnees.js'
 import { peutEcrireClasse } from '../../../lib/droits.js';
 import { creerEvaluation } from '../../../lib/serviceReferentiel.js';
 import { aujourdhui } from '../../outils/format.js';
+import { TitrePage } from '../../composants/Icone.jsx';
 
 export default function NouvelleEvaluation() {
   const u = useUtilisateur();
@@ -36,7 +37,7 @@ export default function NouvelleEvaluation() {
   return (
     <form onSubmit={valider} style={{ maxWidth: 720 }}>
       <p className="petit"><Link to="/evaluations">‹ Mes évaluations</Link></p>
-      <h1>Nouvelle évaluation</h1>
+      <TitrePage icone="nouvelleEvaluation" couleur="orange">Nouvelle évaluation</TitrePage>
       <div className="carte">
         <label className="champ"><span>Classe</span>
           <select required value={f.classeId} onChange={(e) => setF({ ...f, classeId: e.target.value })}>

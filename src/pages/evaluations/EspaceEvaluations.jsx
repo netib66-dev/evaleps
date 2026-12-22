@@ -5,6 +5,7 @@ import { creer } from '../../../lib/accesDonnees.js';
 import { dupliquerActivite } from '../../../lib/serviceReferentiel.js';
 import Onglets from '../../composants/Onglets.jsx';
 import { CHAMPS_APPRENTISSAGE, LIBELLES_STATUT, COULEUR_STATUT, dateCourte } from '../../outils/format.js';
+import Icone, { TitrePage } from '../../composants/Icone.jsx';
 
 export default function EspaceEvaluations() {
   const u = useUtilisateur();
@@ -12,7 +13,7 @@ export default function EspaceEvaluations() {
   const onglet = params.get('onglet') === 'activites' ? 'activites' : 'evaluations';
   return (
     <div>
-      <h1>Mes évaluations</h1>
+      <TitrePage icone="evaluations" couleur="orange">Mes évaluations</TitrePage>
       <Onglets onglets={[{ cle: 'evaluations', libelle: 'Évaluations' }, { cle: 'activites', libelle: 'Activités (référentiel)' }]} actif={onglet} changer={(o) => setParams({ onglet: o })} />
       {onglet === 'activites' ? <Activites u={u} /> : <Evaluations u={u} />}
     </div>
@@ -28,7 +29,7 @@ function Evaluations({ u }) {
   return (
     <div>
       <div className="ligne" style={{ marginBottom: 12 }}>
-        {u.role === 'enseignant' && <Link className="btn principal-btn" to="/evaluations/nouvelle">➕ Nouvelle évaluation</Link>}
+        {u.role === 'enseignant' && <Link className="btn principal-btn avec-icone" to="/evaluations/nouvelle"><Icone nom="ajouter" /> Nouvelle évaluation</Link>}
         <select aria-label="Filtrer par statut" value={statut} onChange={(e) => setStatut(e.target.value)} style={{ maxWidth: 220 }}>
           <option value="">Tous les statuts</option>
           {Object.entries(LIBELLES_STATUT).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -73,7 +74,7 @@ function Activites({ u }) {
 
   return (
     <div>
-      {enseignant && !nouvelle && <button type="button" className="btn principal-btn" onClick={() => setNouvelle({ nom: '', champApprentissage: 'CA1', niveau: '' })}>➕ Nouvelle activité</button>}
+      {enseignant && !nouvelle && <button type="button" className="btn principal-btn avec-icone" onClick={() => setNouvelle({ nom: '', champApprentissage: 'CA1', niveau: '' })}><Icone nom="ajouter" /> Nouvelle activité</button>}
       {nouvelle && (
         <form className="carte" onSubmit={(e) => { e.preventDefault(); executer(async () => { const a = await creer('Activite', { ...nouvelle, nom: nouvelle.nom.trim(), estModele: false }); navigate(`/activites/${a.id}`); }); }}>
           <label className="champ"><span>Nom (APSA)</span><input required placeholder="ex. Demi-fond" value={nouvelle.nom} onChange={(e) => setNouvelle({ ...nouvelle, nom: e.target.value })} /></label>

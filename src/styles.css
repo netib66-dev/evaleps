@@ -168,3 +168,24 @@ table.tableau th button { all: unset; cursor: pointer; font-weight: 700; }
 
 /* Points affichés dans la case de saisie (critère « écart ») */
 .suffixe-champ { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); pointer-events: none; white-space: nowrap; }
+
+/* Icônes (Lucide) */
+.icone { flex-shrink: 0; vertical-align: -0.2em; }
+.pastille-icone { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0; background: var(--bleu-clair); color: var(--bleu-2); }
+.pastille-icone.vert { background: var(--vert-clair); color: var(--vert); }
+.pastille-icone.orange { background: var(--orange-clair); color: var(--orange); }
+.pastille-icone.rouge { background: var(--rouge-clair); color: var(--rouge); }
+.pastille-icone.violet { background: #efe9fb; color: #6b3fb5; }
+.pastille-icone.cyan { background: #e2f4f6; color: #137a87; }
+.titre-page { display: flex; align-items: center; gap: 12px; }
+.titre-page .pastille-icone { width: 38px; height: 38px; }
+.titre-section { display: flex; align-items: center; gap: 8px; }
+.titre-section .icone { color: var(--bleu-2); }
+.carte.tuile-outil { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; row-gap: 2px; align-items: start; }
+.tuile-outil .pastille-icone { grid-row: span 2; }
+.btn .icone { margin-right: 2px; }
+.btn.avec-icone { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.onglets-bas a .ico { display: grid; place-items: center; height: 26px; }
+.onglets-bas a.active .ico { color: var(--bleu-2); }
+.lateral a .icone, .lateral .lien-nav .icone { opacity: .9; }
+.lateral .mention-demo { display: flex; align-items: center; gap: 8px; padding: 8px 16px; opacity: .75; }
