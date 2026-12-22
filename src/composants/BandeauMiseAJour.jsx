@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import Icone from './Icone.jsx';
 
 const INTERVALLE_VERIFICATION = 30 * 60 * 1000; // toutes les 30 minutes
 
@@ -23,11 +24,16 @@ export default function BandeauMiseAJour() {
   };
 
   if (!nouvelleVersion || masque) return null;
+  // Fenêtre au milieu de l'écran : toujours visible et touchable, sans défilement, sur téléphone comme sur tablette.
   return (
-    <div className="bandeau-maj" role="status">
-      <span>Nouvelle version disponible</span>
-      <button type="button" className="maj" onClick={mettreAJour}>Mettre à jour</button>
-      <button type="button" className="plus-tard" onClick={() => setMasque(true)}>Plus tard</button>
+    <div className="fenetre-maj" role="dialog" aria-modal="true" aria-labelledby="titre-maj" onClick={() => setMasque(true)}>
+      <div className="carte-maj" onClick={(e) => e.stopPropagation()}>
+        <div className="icone-maj" aria-hidden="true"><Icone nom="installer" /></div>
+        <h2 id="titre-maj">Nouvelle version disponible</h2>
+        <p>Mettez à jour quand vous le souhaitez, par exemple entre deux classes. Vos données restent sur cet appareil.</p>
+        <button type="button" className="btn principal-btn plein" onClick={mettreAJour} autoFocus>Mettre à jour</button>
+        <button type="button" className="btn plein" onClick={() => setMasque(true)}>Plus tard</button>
+      </div>
     </div>
   );
 }

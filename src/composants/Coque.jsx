@@ -59,11 +59,11 @@ export default function Coque({ utilisateur, children }) {
           {etablissement && <button type="button" className="pastille-compte" onClick={deconnexion} aria-label="Verrouiller" title="Verrouiller"><Icone nom="verrou" /></button>}
           <Link className="pastille-compte" to="/compte" aria-label="Mon compte">{initiales}</Link>
         </header>
+        <div className="filigrane-espace" style={{ '--decor': `url(${decor})` }} aria-hidden="true" />
         <main className="contenu">
           {avecBandeau && <div className="bandeau-espace" style={{ '--decor': `url(${decor})` }} aria-hidden="true" />}
           <RappelFinAnnee />{children}
         </main>
-        <div className="filigrane-espace" style={{ '--decor': `url(${decor})` }} aria-hidden="true" />
       </div>
       <nav className="onglets-bas" aria-label="Navigation principale">
         {ESPACES.map((e) => (
