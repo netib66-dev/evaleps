@@ -189,13 +189,13 @@ Reprise de la fiche d’observation de l’enseignant (`referentielHandball` dan
 
 | Compétence (points) | Compteurs | Barème proposé |
 |---|---|---|
-| Tir (10) | tir cadré, tir non cadré, but | barème de l’enseignant : tir cadré +1, **but +2** (compte double), tir non cadré −1 ; total borné entre 0 et 10 (compétence « cumul », `cumulMax`, critères `bareme.mode = 'parAction'`) |
+| Efficacité individuelle (10) | tir cadré, tir non cadré, but | **ratio** sur les tirs tentés (cadrés + non cadrés + buts) : tir cadré +1, **but +2** (compte double), tir non cadré −1 ; efficacité = points obtenus ÷ points possibles (2 par tir tenté), entre 0 et 100 % (compétence `ratio`, `efficaciteCompetence`, critères `bareme.mode = 'parAction'`). Ex. 3 cadrés, 2 buts, 1 non cadré : 6 tirs, 6 pts sur 12 → 50 %. Sans tir tenté, la compétence n’est pas observée. Tirs tentés et efficacité s’affichent pendant la saisie. |
 | Conservation de la balle (4) | balle perdue | 0-1 → 3, 2-3 → 2, 4-5 → 1, 6+ → 0 |
 | Défense et gardien (6) | interception, arrêt gardien | interceptions : 1 point par interception jusqu’à 3 ; arrêts : 1-2 → 1, 3-4 → 2, 5+ → 3 (compteur « facultatif » : vide pour un joueur de champ, il ne compte pas) |
 
 Un compteur non touché vaut 0 dès que l’élève a une saisie dans l’évaluation (`completerCompteurs`), sauf s’il est facultatif.
 
-Hors Tir, la fiche ne donnait pas de barème : ceux-ci sont une proposition, modifiables dans l’éditeur d’activité (« Points par action » dans le barème d’un critère, « Additionner les points des actions » sur la compétence, « Facultatif » sur un compteur). L’évaluation de démonstration est en brouillon sur la 3e B ; en mode établissement, l’activité est ajoutée comme modèle au compte du responsable de l’appareil. La première version (Tir n°1 / Tir n°2) est remplacée automatiquement (migrations `handball:v2` puis `v3`).
+Hors Tir, la fiche ne donnait pas de barème : ceux-ci sont une proposition, modifiables dans l’éditeur d’activité (« Points par action » dans le barème d’un critère, « Ratio d’efficacité » ou « Additionner » sur la compétence, « Facultatif » sur un compteur). L’évaluation de démonstration est en brouillon sur la 3e B ; en mode établissement, l’activité est ajoutée comme modèle au compte du responsable de l’appareil. La première version (Tir n°1 / Tir n°2) est remplacée automatiquement (migrations `handball:v2` à `v4`).
 
 **Onglet ⚔️ Match (2 équipes)** (`src/pages/observations/Match.jsx`, ouvert par défaut quand l’évaluation a des compteurs) : composition des équipes A et B (depuis un groupe ou en touchant les élèves), puis les deux équipes côte à côte avec le score (somme des buts). On touche un joueur, puis l’action : +1 sur son compteur, avec annulation. La composition est gardée pour la séance (sessionStorage). Même écran sur les tablettes du mode élève (bouton « ⚔️ Observer un match », `evaleps:eleve:match:v1`) : les saisies partent avec celles de la tablette, au nom de l’observateur ; une tablette par match.
 

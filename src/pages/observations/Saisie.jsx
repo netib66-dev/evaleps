@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useEnregistrement, useListe, useUtilisateur, useToast } from '../../outils/useDonnees.js';
 import { peutEcrireClasse } from '../../../lib/droits.js';
 import { noteFinale, criteresDeCopie, valeurRetenue, estCritereEcart, avancementSaisie } from '../../../lib/bareme.js';
-import { DetailEcart, suffixeEcart, suffixePoints } from '../../composants/Ecart.jsx';
+import { DetailEcart, LigneEfficacite, suffixeEcart, suffixePoints } from '../../composants/Ecart.jsx';
 import { fusionnerEnAttente, tauxCompletion } from '../../../lib/resultats.js';
 import { saisirObservation, annulerSaisie } from '../../../lib/serviceResultats.js';
 import * as file from '../../../lib/fileSynchro.js';
@@ -160,6 +160,7 @@ export default function Saisie() {
       {(ev.copieCriteres?.competences || []).map((c) => (
         <section key={c.id}>
           <h3>{c.nom}</h3>
+          <LigneEfficacite competence={c} observations={propsEcart(eleve).observations} points={notesVisibles} />
           {c.criteres.map((k) => blocCritere(eleve, k))}
         </section>
       ))}

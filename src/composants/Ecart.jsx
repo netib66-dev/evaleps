@@ -1,4 +1,4 @@
-import { detailEcart, estCritereEcart, estNote, legendeEcart, pointsDepuisValeur, pointsMaxCritere } from '../../lib/bareme.js';
+import { efficaciteCompetence, detailEcart, estCritereEcart, estNote, legendeEcart, pointsDepuisValeur, pointsMaxCritere } from '../../lib/bareme.js';
 
 const nombre = (x) => String(x).replace('.', ',');
 
@@ -44,6 +44,18 @@ export function DetailEcart({ critere, observations, criteresParId, sexe, bareme
           Écart{unite ? ` (${unite.trim()})` : ''} : {legende.map((l) => `${l.libelle} → ${nombre(l.points)} pt${l.points > 1 ? 's' : ''}`).join(' · ')}
         </p>
       )}
+    </div>
+  );
+}
+
+/** Sous le titre d'une compétence « ratio » : tirs tentés, points obtenus sur points possibles, efficacité. */
+export function LigneEfficacite({ competence, observations, points = true }) {
+  if (!competence?.ratio) return null;
+  const e = efficaciteCompetence(competence, observations);
+  return (
+    <div className="carte ligne entre" style={{ margin: '0 0 8px', padding: '8px 12px', background: 'var(--bleu-clair)', borderColor: 'var(--bleu-clair)' }} data-efficacite>
+      <span>Tirs tentés : <strong>{e.tentes}</strong>{points && e.tentes > 0 ? <> · {nombre(e.points)} pts sur {nombre(e.max)}</> : null}</span>
+      <strong style={{ fontSize: '1.2rem' }}>{e.pourcentage === null ? 'Efficacité —' : `Efficacité ${nombre(e.pourcentage)} %`}</strong>
     </div>
   );
 }

@@ -3,7 +3,7 @@ import * as modeEleve from '../../../lib/modeEleve.js';
 import * as donnees from '../../../lib/accesDonnees.js';
 import { importerSaisiesEleves } from '../../../lib/serviceResultats.js';
 import { criteresDeCopie, avancementSaisie } from '../../../lib/bareme.js';
-import { DetailEcart, suffixeSaisie } from '../../composants/Ecart.jsx';
+import { DetailEcart, LigneEfficacite, suffixeSaisie } from '../../composants/Ecart.jsx';
 import { useModeEleve } from '../../outils/useModeEleve.js';
 import { useSynchroTablette } from '../../outils/useSynchroTablette.js';
 import { useEcranAllume } from '../../outils/useEcranAllume.js';
@@ -152,6 +152,7 @@ export default function ModeEleve() {
             {(copie.competences || []).map((c) => (
               <section key={c.id}>
                 <h3>{c.nom}</h3>
+                <LigneEfficacite competence={c} observations={saisiesDe(camarade.id)} />
                 {c.criteres.map((k) => {
                   const essais = Math.max(1, Number(k.nbEssais) || 1);
                   return (

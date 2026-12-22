@@ -115,7 +115,7 @@ export default function EditeurBareme({ critere, changer, lectureSeule, autresCr
           {b.mode === 'parAction' ? (
             <div>
               <label className="champ" style={{ maxWidth: 260 }}><span>Points pour chaque action (négatif possible)</span><input type="number" step="any" value={b.points ?? ''} onChange={(e) => maj({ points: nombre(e.target.value) })} /></label>
-              <p className="muet petit">Ex. handball : tir cadré 1, but 2, tir non cadré −1. Les points des actions s’additionnent dans la compétence : cochez « Additionner les points des actions » sur la compétence et indiquez son maximum.</p>
+              <p className="muet petit">Ex. handball : tir cadré 1, but 2, tir non cadré −1. Sur la compétence, choisissez ensuite le calcul : « Ratio d’efficacité » (points obtenus ÷ points possibles sur les actions tentées) ou « Additionner » (total plafonné).</p>
             </div>
           ) : b.mode === 'lineaire' ? (
             <div>

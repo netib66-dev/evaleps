@@ -126,13 +126,22 @@ function BlocCompetence({ competence, criteres, tousCriteres, pourcentage, lectu
         <input type="checkbox" disabled={lectureSeule} checked={!!competence.auChoix} onChange={(e) => executer(() => modifier('Competence', competence.id, { auChoix: e.target.checked }))} />
         Un seul critère à remplir, au choix (ex. une durée ou un contrat parmi plusieurs) : si plusieurs sont remplis, le meilleur compte
       </label>}
-      {(Number(competence.cumulMax) > 0 || criteres.some((k) => k.bareme?.mode === 'parAction')) && (
+      {(Number(competence.cumulMax) > 0 || competence.ratio || criteres.some((k) => k.bareme?.mode === 'parAction')) && (
         <div className="ligne petit" style={{ marginTop: 8, gap: 8 }}>
-          <label className="case"><input type="checkbox" disabled={lectureSeule} checked={Number(competence.cumulMax) > 0} onChange={(e) => executer(() => modifier('Competence', competence.id, { cumulMax: e.target.checked ? 10 : 0 }))} />
-            Additionner les points des actions (critères « points par action »), total entre 0 et</label>
-          <input type="number" min="1" step="any" aria-label="Maximum du total" disabled={lectureSeule || !(Number(competence.cumulMax) > 0)} value={competence.cumulMax || ''} style={{ width: 80 }}
-            onChange={(e) => executer(() => modifier('Competence', competence.id, { cumulMax: Math.max(0, Number(e.target.value) || 0) }))} />
-          <span>points = 100 % de la compétence</span>
+          <label className="ligne" style={{ gap: 6 }}>Points par action :
+            <select disabled={lectureSeule} aria-label="Calcul de la compétence" value={competence.ratio ? 'ratio' : Number(competence.cumulMax) > 0 ? 'cumul' : ''}
+              onChange={(e) => executer(() => modifier('Competence', competence.id, { ratio: e.target.value === 'ratio', cumulMax: e.target.value === 'cumul' ? (Number(competence.cumulMax) || 10) : 0 }))}>
+              <option value="">— non utilisés —</option>
+              <option value="ratio">Ratio d’efficacité (points ÷ points possibles sur les actions tentées)</option>
+              <option value="cumul">Additionner (total plafonné)</option>
+            </select>
+          </label>
+          {!competence.ratio && Number(competence.cumulMax) > 0 && (
+            <label className="ligne" style={{ gap: 6 }}>total entre 0 et
+              <input type="number" min="1" step="any" aria-label="Maximum du total" disabled={lectureSeule} value={competence.cumulMax || ''} style={{ width: 80 }}
+                onChange={(e) => executer(() => modifier('Competence', competence.id, { cumulMax: Math.max(0, Number(e.target.value) || 0) }))} />
+              points = 100 %</label>
+          )}
         </div>
       )}
       <ul className="liste" style={{ marginTop: 10 }}>
