@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useEnregistrement, useListe, useUtilisateur, useAction, useToast } from '../../outils/useDonnees.js';
 import { creer, modifier, supprimer, lister } from '../../../lib/accesDonnees.js';
 import { repartitionPoids, NIVEAUX_ECHELLE_DEFAUT, TYPES_NUMERIQUES } from '../../../lib/bareme.js';
-import { appliquerOrdre, dupliquerActivite } from '../../../lib/serviceReferentiel.js';
+import { appliquerOrdre, dupliquerActivite, supprimerActivite, evaluationsDeActivite } from '../../../lib/serviceReferentiel.js';
 import { CHAMPS_APPRENTISSAGE, LIBELLES_TYPE } from '../../outils/format.js';
 import EditeurBareme from './EditeurBareme.jsx';
 import Toast from '../../composants/Toast.jsx';
@@ -179,6 +179,7 @@ export default function EditeurActivite() {
   const { erreur, executer } = useAction();
   const { toast, afficher, fermer } = useToast();
   const glisser = useGlisser('Competence', competences, executer);
+  const [suppression, setSuppression] = useState(null);
   if (chargement) return null;
   if (!activite) return <div className="vide">Activité introuvable.</div>;
   const lectureSeule = activite.enseignantId !== u.id;
@@ -219,7 +220,33 @@ export default function EditeurActivite() {
           await creer('Competence', { activiteId: activite.id, nom: `Compétence ${n + 1}`, description: '', poids: 1, ordre: n + 1 });
         })}><Icone nom="ajouter" /> Compétence</button>
       )}
+      {(activite.enseignantId === u.id || u.role === 'admin') && u.role !== 'consultation' && (
+        <div style={{ marginTop: 28 }}>
+          <button type="button" className="btn danger discret avec-icone" data-supprimer-activite onClick={() => executer(async () => setSuppression(await evaluationsDeActivite(activite.id)))}><Icone nom="supprimer" /> Supprimer l’activité</button>
+        </div>
+      )}
+      {suppression && (
+        <FenetreSuppressionActivite activite={activite} evaluations={suppression} fermer={() => setSuppression(null)}
+          confirmer={() => executer(async () => { await supprimerActivite(activite.id); setSuppression(null); navigate('/evaluations?onglet=activites'); })} />
+      )}
       <Toast toast={toast} fermer={fermer} />
+    </div>
+  );
+}
+
+function FenetreSuppressionActivite({ activite, evaluations, fermer, confirmer }) {
+  return (
+    <div className="fenetre-maj" role="dialog" aria-modal="true" aria-labelledby="titre-suppr-act" onClick={fermer}>
+      <div className="carte-maj" onClick={(e) => e.stopPropagation()} style={{ textAlign: 'left' }} data-fenetre-suppr-activite>
+        <div className="icone-maj" aria-hidden="true" style={{ background: 'linear-gradient(135deg,#b3261e,#e05a4f)' }}><Icone nom="supprimer" /></div>
+        <h2 id="titre-suppr-act" style={{ textAlign: 'center', color: '#9b1c14' }}>Supprimer l’activité « {activite.nom} » ?</h2>
+        <p>Ses compétences, critères et barèmes seront effacés de cet appareil{activite.estModele ? ', et elle ne sera plus proposée comme modèle aux collègues' : ''}.</p>
+        {evaluations.length > 0
+          ? <div className="message info petit">{evaluations.length} évaluation{evaluations.length > 1 ? 's ont' : ' a'} été créée{evaluations.length > 1 ? 's' : ''} avec cette activité ({evaluations.map((e) => e.nom).join(', ')}). {evaluations.length > 1 ? 'Elles gardent leur barème, leurs observations et leurs notes' : 'Elle garde son barème, ses observations et ses notes'} ; seul « Reprendre le barème de l’activité » ne sera plus possible.</div>
+          : <p className="petit muet">Aucune évaluation n’utilise cette activité.</p>}
+        <button type="button" className="btn danger plein" onClick={confirmer} data-confirmer-suppr-activite>Supprimer l’activité</button>
+        <button type="button" className="btn plein" onClick={fermer} autoFocus>Annuler</button>
+      </div>
     </div>
   );
 }

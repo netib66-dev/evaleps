@@ -21,6 +21,7 @@ export default function FicheEvaluation() {
   const u = useUtilisateur();
   const { donnee: ev, chargement } = useEnregistrement('Evaluation', id);
   const { donnee: classe } = useEnregistrement('Classe', ev?.classeId);
+  const { donnee: activiteSource, chargement: chargementActivite } = useEnregistrement('Activite', ev?.activiteId);
   const { donnees: classes } = useListe('Classe', { archivee: false });
   const { donnees: eleves } = useListe('Eleve', { classeId: ev?.classeId || '-', actif: true });
   const { donnees: observations } = useListe('Observation', { evaluationId: id }, u.role !== 'consultation');
@@ -101,11 +102,12 @@ export default function FicheEvaluation() {
         {brouillon && ecriture && !editionBareme && (
           <span className="ligne" style={{ gap: 8 }}>
             <button type="button" className="btn avec-icone" onClick={() => setEditionBareme(true)} data-modifier-bareme><Icone nom="modifier" /> Modifier le barème</button>
-            <button type="button" className="btn" data-reprendre-bareme onClick={() => (!ev.copieCriteres?.modifiee || window.confirm('Reprendre le barème de l’activité ? Les modifications faites pour cette évaluation seront remplacées.')) && executer(async () => { await actualiserCopie(ev.id); afficher('Barème de l’activité repris'); })}>Reprendre le barème de l’activité</button>
+            {activiteSource && <button type="button" className="btn" data-reprendre-bareme onClick={() => (!ev.copieCriteres?.modifiee || window.confirm('Reprendre le barème de l’activité ? Les modifications faites pour cette évaluation seront remplacées.')) && executer(async () => { await actualiserCopie(ev.id); afficher('Barème de l’activité repris'); })}>Reprendre le barème de l’activité</button>}
           </span>
         )}
       </div>
       {brouillon && ecriture && !editionBareme && <p className="petit muet">En brouillon, gardez le barème de l’activité, reprenez sa version actuelle si vous l’avez modifiée depuis, ou adaptez le barème pour cette seule évaluation.</p>}
+      {!activiteSource && !chargementActivite && ev.activiteId && <p className="petit muet" data-activite-supprimee>L’activité d’origine a été supprimée : cette évaluation garde son barème.</p>}
       {ev.copieCriteres?.modifiee && !editionBareme && <p><span className="badge orange" data-bareme-modifie>Barème adapté pour cette évaluation</span></p>}
       {editionBareme ? <BaremeEvaluation evaluation={ev} fermer={() => setEditionBareme(false)} executer={executer} afficher={afficher} /> : <BaremeDetaille evaluation={ev} />}
 
