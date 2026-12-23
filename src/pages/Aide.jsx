@@ -274,6 +274,8 @@ export default function Aide() {
         <p><strong>Règle d’or : importer, vérifier, puis effacer.</strong> Une tablette effacée ne garde aucune trace de la séance.</p>
         <p className="muet">L’évaluation peut rester « En cours » sur plusieurs séances : vous reprenez là où vous vous étiez arrêté.</p>
         <p className="muet"><strong>Supprimer une évaluation</strong> (erreur, essai, évaluation abandonnée) : ouvrez-la → <strong><Icone nom="supprimer" /> Supprimer l’évaluation</strong>, en bas de la fiche. Ses observations et ses notes sont effacées avec elle : exportez d’abord le bilan si vous voulez en garder une trace.</p>
+        <p className="muet"><strong>Supprimer une activité</strong> (le modèle avec ses critères et ses barèmes) : <Link to="/evaluations?onglet=activites">Évaluations → Activités (référentiel)</Link> → ouvrez l’activité → <strong><Icone nom="supprimer" /> Supprimer l’activité</strong>, en bas de la page. Les évaluations déjà créées avec elle gardent leur barème, leurs observations et leurs notes ; seul « Reprendre le barème de l’activité » n’est plus possible. Seuls l’auteur de l’activité et l’administrateur peuvent la supprimer.</p>
+        <Capture nom="activite-supprimer" alt="Fenêtre de confirmation avant de supprimer une activité : les évaluations créées avec elle gardent leur barème et leurs notes" />
       </Chapitre>
 
       <Chapitre id="outils" {...p}>
