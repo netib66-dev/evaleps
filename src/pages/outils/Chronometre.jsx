@@ -44,7 +44,7 @@ export default function Chronometre() {
 
   return (
     <div className="pile">
-      <div className="carte ligne entre" style={{ position: 'sticky', top: 0, zIndex: 5, flexWrap: 'wrap', gap: 8 }}>
+      <div className="carte ligne entre" style={{ position: 'sticky', top: 'var(--sous-entete)', zIndex: 5, flexWrap: 'wrap', gap: 8 }}>
         <span style={{ fontSize: '2.6rem', fontWeight: 800, fontVariantNumeric: 'tabular-nums' }} data-chrono>{formatTemps(ecoule)}</span>
         <span className="ligne" style={{ gap: 8 }}>
           {enCours ? <button type="button" className="btn danger" onClick={arreter}><Icone nom="stop" /> Arrêter</button>

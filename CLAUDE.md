@@ -62,7 +62,6 @@ bottom: calc(var(--barre) + env(safe-area-inset-bottom));
 ```
 
 - Une barre `sticky` sous l'en-tête utilise `top: 'var(--sous-entete)'` (défini dans `src/styles.css`, zone sûre comprise), jamais une valeur en pixels.
-  Défaut connu : `Chronometre.jsx` et `ChronoNatation.jsx` sont encore à `top: 0`, leur barre passe sous l'en-tête au défilement.
 - Ne pas retirer les zones sûres existantes : `.entete`, `.principal`, `.onglets-bas`, `.lateral`, `.toast`, `.actions-bas`, `.ecran-ouverture`.
 - Une seule source de marge : avec Capacitor, ne pas cumuler un réglage natif (`contentInset`, plugin de barre d'état) avec ces règles CSS.
 
