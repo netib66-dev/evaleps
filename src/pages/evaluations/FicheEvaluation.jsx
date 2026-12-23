@@ -10,6 +10,7 @@ import { tauxCompletion } from '../../../lib/resultats.js';
 import { LIBELLES_STATUT, COULEUR_STATUT, dateCourte } from '../../outils/format.js';
 import Toast from '../../composants/Toast.jsx';
 import BaremeDetaille from '../../composants/BaremeDetaille.jsx';
+import BaremeEvaluation from './BaremeEvaluation.jsx';
 import Icone, { avecIcone } from '../../composants/Icone.jsx';
 
 const LIBELLE_TRANSITION = { en_cours: '▶ Démarrer (en cours)', cloturee: '■ Clôturer', brouillon: 'Repasser en brouillon' };
@@ -25,6 +26,7 @@ export default function FicheEvaluation() {
   const { donnees: observations } = useListe('Observation', { evaluationId: id }, u.role !== 'consultation');
   const [cibleDuplication, setCible] = useState('');
   const [suppression, setSuppression] = useState(false);
+  const [editionBareme, setEditionBareme] = useState(false);
   const { erreur, executer } = useAction();
   const { toast, afficher, fermer } = useToast();
   if (chargement) return null;
@@ -95,10 +97,17 @@ export default function FicheEvaluation() {
         {!brouillon && <p className="muet petit">Mode, note maximale, arrondi et barèmes sont figés depuis le démarrage de l’évaluation.</p>}
       </fieldset>
 
-      <div className="ligne entre"><h2><Icone nom="bareme" /> Barème</h2>
-        {brouillon && ecriture && <button type="button" className="btn" onClick={() => executer(async () => { await actualiserCopie(ev.id); afficher('Référentiel actualisé'); })}>Reprendre le référentiel actuel</button>}
+      <div className="ligne entre" style={{ flexWrap: 'wrap', gap: 8 }}><h2><Icone nom="bareme" /> Barème</h2>
+        {brouillon && ecriture && !editionBareme && (
+          <span className="ligne" style={{ gap: 8 }}>
+            <button type="button" className="btn avec-icone" onClick={() => setEditionBareme(true)} data-modifier-bareme><Icone nom="modifier" /> Modifier le barème</button>
+            <button type="button" className="btn" data-reprendre-bareme onClick={() => (!ev.copieCriteres?.modifiee || window.confirm('Reprendre le barème de l’activité ? Les modifications faites pour cette évaluation seront remplacées.')) && executer(async () => { await actualiserCopie(ev.id); afficher('Barème de l’activité repris'); })}>Reprendre le barème de l’activité</button>
+          </span>
+        )}
       </div>
-      <BaremeDetaille evaluation={ev} />
+      {brouillon && ecriture && !editionBareme && <p className="petit muet">En brouillon, gardez le barème de l’activité, reprenez sa version actuelle si vous l’avez modifiée depuis, ou adaptez le barème pour cette seule évaluation.</p>}
+      {ev.copieCriteres?.modifiee && !editionBareme && <p><span className="badge orange" data-bareme-modifie>Barème adapté pour cette évaluation</span></p>}
+      {editionBareme ? <BaremeEvaluation evaluation={ev} fermer={() => setEditionBareme(false)} executer={executer} afficher={afficher} /> : <BaremeDetaille evaluation={ev} />}
 
       {u.role === 'enseignant' && (
         <>
