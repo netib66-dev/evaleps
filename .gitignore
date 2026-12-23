@@ -7,3 +7,10 @@ dist
 .env
 .env.*
 !.env.example
+
+# Signature Apple : jamais dans le dépôt
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+*.provisionprofile

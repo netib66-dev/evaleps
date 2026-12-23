@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Icone from './Icone.jsx';
+import { estNatif } from '../outils/natif.js';
 
 // Propose d'installer l'application (PWA) sur l'écran d'accueil.
 // Android / Chrome / Edge : bouton d'installation natif. iPad / iPhone : marche à suivre (Safari n'a pas de bouton).
@@ -9,7 +10,7 @@ if (typeof window !== 'undefined') {
 }
 
 export const dejaInstallee = () => typeof window !== 'undefined'
-  && (window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true);
+  && (estNatif() || window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true);
 const estApple = () => typeof navigator !== 'undefined'
   && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 

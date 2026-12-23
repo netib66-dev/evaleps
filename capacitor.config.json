@@ -1,0 +1,9 @@
+{
+  "appId": "fr.evaleps.app",
+  "appName": "ÉvalEPS",
+  "webDir": "dist",
+  "backgroundColor": "#f4f6f9",
+  "ios": {
+    "contentInset": "never"
+  }
+}

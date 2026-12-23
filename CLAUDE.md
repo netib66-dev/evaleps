@@ -77,7 +77,14 @@ L'application sert dans des gymnases sans réseau : tout doit fonctionner en mod
 
 ## Cible iOS (Capacitor)
 
-**État : décidé, pas commencé.** Aucun paquet Capacitor ni dossier `ios/` dans le dépôt. Ne pas les ajouter sans demande explicite.
+**État : première phase faite.** Capacitor 9 est installé (`capacitor.config.json`, identifiant `fr.evaleps.app`) et `ios/` est généré (Swift Package Manager, iOS 16 minimum, iPhone et iPad). Jamais compilé ni essayé sur un vrai appareil : il faut un Mac avec Xcode.
+
+**Reste à faire avant toute utilisation avec de vraies classes** (ne pas commencer sans demande explicite) : stockage natif, exports de fichiers, adresse publique des QR codes.
+
+- Capacitor 9 demande **Node 24 ou plus**.
+- `npm run ios` construit `dist/` puis le copie dans `ios/`. À relancer après chaque modification.
+- Ne pas modifier `ios/App/CapApp-SPM/Package.swift` à la main : Capacitor le réécrit.
+- `src/outils/natif.js` (`estNatif()`) dit si l'on est dans l'application iOS.
 
 Principes :
 
@@ -85,7 +92,7 @@ Principes :
 - `base: './'` et `HashRouter` conviennent à cet emballage : les garder.
 - Pas de `server.url` vers le site publié : les fichiers sont embarqués, sinon le hors-ligne est perdu et Apple peut refuser l'application.
 - Le code propre à iOS passe par de petits modules à deux versions (web et native), choisis avec `Capacitor.isNativePlatform()`. Aucun appel à Capacitor dans `src/pages/` ni dans les calculs de `lib/`.
-- Le dossier `ios/` sera versionné, sans les fichiers de signature.
+- Le dossier `ios/` est versionné, sans les fichiers de signature.
 
 À adapter, sans changer les écrans :
 
@@ -95,7 +102,7 @@ Principes :
 | Adresse des QR codes | `PreparerModeEleve.jsx`, `PartagerApplication.jsx` | Ils utilisent `window.location`, interne dans l'application iOS. Il faudra l'adresse publique du site. |
 | Fichiers exportés | `src/outils/fichiers.js`, `lib/exports.js` | Le téléchargement par lien ne convient pas : passer par le partage iOS. |
 | Appareil photo | `ScannerQr.jsx` | Texte d'autorisation `NSCameraUsageDescription` obligatoire. |
-| Mise à jour, installation | `BandeauMiseAJour.jsx`, `Installer.jsx`, `AvisNouveauLogo.jsx` | À masquer dans l'application iOS : l'App Store s'en charge. |
+| Mise à jour, installation | `BandeauMiseAJour.jsx`, `Installer.jsx`, `AvisNouveauLogo.jsx` | **Fait** : masqués dans l'application iOS, l'App Store s'en charge. |
 | Service worker | `vite.config.js` | Utile au web seulement ; dans l'application iOS, les fichiers sont déjà embarqués. |
 
 Avant l'envoi à Apple : politique de confidentialité, déclaration des données, accord de l'établissement et du DPO pour de vraies classes, et un essai sur un vrai iPhone et un vrai iPad (encoche, mode avion, appareil photo, partage, reprise des données après mise à jour).
@@ -113,7 +120,7 @@ Avant l'envoi à Apple : politique de confidentialité, déclaration des donnée
 |---|---|
 | Interface | React 19 en JavaScript (JSX, sans TypeScript), React Router 7 avec `HashRouter` |
 | Construction | Vite 8, `base: './'` |
-| Emballage iOS (prévu, pas encore installé) | Capacitor |
+| Emballage iOS | Capacitor 9 (Node 24 ou plus) |
 | PWA | `vite-plugin-pwa` (Workbox), mise à jour déclenchée par l'utilisateur |
 | Styles | un seul fichier CSS, `src/styles.css`, avec variables CSS |
 | Icônes | `lucide-react`, uniquement via `src/composants/Icone.jsx` |

@@ -4,6 +4,7 @@ import { HashRouter } from 'react-router-dom';
 import App from './App.jsx';
 import BandeauMiseAJour from './composants/BandeauMiseAJour.jsx';
 import AvisNouveauLogo from './composants/AvisNouveauLogo.jsx';
+import { estNatif } from './outils/natif.js';
 import './styles.css';
 import { demarrerSynchro } from '../lib/serviceResultats.js';
 import * as modeEleve from '../lib/modeEleve.js';
@@ -27,8 +28,9 @@ ouvrirSeanceDepuisAdresse().finally(() => createRoot(document.getElementById('ra
   <React.StrictMode>
     <HashRouter>
       <App />
-      <BandeauMiseAJour />
-      <AvisNouveauLogo />
+      {/* Dans l'application iOS, l'App Store s'occupe des mises à jour et de l'icône. */}
+      {!estNatif() && <BandeauMiseAJour />}
+      {!estNatif() && <AvisNouveauLogo />}
     </HashRouter>
   </React.StrictMode>,
 ));

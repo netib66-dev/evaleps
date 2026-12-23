@@ -118,6 +118,20 @@ Chaque saisie est écrite dans une file IndexedDB avec un `idClient`, puis envoy
 
 Le workflow `.github/workflows/main.yml` lance les tests et la construction à chaque envoi sur `main`, puis publie `dist/`. Pour l’activer : dans le dépôt, **Settings → Pages → Source : GitHub Actions**.
 
+## Application iOS (Capacitor)
+
+Le dossier `ios/` contient le projet Xcode, qui affiche la même application. Il faut un Mac avec Xcode et Node 24 ou plus :
+
+```bash
+npm ci
+npm run ios        # construit l'application et la copie dans ios/
+npx cap open ios   # ouvre le projet dans Xcode
+```
+
+Dans Xcode : cible **App → Signing & Capabilities**, choisir son compte Apple, puis lancer sur un iPhone ou un simulateur.
+
+**Première phase seulement, à essayer avec des données fictives.** Le stockage durable, l'export des fichiers et l'adresse des QR codes ne sont pas encore adaptés à iOS. Ne jamais déposer ici de certificat ni de clé Apple.
+
 ## Mode élève (tablettes, sans serveur)
 
 1. Dans **Observations**, ouvrez l'évaluation en cours puis **Mode élève (tablettes)** et choisissez un code à 4 chiffres.

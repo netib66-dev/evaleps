@@ -183,7 +183,7 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>{colonne('A')}{colonne('B')}</div>
       {critJoue && <button type="button" className="btn plein" style={{ minHeight: 56, fontSize: '1.1rem', fontWeight: 800 }} onClick={() => setFin(true)}><Icone nom="fin" /> Fin du match</button>}
       {fin && (
-        <div role="dialog" aria-label="Fin du match" onClick={() => setFin(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.45)', zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 12 }}>
+        <div role="dialog" aria-label="Fin du match" onClick={() => setFin(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.45)', zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))' }}>
           <div className="carte" onClick={(x) => x.stopPropagation()} style={{ width: 'min(520px, 100%)', margin: 0, display: 'grid', gap: 10 }}>
             <strong style={{ fontSize: '1.3rem' }}>Qui a gagné ?</strong>
             {but && <span className="muet">Score : {equipes.A.nom} {scoreDe('A')} – {scoreDe('B')} {equipes.B.nom}</span>}
@@ -201,7 +201,7 @@ export default function Match({ ev, eleves, groupes, criteres, valeurDe, saisir,
       )}
       {choisi && (
         <div role="dialog" aria-label={`Action pour ${noms[choisi.id]}`} onClick={() => setJoueur(null)}
-          style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.45)', zIndex: 300, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+          style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.45)', zIndex: 300, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: '0 env(safe-area-inset-right) 0 env(safe-area-inset-left)' }}>
           <div className="carte" onClick={(x) => x.stopPropagation()} style={{ width: 'min(640px, 100%)', margin: 0, display: 'grid', borderRadius: '18px 18px 0 0', paddingBottom: 'calc(16px + env(safe-area-inset-bottom))', marginBottom: 'var(--hauteur-onglets-bas, 0px)', borderTop: `10px solid ${COULEURS[equipeChoisie]}`, gap: 8 }}>
             <div className="ligne entre"><strong style={{ fontSize: '1.3rem' }}>{noms[choisi.id]} <span className="muet petit">· {equipes[equipeChoisie].nom}</span></strong>
               <button type="button" className="btn discret" onClick={() => setJoueur(null)}><Icone nom="fermer" /> Fermer</button></div>
