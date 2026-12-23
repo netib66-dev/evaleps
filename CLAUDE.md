@@ -2,6 +2,9 @@
 
 Application web (PWA) pour les enseignants d'EPS : préparer, conduire et exploiter les évaluations, sur ordinateur, tablette et téléphone, y compris hors connexion au gymnase. Interface, code, commentaires et messages de commit en **français**.
 
+**Aujourd'hui** : application web React 19, React Router 7, Vite 8, installable (PWA), publiée sur GitHub Pages.
+**Cible** : la même application, emballée pour l'App Store iOS avec **Capacitor**, **sans réécrire l'interface**. La version web reste publiée et doit continuer à fonctionner. Voir « Cible iOS (Capacitor) ».
+
 ## Règles impératives
 
 ### 1. Ne jamais casser l'interface existante
@@ -9,7 +12,7 @@ Application web (PWA) pour les enseignants d'EPS : préparer, conduire et exploi
 - Changer seulement ce qui est demandé. Pas de refonte, de renommage de classe CSS ni de déplacement de bouton « au passage ».
 - Réutiliser l'existant avant de créer : classes de `src/styles.css` (`.btn`, `.carte`, `.pile`, `.grille`, `.champ`, `.message`, `.vide`, `.badge`, `.fenetre-maj` + `.carte-maj`), `<Icone nom="…" />`, `<Toast>`, `<Onglets>`. Pas de bibliothèque d'interface ni d'emoji à la place des icônes.
 - `src/styles.css` est global et certains sélecteurs y sont définis deux fois (base, puis habillage plus bas) : chercher toutes les occurrences avant de modifier une règle, et vérifier les autres pages qui l'utilisent.
-- Garder ce qui sert sur le terrain : boutons d'au moins 48 px de haut, `env(safe-area-inset-*)` (iPhone installé), pas de bandeau dans un outil ouvert ni pendant une saisie.
+- Garder ce qui sert sur le terrain : boutons d'au moins 48 px de haut, pas de bandeau dans un outil ouvert ni pendant une saisie.
 - Garder les routes de `src/App.jsx` et les attributs `data-*` (repères des vérifications automatiques).
 - Vérifier tout changement visible dans un navigateur, en téléphone (moins de 700 px), tablette et ordinateur (900 px et plus : barre latérale à la place des onglets du bas), sans erreur dans la console.
 
@@ -18,7 +21,9 @@ Application web (PWA) pour les enseignants d'EPS : préparer, conduire et exploi
 - Tout le code est livré au navigateur et le dépôt est public : aucune clé, aucun jeton, aucun mot de passe dans le code, les tests, la documentation, les commits ou `public/`.
 - Une variable `VITE_*` n'est **pas** secrète : Vite l'écrit en clair dans `dist/`.
 - Supabase : seules l'adresse du projet et la clé « anon public » sont admises. L'enseignant les saisit dans « Mon compte » ; elles restent dans le `localStorage` de son appareil. Jamais la clé `service_role`, une clé secrète ni le mot de passe de la base, même temporairement. `lib/synchroDirect.js` refuse les clés secrètes reconnaissables (`estCleSecrete`) : ne pas retirer ce contrôle.
+- Application iOS : son contenu se lit aussi facilement que celui du site. Même règle, et jamais dans le dépôt : certificats et clés de signature Apple (`.p8`, `.p12`, `.mobileprovision`), clés App Store Connect.
 - Un service qui exige une clé secrète passe par un serveur. Il n'y en a pas aujourd'hui : le signaler et demander, ne pas contourner.
+- Les fichiers `.env*` sont ignorés par Git (sauf `.env.example`, sans vraie valeur) : garder ces lignes de `.gitignore`.
 - Les codes de verrouillage ne sont jamais gardés en clair (`lib/codeVerrou.js`), et rien de sensible ne va dans `console.log`.
 
 ### 3. Toujours gérer le chargement et les erreurs
@@ -44,6 +49,58 @@ if (!classes.length) return <div className="vide">Aucune classe.</div>;
 - `useEnregistrement` renvoie `{ donnee, chargement }`, sans `erreur` : `donnee` vaut `null` si l'enregistrement n'existe pas ou n'est pas accessible.
 - Des écrans plus anciens ne respectent pas encore tout cela. Appliquer la règle à ce qu'on écrit ou modifie, sans reprendre les autres écrans sans demande.
 
+### 4. Respecter les zones sûres iOS
+
+Encoche, îlot, barre d'accueil et coins arrondis ne doivent jamais couvrir un texte ni un bouton, en portrait comme en paysage.
+
+- Garder `viewport-fit=cover` et `black-translucent` dans `index.html` : sans eux, `env(safe-area-inset-*)` vaut 0.
+- Tout élément collé à un bord (`position: fixed` ou `sticky`, plein écran, fenêtre) **ajoute** la zone sûre à sa marge, sans la remplacer :
+
+```css
+padding-top: calc(10px + env(safe-area-inset-top));
+bottom: calc(var(--barre) + env(safe-area-inset-bottom));
+```
+
+- Un élément `sticky` sous la barre du haut doit compter la hauteur de cette barre **et** `env(safe-area-inset-top)`.
+  Défaut connu : les barres `top: 64` de `Saisie.jsx` et `OngletAppel.jsx` l'oublient et passent en partie sous l'en-tête sur un iPhone à encoche ; celle de `CompetitionNatation.jsx` (`top: 0`) ne compte pas l'en-tête.
+- Ne pas retirer les zones sûres existantes : `.entete`, `.principal`, `.onglets-bas`, `.lateral`, `.toast`, `.actions-bas`, `.ecran-ouverture`.
+- Une seule source de marge : avec Capacitor, ne pas cumuler un réglage natif (`contentInset`, plugin de barre d'état) avec ces règles CSS.
+
+### 5. Ne jamais casser le hors-ligne
+
+L'application sert dans des gymnases sans réseau : tout doit fonctionner en mode avion après une première ouverture en ligne, sauf la synchronisation wifi facultative.
+
+- Aucune ressource chargée depuis Internet (police, script, image, CDN) : tout est dans le dépôt et mis en cache. Un nouveau type de fichier s'ajoute à `globPatterns` dans `vite.config.js` ; un fichier de plus de 3 Mo ne serait pas mis en cache.
+- Une saisie est d'abord écrite sur l'appareil (`lib/fileSynchro.js`, IndexedDB), puis traitée. Ne jamais attendre le réseau pour enregistrer ou afficher.
+- Garder `registerType: 'prompt'` : la mise à jour attend l'accord de l'enseignant, jamais de rechargement automatique pendant une saisie.
+- Ne pas renommer ni vider une clé de stockage (`evaleps:*`) ou une base IndexedDB sans migration.
+- Vérifier après tout changement de chargement, de stockage ou de `vite.config.js` : `npm run build`, `npm run preview`, ouvrir, couper le réseau, recharger, faire une saisie.
+
+## Cible iOS (Capacitor)
+
+**État : décidé, pas commencé.** Aucun paquet Capacitor ni dossier `ios/` dans le dépôt. Ne pas les ajouter sans demande explicite.
+
+Principes :
+
+- Capacitor affiche le contenu de `dist/` (`webDir: 'dist'`). Mêmes écrans, mêmes composants, mêmes styles : ni React Native, ni second jeu d'écrans.
+- `base: './'` et `HashRouter` conviennent à cet emballage : les garder.
+- Pas de `server.url` vers le site publié : les fichiers sont embarqués, sinon le hors-ligne est perdu et Apple peut refuser l'application.
+- Le code propre à iOS passe par de petits modules à deux versions (web et native), choisis avec `Capacitor.isNativePlatform()`. Aucun appel à Capacitor dans `src/pages/` ni dans les calculs de `lib/`.
+- Le dossier `ios/` sera versionné, sans les fichiers de signature.
+
+À adapter, sans changer les écrans :
+
+| Sujet | Où | Pourquoi |
+|---|---|---|
+| Stockage | `charger` et `sauvegarder` dans `lib/accesDonnees.js` ; aussi `modeEleve.js`, `synchroDirect.js`, `fileSynchro.js` | iOS peut effacer le stockage web. Le stockage natif est asynchrone : charger les données avant le premier affichage. |
+| Adresse des QR codes | `PreparerModeEleve.jsx`, `PartagerApplication.jsx` | Ils utilisent `window.location`, interne dans l'application iOS. Il faudra l'adresse publique du site. |
+| Fichiers exportés | `src/outils/fichiers.js`, `lib/exports.js` | Le téléchargement par lien ne convient pas : passer par le partage iOS. |
+| Appareil photo | `ScannerQr.jsx` | Texte d'autorisation `NSCameraUsageDescription` obligatoire. |
+| Mise à jour, installation | `BandeauMiseAJour.jsx`, `Installer.jsx`, `AvisNouveauLogo.jsx` | À masquer dans l'application iOS : l'App Store s'en charge. |
+| Service worker | `vite.config.js` | Utile au web seulement ; dans l'application iOS, les fichiers sont déjà embarqués. |
+
+Avant l'envoi à Apple : politique de confidentialité, déclaration des données, accord de l'établissement et du DPO pour de vraies classes, et un essai sur un vrai iPhone et un vrai iPad (encoche, mode avion, appareil photo, partage, reprise des données après mise à jour).
+
 ## Données d'élèves (RGPD)
 
 - Uniquement des données fictives dans le dépôt, les tests et les captures.
@@ -57,6 +114,7 @@ if (!classes.length) return <div className="vide">Aucune classe.</div>;
 |---|---|
 | Interface | React 19 en JavaScript (JSX, sans TypeScript), React Router 7 avec `HashRouter` |
 | Construction | Vite 8, `base: './'` |
+| Emballage iOS (prévu, pas encore installé) | Capacitor |
 | PWA | `vite-plugin-pwa` (Workbox), mise à jour déclenchée par l'utilisateur |
 | Styles | un seul fichier CSS, `src/styles.css`, avec variables CSS |
 | Icônes | `lucide-react`, uniquement via `src/composants/Icone.jsx` |
@@ -88,6 +146,7 @@ lib/                  logique métier, sans React
   bareme.js, resultats.js, statistiques.js, outils.js…   calculs purs
   modeEleve.js        séances sur tablette, QR codes, import des saisies
   synchroDirect.js    synchronisation wifi (Supabase)
+  protectionDonnees.js  demande au navigateur de conserver les données
   fileSynchro.js      file d'attente hors connexion (IndexedDB)
   sauvegarde.js       fichier de sauvegarde, chiffrement
   donneesFictives.js  jeu de démonstration et activités modèles
@@ -115,7 +174,7 @@ Sens des dépendances : `src/pages` → `src/composants` et `src/outils` → `li
 
 1. Test ajouté ou adapté pour tout changement dans `lib/`.
 2. `npm test` et `npm run build` passent.
-3. Changement visible vérifié dans un navigateur.
+3. Changement visible vérifié dans un navigateur, zones sûres comprises ; hors-ligne vérifié si le chargement ou le stockage change.
 4. `docs/modele-donnees.md` et `LISEZMOI.md` à jour si le modèle ou une fonction change ; `src/pages/Aide.jsx` si l'usage change pour l'enseignant.
 
 Détails : `LISEZMOI.md` (fonctions, règles de calcul), `docs/modele-donnees.md` (entités et champs), `docs/migration.md` (passage à un serveur).
