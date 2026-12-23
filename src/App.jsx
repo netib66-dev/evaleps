@@ -1,6 +1,7 @@
 import { useEffect, useReducer } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { abonner, modeDonnees } from '../lib/accesDonnees.js';
+import { demanderProtection } from '../lib/protectionDonnees.js';
 import Verrou, { PremierLancement } from './pages/Verrou.jsx';
 import { useUtilisateur } from './outils/useDonnees.js';
 import Coque from './composants/Coque.jsx';
@@ -34,6 +35,9 @@ export default function App() {
   const modeEleve = useModeEleve();
   const [, rafraichir] = useReducer((x) => x + 1, 0);
   useEffect(() => abonner(rafraichir), []);
+  // Dès que l'appareil garde des données (enseignant connecté ou tablette en séance), on demande au navigateur de les conserver.
+  const aDesDonnees = !!utilisateur || !!modeEleve.actif;
+  useEffect(() => { if (aDesDonnees) demanderProtection(); }, [aDesDonnees]);
   // Mode élève actif : l'appareil est verrouillé sur l'écran de saisie (sortie avec le code enseignant).
   if (modeEleve.actif) return <ModeEleve />;
   const mode = modeDonnees();

@@ -8,7 +8,7 @@ if (typeof window !== 'undefined') {
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); invitation = e; window.dispatchEvent(new Event('evaleps:installable')); });
 }
 
-const dejaInstallee = () => typeof window !== 'undefined'
+export const dejaInstallee = () => typeof window !== 'undefined'
   && (window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true);
 const estApple = () => typeof navigator !== 'undefined'
   && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));

@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import * as sv from '../../lib/sauvegarde.js';
 import { exporterTout, restaurer, restaurationAnnulable, annulerRestauration, utilisateurCourant } from '../../lib/accesDonnees.js';
+import { etatProtection, PROTEGEES, NON_PROTEGEES } from '../../lib/protectionDonnees.js';
 import { envoyerFichier, nomFichier } from '../outils/fichiers.js';
+import { dejaInstallee } from './Installer.jsx';
 import Icone, { avecIcone } from './Icone.jsx';
 
 export const CLE_DERNIERE = 'evaleps:derniereSauvegarde:v1';
@@ -17,6 +19,13 @@ export default function Sauvegarde({ ouvert = false, titre = '💾 Sauvegarder /
   const [fichier, setFichier] = useState(null); // { texte, entete }
   const [mdpRestauration, setMdpRestauration] = useState('');
   const [annulable, setAnnulable] = useState(() => restaurationAnnulable());
+
+  const [protection, setProtection] = useState(null); // null tant que le navigateur n'a pas répondu
+  useEffect(() => {
+    let vivant = true;
+    etatProtection().then((e) => { if (vivant) setProtection(e); });
+    return () => { vivant = false; };
+  }, []);
 
   const agir = async (fn) => {
     setOccupe(true); setMessage(null);
@@ -68,6 +77,9 @@ export default function Sauvegarde({ ouvert = false, titre = '💾 Sauvegarder /
         <p className={`petit ${ancienne ? '' : 'muet'}`} style={{ margin: 0, color: ancienne ? '#8a5a00' : undefined }}>
           {derniere ? `Dernière sauvegarde sur cet appareil : ${date(derniere)}.` : 'Aucune sauvegarde faite depuis cet appareil.'}{ancienne ? ' Pensez à en faire une.' : ''}
         </p>
+
+        {protection === PROTEGEES && <p className="petit muet" style={{ margin: 0 }} data-protection={protection}><Icone nom="valider" /> Le navigateur garde ces données même si l’appareil manque de place. Elles restent effaçables à la main : la sauvegarde reste indispensable.</p>}
+        {protection === NON_PROTEGEES && <p className="petit" style={{ margin: 0, color: '#8a5a00' }} data-protection={protection}><Icone nom="alerte" /> Le navigateur peut effacer ces données si l’appareil manque de place. {dejaInstallee() ? 'Sauvegardez régulièrement.' : 'Installez l’application sur l’écran d’accueil et sauvegardez régulièrement.'}</p>}
 
         <h3 style={{ margin: '6px 0 0' }}>Sauvegarder</h3>
         <label className="champ"><span>Mot de passe de la sauvegarde (conseillé, 8 caractères minimum)</span>

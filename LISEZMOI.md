@@ -49,6 +49,7 @@ lib/                      logique métier, sans interface
   modeEleve.js            séances sur tablette, QR codes, plan d'import des saisies
   synchroDirect.js        synchronisation wifi facultative (Supabase)
   sauvegarde.js           fichier de sauvegarde, chiffrement par mot de passe
+  protectionDonnees.js    demande au navigateur de conserver les données de l'appareil
   finAnnee.js             échéance de suppression des données d'une année
   outils.js               calculs de l'espace Outils
   exports.js              PDF (jsPDF) et Excel (SheetJS) générés dans le navigateur
@@ -157,6 +158,8 @@ Les données sont enregistrées dans le navigateur, sur un seul appareil. Dans *
 - **Sauvegarder** : produit un fichier `sauvegarde-evaleps-AAAA-MM-JJ.json` avec toutes les données que vous pouvez consulter (classes, élèves, évaluations, observations, résultats, activités). Un **mot de passe** (8 caractères minimum, conseillé) chiffre le fichier (AES-GCM 256 bits, clé dérivée par PBKDF2). Sans le mot de passe, le fichier ne peut pas être rouvert. Un rappel s’affiche si la dernière sauvegarde a plus de 14 jours.
 - **Restaurer** : sur le même appareil ou sur un autre, connectez-vous avec la **même adresse e-mail** puis choisissez le fichier. Les éléments de la sauvegarde remplacent ceux qui ont le même identifiant ; le reste est conservé. Les comptes sont reconnus par leur e-mail. Les règles d’accès s’appliquent : un élément que vous n’avez pas le droit d’écrire est ignoré, et un compte ajouté ne reçoit jamais le rôle administrateur.
 - **Annuler la restauration** : une copie des données d’avant est gardée jusqu’à la restauration suivante.
+
+**Protection contre l’effacement automatique** (`lib/protectionDonnees.js`) : dès la connexion, ou en séance sur une tablette élève, ÉvalEPS demande au navigateur de ne pas effacer ses données quand l’appareil manque de place. Le navigateur peut refuser (il accepte plus souvent une application installée) ; l’état est indiqué dans **Mon compte → Sauvegarder / restaurer mes données**. Un effacement volontaire des données de navigation reste possible.
 
 Le rôle Consultation n’a pas accès à la sauvegarde. Le fichier contient des données personnelles d’élèves : protégez-le par un mot de passe et rangez-le dans un espace validé par l’établissement.
 
