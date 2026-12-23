@@ -54,7 +54,7 @@ export default function Coque({ utilisateur, children }) {
       </nav>
       <div className="principal">
         <header className="entete">
-          <span className="marque"><img className="logo-nom" src={`${import.meta.env.BASE_URL}logo-nom-v3.png`} alt="ÉvalEPS" width="52" height="52" /></span>
+          <span className="marque"><img className="logo-nom" src={`${import.meta.env.BASE_URL}logo-nom-v3.png`} alt="ÉvalEPS" width="44" height="44" /></span>
           <Recherche />
           {etablissement && <button type="button" className="pastille-compte" onClick={deconnexion} aria-label="Verrouiller" title="Verrouiller"><Icone nom="verrou" /></button>}
           <Link className="pastille-compte" to="/compte" aria-label="Mon compte">{initiales}</Link>
