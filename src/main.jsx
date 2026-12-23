@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { HashRouter } from 'react-router-dom';
 import App from './App.jsx';
 import BandeauMiseAJour from './composants/BandeauMiseAJour.jsx';
+import AvisNouveauLogo from './composants/AvisNouveauLogo.jsx';
 import './styles.css';
 import { demarrerSynchro } from '../lib/serviceResultats.js';
 import * as modeEleve from '../lib/modeEleve.js';
@@ -27,6 +28,7 @@ ouvrirSeanceDepuisAdresse().finally(() => createRoot(document.getElementById('ra
     <HashRouter>
       <App />
       <BandeauMiseAJour />
+      <AvisNouveauLogo />
     </HashRouter>
   </React.StrictMode>,
 ));

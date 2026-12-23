@@ -10,7 +10,7 @@ export default defineConfig({
       // « prompt » : la nouvelle version attend que l'utilisateur clique sur « Mettre à jour ».
       registerType: 'prompt',
       injectRegister: false,
-      includeAssets: ['favicon.png', 'apple-touch-icon.png'],
+      includeAssets: ['favicon-v3.png', 'apple-touch-icon-v3.png'],
       manifest: {
         name: 'ÉvalEPS – Évaluations en EPS',
         short_name: 'ÉvalEPS',
@@ -23,9 +23,9 @@ export default defineConfig({
         background_color: '#f4f6f9',
         theme_color: '#16324f',
         icons: [
-          { src: 'icone-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icone-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icone-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icone-192-v3.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icone-512-v3.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icone-maskable-512-v3.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
