@@ -2,3 +2,8 @@ node_modules
 dist
 .DS_Store
 *.local
+
+# Variables d’environnement et clés : jamais dans le dépôt (public)
+.env
+.env.*
+!.env.example
