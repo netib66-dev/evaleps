@@ -153,7 +153,7 @@ table.tableau th button { all: unset; cursor: pointer; font-weight: 700; }
 /* Rubrique Aide */
 .aide-sommaire { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
 .aide-chapitre { scroll-margin-top: 84px; }
-.aide-chapitre > summary { cursor: pointer; font-weight: 700; font-size: 1.1rem; color: var(--bleu); min-height: 32px; display: flex; align-items: center; }
+.aide-chapitre > summary { cursor: pointer; font-weight: 700; font-size: 1.1rem; color: var(--bleu); min-height: 32px; display: flex; align-items: center; gap: 8px; }
 .aide-chapitre[open] > summary { margin-bottom: 8px; }
 .aide-corps h3 { margin: 18px 0 6px; }
 .aide-corps li + li { margin-top: 4px; }
@@ -394,3 +394,14 @@ input:focus, select:focus, textarea:focus { border-color: #3b82c4; box-shadow: 0
 /* iPhone / iPad installés : la barre d'état (heure, encoche) recouvre le haut de l'écran.
    Les écrans sans barre (ouverture, déverrouillage) descendent d'autant. */
 main.contenu.ecran-ouverture { padding-top: max(40px, calc(16px + env(safe-area-inset-top))) !important; }
+
+/* Mise en page du texte
+   1. Dans une « pile », un titre en gras et sa description vont chacun sur leur ligne
+      (sinon ils se collaient : « Utiliser avec mes vraies classesMode établissement… »).
+   2. Les paragraphes et descriptions sont justifiés, avec coupure des mots en français. */
+.pile > strong, .pile > b, .pile > span:not(.badge):not(.btn), .pile > small { display: block; }
+.contenu p, .contenu li, .pile > span:not(.badge):not(.btn), .carte .petit.muet, .element .petit.muet {
+  text-align: justify; -webkit-hyphens: auto; hyphens: auto; overflow-wrap: break-word; }
+/* Textes volontairement centrés : on les laisse centrés. */
+.carte-maj p, .carte-maj li, .vide p, .stat p, .qr-boite p, .centre p, [style*="text-align: center"] p { text-align: center; }
+.carte-maj ol li { text-align: left; }
