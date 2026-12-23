@@ -1,3 +1,4 @@
+import AvertissementDemo, { enDemo } from '../../composants/AvertissementDemo.jsx';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useListe, useUtilisateur, useAction } from '../../outils/useDonnees.js';
@@ -17,6 +18,7 @@ export default function ImportEleves() {
   const classes = toutes.filter((c) => peutEcrireClasse(u, c));
   const [etape, setEtape] = useState(1);
   const [fichier, setFichier] = useState(null);
+  const [fictifsConfirmes, setFictifsConfirmes] = useState(false);
   const [correspondance, setCorrespondance] = useState({});
   const [classeCible, setClasseCible] = useState(params.get('classe') || '');
   const [choixClasses, setChoixClasses] = useState({ mode: 'toutes', seule: '' });
@@ -70,6 +72,7 @@ export default function ImportEleves() {
   return (
     <div style={{ maxWidth: 900 }}>
       <TitrePage icone="importer" couleur="bleu">Importer des élèves</TitrePage>
+      <AvertissementDemo />
       <ol className="ligne petit muet" style={{ listStyle: 'none', padding: 0, gap: 14 }}>
         {['Fichier', 'Colonnes', 'Aperçu', 'Validation'].map((t, i) => <li key={t} style={{ fontWeight: etape === i + 1 ? 800 : 400, color: etape === i + 1 ? 'var(--bleu)' : undefined }}>{i + 1}. {t}</li>)}
       </ol>
@@ -142,9 +145,15 @@ export default function ImportEleves() {
               <tbody>{analyse.eleves.slice(0, 10).map((e) => <tr key={e.ligne}><td>{e.ligne}</td><td>{e.nom}</td><td>{e.prenom}</td><td>{e.classe}</td><td>{e.sexe === 'non_renseigne' ? '—' : e.sexe}</td><td>{e.idExterne}</td></tr>)}</tbody>
             </table>
           </div>
+          {enDemo() && (
+            <label className="case message alerte" data-confirmer-fictifs>
+              <input type="checkbox" checked={fictifsConfirmes} onChange={(e) => setFictifsConfirmes(e.target.checked)} />
+              <span><strong>Ce fichier ne contient que des élèves fictifs.</strong> (Démonstration : aucune vraie donnée d’élève.)</span>
+            </label>
+          )}
           <div className="actions-bas">
             <button type="button" className="btn" onClick={() => setEtape(2)}>Retour</button>
-            <button type="button" className="btn vert" disabled={enCours || !elevesRetenus.length} onClick={valider}>Importer {elevesRetenus.length} élève(s)</button>
+            <button type="button" className="btn vert" disabled={enCours || !elevesRetenus.length || (enDemo() && !fictifsConfirmes)} onClick={valider}>Importer {elevesRetenus.length} élève(s)</button>
           </div>
         </div>
       )}

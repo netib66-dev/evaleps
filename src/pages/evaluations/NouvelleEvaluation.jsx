@@ -1,3 +1,4 @@
+import AvertissementDemo from '../../composants/AvertissementDemo.jsx';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useListe, useUtilisateur, useAction } from '../../outils/useDonnees.js';
@@ -63,6 +64,7 @@ export default function NouvelleEvaluation() {
         {nvClasse && (
           <div className="carte teinte-classes" style={{ marginTop: 8 }} data-form-classe-eval>
             <strong>Nouvelle classe</strong>
+            <AvertissementDemo />
             <label className="champ"><span>Nom</span><input autoFocus placeholder="ex. 4e B" value={nvClasse.nom} onChange={(e) => setNvClasse({ ...nvClasse, nom: e.target.value })} /></label>
             <div className="grille">
               <label className="champ"><span>Niveau</span><select value={nvClasse.niveau} onChange={(e) => setNvClasse({ ...nvClasse, niveau: e.target.value })}>{NIVEAUX_SCOLAIRES.map((n) => <option key={n}>{n}</option>)}</select></label>

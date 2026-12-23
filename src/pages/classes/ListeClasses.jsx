@@ -1,3 +1,4 @@
+import AvertissementDemo from '../../composants/AvertissementDemo.jsx';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { useListe, useUtilisateur, useAction } from '../../outils/useDonnees.js';
@@ -48,6 +49,7 @@ export default function ListeClasses() {
       {formulaire && (
         <form className="carte" onSubmit={creerClasse}>
           <h2 style={{ marginTop: 0 }}>Nouvelle classe</h2>
+          <AvertissementDemo />
           <label className="champ"><span>Nom</span><input required placeholder="ex. 4e B" value={nouvelle.nom} onChange={(e) => setNouvelle({ ...nouvelle, nom: e.target.value })} /></label>
           <div className="grille">
             <label className="champ"><span>Niveau</span>

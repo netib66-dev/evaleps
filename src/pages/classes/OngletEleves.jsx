@@ -1,3 +1,4 @@
+import AvertissementDemo from '../../composants/AvertissementDemo.jsx';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useListe, useAction, useToast } from '../../outils/useDonnees.js';
@@ -73,6 +74,7 @@ export default function OngletEleves({ classe, ecriture }) {
       </div>
       <p className="muet petit">{eleves.filter((e) => e.actif !== false).length} élèves actifs · <label><input type="checkbox" checked={inactifs} onChange={(e) => setInactifs(e.target.checked)} style={{ width: 18, height: 18, verticalAlign: 'middle' }} /> afficher les désactivés</label></p>
       {erreur && <div className="message erreur">{erreur}</div>}
+      {ajout && <AvertissementDemo />}
       {ajout && (
         <FormulaireEleve libelle="Ajouter l’élève" annuler={() => setAjout(false)} valider={(e) => executer(async () => {
           await creer('Eleve', { ...e, nom: e.nom.trim(), prenom: e.prenom.trim(), classeId: classe.id, groupeId: '', actif: true });
