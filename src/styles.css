@@ -384,3 +384,7 @@ input:focus, select:focus, textarea:focus { border-color: #3b82c4; box-shadow: 0
 /* QR code de connexion (Mon compte) */
 .qr-connexion-app { display: flex; justify-content: center; align-self: center; border-radius: 12px; }
 .qr-connexion-app .qr-image { border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+
+/* Logo de l'application à côté du titre des écrans d'accueil */
+.titre-logo { display: flex; align-items: center; gap: 14px; }
+.logo-app { flex: none; border-radius: 22%; box-shadow: 0 6px 16px rgba(91, 42, 134, .25); }

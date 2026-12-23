@@ -1,3 +1,4 @@
+import { TitreAvecLogo } from '../composants/Logo.jsx';
 import { useState } from 'react';
 import { comptesAppareil, aUnCode, deverrouiller, creerCompteEtablissement, choisirMode, effacerDonneesEtablissement } from '../../lib/accesDonnees.js';
 import { LIBELLES_ROLES } from '../../lib/droits.js';
@@ -80,7 +81,7 @@ export default function Verrou() {
   };
   return (
     <main className="contenu" style={{ maxWidth: 520, paddingTop: 40 }}>
-      <h1 style={{ fontSize: '2rem' }}>ÉvalEPS</h1>
+      <TitreAvecLogo />
       <EntreeEleve />
       {comptes.length === 0 ? <CreationCompte premier /> : ajout ? <CreationCompte annuler={() => setAjout(false)} /> : (
         <>
@@ -117,7 +118,7 @@ export default function Verrou() {
 export function PremierLancement() {
   return (
     <main className="contenu" style={{ maxWidth: 560, paddingTop: 40 }}>
-      <h1 style={{ fontSize: '2rem' }}>ÉvalEPS</h1>
+      <TitreAvecLogo />
       <p className="muet">Préparer, conduire et exploiter les évaluations en EPS.</p>
       <EntreeEleve />
       <div className="pile">

@@ -1,3 +1,4 @@
+import { TitreAvecLogo } from '../composants/Logo.jsx';
 import { useState } from 'react';
 import { connexion, comptesDemo, choisirMode } from '../../lib/accesDonnees.js';
 import { LIBELLES_ROLES } from '../../lib/droits.js';
@@ -16,7 +17,7 @@ export default function Connexion() {
   };
   return (
     <main className="contenu" style={{ maxWidth: 520, paddingTop: 40 }}>
-      <h1 style={{ fontSize: '2rem' }}>ÉvalEPS</h1>
+      <TitreAvecLogo />
       <p className="muet">Préparer, conduire et exploiter les évaluations en EPS.</p>
       <EntreeEleve />
       <div className="message alerte petit">Version de démonstration : connexion par e-mail sans mot de passe, données enregistrées dans ce navigateur. Utilisez uniquement des données fictives.</div>

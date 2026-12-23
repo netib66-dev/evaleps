@@ -1,3 +1,4 @@
+import Logo from '../composants/Logo.jsx';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useListe, useUtilisateur } from '../outils/useDonnees.js';
@@ -33,7 +34,7 @@ export default function TableauDeBord() {
 
   return (
     <div>
-      <h1>Bonjour {u.nom.split(' ')[0]}</h1>
+      <h1 className="titre-logo" data-logo-accueil><Logo taille={48} /> Bonjour {u.nom.split(' ')[0]}</h1>
 
       {!lecteur && (
         <section className="teinte-observer">
