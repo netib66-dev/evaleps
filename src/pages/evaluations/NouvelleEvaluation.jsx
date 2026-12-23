@@ -3,8 +3,11 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useListe, useUtilisateur, useAction } from '../../outils/useDonnees.js';
 import { peutEcrireClasse } from '../../../lib/droits.js';
 import { creerEvaluation } from '../../../lib/serviceReferentiel.js';
+import { creer } from '../../../lib/accesDonnees.js';
+import { NIVEAUX_SCOLAIRES } from '../../outils/format.js';
+import { anneeCourante } from '../classes/ListeClasses.jsx';
 import { aujourdhui } from '../../outils/format.js';
-import { TitrePage } from '../../composants/Icone.jsx';
+import Icone, { TitrePage } from '../../composants/Icone.jsx';
 
 export default function NouvelleEvaluation() {
   const u = useUtilisateur();
@@ -18,6 +21,18 @@ export default function NouvelleEvaluation() {
     mode: 'individuel', noteMax: 20, pasArrondi: 0.5, baremesSexues: false,
   });
   const { erreur, executer, enCours } = useAction();
+  const { donnees: etablissements } = useListe('Etablissement');
+  // Création d'une classe sans quitter le formulaire.
+  const [nvClasse, setNvClasse] = useState(null);
+  const actionClasse = useAction();
+  const creerClasse = () => actionClasse.executer(async () => {
+    const nom = nvClasse.nom.trim();
+    if (!nom) throw new Error('Indiquez le nom de la classe.');
+    if (!/^\d{4}-\d{4}$/.test(nvClasse.anneeScolaire)) throw new Error('Année scolaire au format 2026-2027.');
+    const c = await creer('Classe', { ...nvClasse, nom, enseignantId: u.id, etablissementId: etablissements[0]?.id || '', partageModificationIds: [], partageLectureIds: [], archivee: false });
+    setF((x) => ({ ...x, classeId: c.id }));
+    setNvClasse(null);
+  });
   if (u.role !== 'enseignant') return <div className="vide">Réservé aux enseignants.</div>;
 
   const nomParDefaut = () => {
@@ -44,6 +59,23 @@ export default function NouvelleEvaluation() {
             <option value="">Choisir…</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.nom} ({c.anneeScolaire})</option>)}
           </select>
         </label>
+        {!nvClasse && <button type="button" className="btn discret avec-icone" onClick={() => setNvClasse({ nom: '', niveau: '4e', anneeScolaire: anneeCourante() })} data-ajout-classe-eval><Icone nom="ajouter" /> Nouvelle classe</button>}
+        {nvClasse && (
+          <div className="carte teinte-classes" style={{ marginTop: 8 }} data-form-classe-eval>
+            <strong>Nouvelle classe</strong>
+            <label className="champ"><span>Nom</span><input autoFocus placeholder="ex. 4e B" value={nvClasse.nom} onChange={(e) => setNvClasse({ ...nvClasse, nom: e.target.value })} /></label>
+            <div className="grille">
+              <label className="champ"><span>Niveau</span><select value={nvClasse.niveau} onChange={(e) => setNvClasse({ ...nvClasse, niveau: e.target.value })}>{NIVEAUX_SCOLAIRES.map((n) => <option key={n}>{n}</option>)}</select></label>
+              <label className="champ"><span>Année scolaire</span><input value={nvClasse.anneeScolaire} onChange={(e) => setNvClasse({ ...nvClasse, anneeScolaire: e.target.value })} /></label>
+            </div>
+            {actionClasse.erreur && <div className="message erreur">{actionClasse.erreur}</div>}
+            <p className="petit muet">Vous pourrez ajouter ou importer les élèves ensuite, depuis la fiche de la classe.</p>
+            <div className="ligne">
+              <button type="button" className="btn vert" onClick={creerClasse} disabled={actionClasse.enCours}>Créer la classe</button>
+              <button type="button" className="btn discret" onClick={() => setNvClasse(null)}>Annuler</button>
+            </div>
+          </div>
+        )}
         <label className="champ"><span>Activité</span>
           <select required value={f.activiteId} onChange={(e) => setF({ ...f, activiteId: e.target.value })}>
             <option value="">Choisir…</option>

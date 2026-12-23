@@ -45,6 +45,7 @@ export default function FicheClasse() {
         </div>
         <div className="ligne">
           {ecriture && <Link className="btn" to={`/import?classe=${classe.id}`}><Icone nom="importer" /> Importer</Link>}
+          {ecriture && u.role === 'enseignant' && !classe.archivee && <Link className="btn teinte-evaluations avec-icone" to={`/evaluations/nouvelle?classe=${classe.id}`} data-nouvelle-eval-classe><Icone nom="ajouter" /> Nouvelle évaluation</Link>}
           {proprietaire && (
             <button type="button" className="btn discret" onClick={() => executer(() => modifier('Classe', classe.id, { archivee: !classe.archivee }))}>
               {classe.archivee ? 'Désarchiver' : 'Archiver'}
