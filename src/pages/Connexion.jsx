@@ -15,7 +15,7 @@ export default function Connexion() {
     try { connexion(e, n); } catch (err) { setErreur(err.message); }
   };
   return (
-    <main className="contenu" style={{ maxWidth: 520, paddingTop: 40 }}>
+    <main className="contenu ecran-ouverture" style={{ maxWidth: 520, paddingTop: 40 }}>
       <h1 style={{ fontSize: '2rem' }}>ÉvalEPS</h1>
       <p className="muet">Préparer, conduire et exploiter les évaluations en EPS.</p>
       <EntreeEleve />
