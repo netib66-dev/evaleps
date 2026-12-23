@@ -17,7 +17,7 @@ Application web (PWA) pour les enseignants d'EPS : préparer, conduire et exploi
 
 - Tout le code est livré au navigateur et le dépôt est public : aucune clé, aucun jeton, aucun mot de passe dans le code, les tests, la documentation, les commits ou `public/`.
 - Une variable `VITE_*` n'est **pas** secrète : Vite l'écrit en clair dans `dist/`.
-- Supabase : seules l'adresse du projet et la clé « anon public » sont admises. L'enseignant les saisit dans « Mon compte » ; elles restent dans le `localStorage` de son appareil. Jamais la clé `service_role`, une clé secrète ni le mot de passe de la base, même temporairement.
+- Supabase : seules l'adresse du projet et la clé « anon public » sont admises. L'enseignant les saisit dans « Mon compte » ; elles restent dans le `localStorage` de son appareil. Jamais la clé `service_role`, une clé secrète ni le mot de passe de la base, même temporairement. `lib/synchroDirect.js` refuse les clés secrètes reconnaissables (`estCleSecrete`) : ne pas retirer ce contrôle.
 - Un service qui exige une clé secrète passe par un serveur. Il n'y en a pas aujourd'hui : le signaler et demander, ne pas contourner.
 - Les codes de verrouillage ne sont jamais gardés en clair (`lib/codeVerrou.js`), et rien de sensible ne va dans `console.log`.
 

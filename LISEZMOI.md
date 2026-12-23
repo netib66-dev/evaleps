@@ -18,9 +18,14 @@ Comptes de démonstration (écran de connexion) :
 | Compte | Profil | Ce qu’il voit |
 |---|---|---|
 | admin@demo.fr | Administrateur | tout ; utilisateurs, réattribution des classes, journal, suppression d’une année |
-| prof@demo.fr | Enseignant | ses classes 4e B et 3e B, l’activité Demi-fond, 3 évaluations |
-| collegue@demo.fr | Enseignant | la 3e B en lecture seule (partagée) ; le modèle Demi-fond |
+| prof@demo.fr | Enseignant | ses classes 4e B et 3e B, les 3 activités modèles et les 3 évaluations |
+| collegue@demo.fr | Enseignant | la 4e B et la 3e B en lecture seule (partagées) ; les 3 activités modèles |
 | coord@demo.fr | Consultation | les bilans de la 4e B (lecture seule, sans observations détaillées ni exports) |
+| autre adresse e-mail | Enseignant (compte créé) | la 4e B et la 3e B partagées en modification ; les 3 activités modèles |
+
+Évaluations de démonstration : **Demi-fond – évaluation finale** (4e B, en cours), **Natation – Nager long** (4e B, brouillon) et **Handball – fiche d’observation** (3e B, brouillon). Chaque navigateur a sa propre démonstration : rien n’est partagé entre appareils.
+
+En démonstration, un rappel « noms inventés » s’affiche à la création d’une classe, à l’ajout d’un élève et à l’import, et l’import demande de confirmer que le fichier ne contient que des élèves fictifs (`src/composants/AvertissementDemo.jsx`).
 
 L’administrateur peut réinitialiser les données de démonstration depuis « Mon compte ».
 
@@ -38,21 +43,32 @@ lib/                      logique métier, sans interface
   accesDonnees.js         SEUL module qui lit et écrit les données
   fileSynchro.js          file locale (IndexedDB) des saisies, envoi au retour du réseau
   serviceResultats.js     observations -> résultats, verrouillage, ajustements
-  serviceReferentiel.js   activités, duplication, création et statuts des évaluations
+  serviceReferentiel.js   activités (duplication, suppression), création, barème et statuts des évaluations
   serviceConfidentialite.js  archivage, suppression d'une année, export d'un élève
+  codeVerrou.js           code de verrouillage du mode établissement (empreinte PBKDF2)
+  modeEleve.js            séances sur tablette, QR codes, plan d'import des saisies
+  synchroDirect.js        synchronisation wifi facultative (Supabase)
+  sauvegarde.js           fichier de sauvegarde, chiffrement par mot de passe
+  finAnnee.js             échéance de suppression des données d'une année
+  outils.js               calculs de l'espace Outils
   exports.js              PDF (jsPDF) et Excel (SheetJS) générés dans le navigateur
   donneesFictives.js      jeu de démonstration (élèves aux noms inventés)
   tests/                  tests unitaires (Vitest)
 src/
   App.jsx                 routes
   composants/             navigation, recherche globale, graphiques, champs communs, icônes (Icone.jsx : Lucide, licence ISC, intégrées au code)
-  public/decor/            illustrations d’espace (bandeau en haut des pages et filigrane), même origine que public/outils
-  public/outils/           illustrations des tuiles Outils (illustrations générées par IA avec Canva, scènes de cours d’EPS aux couleurs vives, personnages fictifs, sans texte ni logo ; webp 800 × 450, mises en cache pour le hors-ligne)
-  pages/                  un dossier par espace : classes, evaluations, observations, bilans, admin
+  pages/                  un dossier par espace : classes, evaluations, observations, bilans, outils, eleve, admin
   outils/                 crochets React (useListe…) et formatage d'affichage
+  styles.css              tous les styles
+public/
+  decor/                  illustrations d’espace (bandeau en haut des pages et filigrane)
+  outils/                 illustrations des tuiles Outils (générées par IA avec Canva, personnages fictifs, sans texte ni logo ; webp 800 × 450)
+  aide/                   captures d’écran de la rubrique Aide
 docs/
   modele-donnees.md       entités, champs et relations
   migration.md            quitter le stockage local pour un back-end
+  supabase.sql            script de la synchronisation wifi
+CLAUDE.md                 règles et repères pour Claude Code
 ```
 
 Règles d’architecture :
@@ -94,11 +110,12 @@ Chaque saisie est écrite dans une file IndexedDB avec un `idClient`, puis envoy
 
 - Pas de serveur : données locales au navigateur. Le code de verrouillage protège l’accès à l’application, pas le fichier du navigateur lui-même : l’appareil doit rester personnel et verrouillé (code de session).
 - Pas de dictée vocale intégrée : la reconnaissance vocale des navigateurs peut envoyer la voix à leur éditeur (Google, Microsoft, Apple). Elle a été retirée pour que rien ne sorte de l’appareil.
-- Pas encore de mode « application installable » (PWA) : la page doit avoir été ouverte en ligne une première fois.
+- L’application est installable (PWA) et fonctionne hors connexion, mais elle doit avoir été ouverte en ligne une première fois.
+- Sur iPhone et iPad, l’icône de l’écran d’accueil ne change pas toute seule : après un changement de logo, sauvegarder ses données, supprimer l’application puis l’ajouter de nouveau depuis Safari.
 
 ## Publication sur GitHub Pages
 
-Le workflow `.github/workflows/pages.yml` lance les tests et la construction à chaque envoi sur `main`, puis publie `dist/`. Pour l’activer : dans le dépôt, **Settings → Pages → Source : GitHub Actions**.
+Le workflow `.github/workflows/main.yml` lance les tests et la construction à chaque envoi sur `main`, puis publie `dist/`. Pour l’activer : dans le dépôt, **Settings → Pages → Source : GitHub Actions**.
 
 ## Mode élève (tablettes, sans serveur)
 
@@ -122,7 +139,7 @@ Avec le wifi, les saisies des tablettes arrivent en direct chez l’enseignant, 
 2. Dans **SQL Editor**, collez le script `docs/supabase.sql` (bouton « Copier le script » dans **Mon compte**) puis **Run**.
 3. Dans **Project Settings → API**, recopiez la **Project URL** et la clé **anon public** dans **Mon compte → Synchronisation wifi**, puis « Tester et enregistrer ».
 
-Ne saisissez jamais la clé `service_role` ni le mot de passe de la base. L’adresse et la clé sont gardées sur l’appareil (localStorage), jamais dans le code.
+Ne saisissez jamais la clé `service_role` ni le mot de passe de la base. L’adresse et la clé sont gardées sur l’appareil (localStorage), jamais dans le code. ÉvalEPS refuse une clé secrète reconnaissable (jeton `service_role`, clé `sb_secret_…`, adresse de connexion à la base) avant tout envoi, et efface celle qui aurait été enregistrée auparavant. Le mot de passe de la base, lui, ne peut pas être reconnu.
 
 Fonctionnement :
 - en lançant la séance (QR code ou fichier), ÉvalEPS ouvre une séance sur le serveur pour 12 h. Le secret de lecture reste sur l’appareil de l’enseignant : seule son empreinte est envoyée ;
@@ -174,7 +191,7 @@ Les captures d’écran sont dans `public/aide/` (format WebP, données fictives
 
 ## Évaluation Demi-fond – course de durée (cycle 4)
 
-Toutes les évaluations de demi-fond (4e B et 3e B) suivent la fiche « course de durée », sur 20 points :
+L’évaluation de demi-fond de démonstration (4e B) suit la fiche « course de durée », sur 20 points :
 
 - **Performance en course (10 pts, AFC CA1-A1)** : vitesse moyenne en km/h, avec un critère par durée (1 min 30, 3, 4 min 30, 6, 9 ou 12 min). On ne remplit que la durée courue par l’élève : la compétence est « au choix », les durées vides ne comptent pas comme manquantes (si deux durées sont remplies, la meilleure compte). Barème filles / garçons : 0 à la vitesse plancher, puis 0,5 point tous les 0,4 km/h (10/10 à plancher + 8 km/h). Une vitesse entre deux lignes du tableau prend la note de la ligne inférieure. Les barèmes sexués sont activés sur les évaluations.
 - **Engagement (3 pts, CA1-A2)** : niveaux à 0,5 / 1 / 2 / 3.
@@ -188,6 +205,10 @@ Les navigateurs qui avaient un ancien référentiel (temps au 1000 m, ou projet 
 ## Barème détaillé de chaque évaluation
 
 `src/composants/BaremeDetaille.jsx` écrit en clair le barème réellement appliqué (copie figée) : points de chaque compétence sur la note, mode de calcul (pondéré, au choix, ratio d’efficacité, quotient, cumul), paliers (filles et garçons côte à côte, repliés au-delà de 8), échelles, linéaire, écart, points par action, essais, compteurs, règles générales (arrondi, critère non observé, seuil de 50 %). Affiché sur la fiche de l’évaluation (section « 📏 Barème ») et pendant la saisie (« 📏 Voir le barème »).
+
+**Barème propre à une évaluation** : en brouillon, « Modifier le barème » change les poids et les barèmes de cette seule évaluation, et « Reprendre le barème de l’activité » remet la version actuelle de l’activité. Après le démarrage, le barème est figé.
+
+**Supprimer une activité** (son auteur ou l’administrateur) : ses compétences, critères et barèmes sont effacés ; les évaluations déjà créées gardent leur copie du barème, leurs observations et leurs notes.
 
 ## Évaluation Handball – fiche d’observation (cycle 4)
 

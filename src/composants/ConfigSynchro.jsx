@@ -5,10 +5,11 @@ import Icone from './Icone.jsx';
 
 /** « Mon compte » : connexion au serveur Supabase pour la synchronisation wifi des séances en mode élève. */
 export default function ConfigSynchro() {
+  const [cleRetiree] = useState(() => sd.retirerCleSecrete());
   const existante = sd.lireConfig();
   const [url, setUrl] = useState(existante?.url || '');
   const [cle, setCle] = useState(existante?.cle || '');
-  const [message, setMessage] = useState(null);
+  const [message, setMessage] = useState(cleRetiree ? { type: 'erreur', texte: 'Une clé secrète (service_role) était enregistrée ici : elle a été effacée de cet appareil. Renouvelez-la dans Supabase, car elle a pu être transmise aux tablettes, puis saisissez la clé « anon public ».' } : null);
   const [enCours, setEnCours] = useState(false);
   const [copie, setCopie] = useState(false);
 
@@ -20,7 +21,7 @@ export default function ConfigSynchro() {
       await sd.tester(c);
       sd.enregistrerConfig(c);
       setMessage({ type: 'ok', texte: 'Connexion réussie : la synchronisation wifi est active.' });
-    } catch (err) { setMessage({ type: 'erreur', texte: err.message }); } finally { setEnCours(false); }
+    } catch (err) { if (err instanceof sd.CleSecreteRefusee) setCle(''); setMessage({ type: 'erreur', texte: err.message }); } finally { setEnCours(false); }
   };
   const copier = async () => {
     try { await navigator.clipboard.writeText(scriptSql); setCopie(true); setTimeout(() => setCopie(false), 2500); } catch { setMessage({ type: 'erreur', texte: 'Copie impossible : ouvrez le fichier docs/supabase.sql sur GitHub.' }); }
@@ -39,7 +40,7 @@ export default function ConfigSynchro() {
         <form className="pile" onSubmit={enregistrer}>
           <label className="champ"><span>Adresse du projet (Project URL)</span><input type="url" placeholder="https://xxxx.supabase.co" value={url} onChange={(e) => setUrl(e.target.value)} required /></label>
           <label className="champ"><span>Clé anon public</span><input type="text" autoComplete="off" spellCheck={false} value={cle} onChange={(e) => setCle(e.target.value)} required /></label>
-          {message && <div className={`message ${message.type === 'ok' ? 'ok' : 'erreur'}`}>{message.texte}</div>}
+          {message && <div className={`message ${message.type === 'ok' ? 'ok' : 'erreur'}`} role={message.type === 'ok' ? 'status' : 'alert'}>{message.texte}</div>}
           <div className="ligne">
             <button type="submit" className="btn principal-btn" disabled={enCours}>{enCours ? 'Test en cours…' : 'Tester et enregistrer'}</button>
             {existante && <button type="button" className="btn danger" onClick={() => { sd.oublierConfig(); setUrl(''); setCle(''); setMessage({ type: 'ok', texte: 'Synchronisation wifi désactivée sur cet appareil.' }); }}>Désactiver</button>}
