@@ -52,7 +52,7 @@ export default function OngletAppel({ classe, ecriture, seanceInitiale }) {
       {erreur && <div className="message erreur">{erreur}</div>}
       {seance && (
         <>
-          <div className="carte ligne" style={{ position: 'sticky', top: 64, zIndex: 5, justifyContent: 'space-around' }}>
+          <div className="carte ligne" style={{ position: 'sticky', top: 'var(--sous-entete)', zIndex: 5, justifyContent: 'space-around' }}>
             {CYCLE.map((s) => <span key={s} className={`badge ${COULEUR[s]}`}>{LIBELLES_PRESENCE[s]} : {compte[s]}</span>)}
           </div>
           {ecriture && <p className="muet petit">Tous les élèves sont présents par défaut. Touchez un élève pour passer à absent, dispensé puis retard. Enregistrement automatique.</p>}

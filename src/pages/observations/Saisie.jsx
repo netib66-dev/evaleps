@@ -275,7 +275,7 @@ export default function Saisie() {
 
   return (
     <div>
-      <div className="carte bandeau-saisie" style={{ position: 'sticky', top: 64, zIndex: 15, background: 'var(--bleu)', color: '#fff', borderColor: 'var(--bleu)' }}>
+      <div className="carte bandeau-saisie" style={{ position: 'sticky', top: 'var(--sous-entete)', zIndex: 15, background: 'var(--bleu)', color: '#fff', borderColor: 'var(--bleu)' }}>
         <div className="ligne entre">
           <div>
             <strong style={{ fontSize: '1.1rem' }}>{classe?.nom} · {ev.copieCriteres?.activite?.nom}</strong><br />

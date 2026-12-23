@@ -48,7 +48,7 @@ export default function CompetitionNatation() {
 
   return (
     <div className="pile">
-      <div className="carte ligne entre" style={{ position: 'sticky', top: 0, zIndex: 5, flexWrap: 'wrap', gap: 8 }}>
+      <div className="carte ligne entre" style={{ position: 'sticky', top: 'var(--sous-entete)', zIndex: 5, flexWrap: 'wrap', gap: 8 }}>
         <span>
           <span className="petit muet">Série {c.serie}</span><br />
           <span style={{ fontSize: '2.6rem', fontWeight: 800, fontVariantNumeric: 'tabular-nums' }} data-chrono-competition>{formatTemps(ecoule)}</span>

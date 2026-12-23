@@ -61,8 +61,8 @@ padding-top: calc(10px + env(safe-area-inset-top));
 bottom: calc(var(--barre) + env(safe-area-inset-bottom));
 ```
 
-- Un élément `sticky` sous la barre du haut doit compter la hauteur de cette barre **et** `env(safe-area-inset-top)`.
-  Défaut connu : les barres `top: 64` de `Saisie.jsx` et `OngletAppel.jsx` l'oublient et passent en partie sous l'en-tête sur un iPhone à encoche ; celle de `CompetitionNatation.jsx` (`top: 0`) ne compte pas l'en-tête.
+- Une barre `sticky` sous l'en-tête utilise `top: 'var(--sous-entete)'` (défini dans `src/styles.css`, zone sûre comprise), jamais une valeur en pixels.
+  Défaut connu : `Chronometre.jsx` et `ChronoNatation.jsx` sont encore à `top: 0`, leur barre passe sous l'en-tête au défilement.
 - Ne pas retirer les zones sûres existantes : `.entete`, `.principal`, `.onglets-bas`, `.lateral`, `.toast`, `.actions-bas`, `.ecran-ouverture`.
 - Une seule source de marge : avec Capacitor, ne pas cumuler un réglage natif (`contentInset`, plugin de barre d'état) avec ces règles CSS.
 
