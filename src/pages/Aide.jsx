@@ -78,9 +78,11 @@ export default function Aide() {
         <ol>
           <li><strong>La classe et ses élèves existent.</strong> Sinon : <Link to="/classes">Classes</Link> → <Icone nom="importer" /> Importer des élèves (fichier CSV de Pronote ou SIECLE). À l’aperçu, la case <strong>Ne garder que l’initiale du nom</strong> (cochée par défaut) enregistre « Léa M. » au lieu du nom complet (lettres ajoutées si deux élèves se ressemblent : « Ma. », « Mo. »).</li>
           <li><strong>Les élèves inaptes sont signalés</strong> dans leur fiche (« Inapte » ou « Partiellement apte ») : ils apparaissent grisés pendant l’observation. Changez son aptitude si l’élève participe finalement.</li>
-          <li><strong>L’évaluation est créée</strong> pour cette classe, à partir d’une activité qui contient vos critères.</li>
+          <li><strong>L’évaluation est créée</strong> pour cette classe, à partir d’une activité qui contient vos critères. Raccourcis : sur la fiche de la classe, <strong><Icone nom="ajouter" /> Nouvelle évaluation</strong> ouvre le formulaire avec la classe déjà choisie ; dans le formulaire, <strong><Icone nom="ajouter" /> Nouvelle classe</strong> crée la classe sans quitter la page (ajoutez ou importez ses élèves ensuite).</li>
           <li><strong>L’évaluation est démarrée</strong> : <Link to="/evaluations">Évaluations</Link> → ouvrez-la → <strong><Icone nom="lecture" /> Démarrer (en cours)</strong>.</li>
         </ol>
+        <Capture nom="ajout-eval-classe" alt="Fiche d’une classe : bouton « Nouvelle évaluation » à côté de « Importer »" />
+        <Capture nom="ajout-classe-form" alt="Formulaire « Nouvelle évaluation » : création d’une classe sans quitter la page" />
         <Capture nom="obs-demarrer" alt="Fiche d’une évaluation en brouillon, avec le bouton « Démarrer (en cours) »" />
         <div className="message info petit">Ouvrez l’application une fois avec internet sur votre appareil (et sur chaque tablette), idéalement ajoutée à l’écran d’accueil. Ensuite, elle fonctionne sans réseau au gymnase. Avec vos vraies classes (mode établissement), elle s’ouvre avec votre code de verrouillage et se verrouille seule après 10 minutes sans activité : retapez simplement votre code. Ce code n’est pas le code à 4 chiffres du mode élève, et ne se tape jamais sur une tablette d’élève.</div>
       </Chapitre>
