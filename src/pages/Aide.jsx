@@ -83,6 +83,14 @@ export default function Aide() {
         </ol>
         <Capture nom="ajout-eval-classe" alt="Fiche d’une classe : bouton « Nouvelle évaluation » à côté de « Importer »" />
         <Capture nom="ajout-classe-form" alt="Formulaire « Nouvelle évaluation » : création d’une classe sans quitter la page" />
+        <p><strong>Le barème de l’évaluation</strong> (en brouillon, sur la fiche de l’évaluation, partie Barème) :</p>
+        <ul>
+          <li><strong>Reprendre le barème de l’activité</strong> : l’évaluation reprend le barème actuel de l’activité, si vous l’avez modifié depuis la création de l’évaluation.</li>
+          <li><strong><Icone nom="modifier" /> Modifier le barème</strong> : adaptez-le pour cette seule évaluation (poids des compétences et des critères, paliers, essais, barèmes filles / garçons). L’activité et ses autres évaluations ne changent pas ; un badge « Barème adapté pour cette évaluation » le signale.</li>
+          <li>Une fois l’évaluation démarrée, le barème est figé. Pour ajouter ou retirer un critère, modifiez l’activité puis reprenez son barème.</li>
+        </ul>
+        <Capture nom="bareme-boutons" alt="Partie Barème d’une évaluation en brouillon : boutons « Modifier le barème » et « Reprendre le barème de l’activité »" />
+        <Capture nom="bareme-modifier" alt="Modifier le barème : poids de la compétence, poids et essais du critère, paliers" />
         <Capture nom="obs-demarrer" alt="Fiche d’une évaluation en brouillon, avec le bouton « Démarrer (en cours) »" />
         <div className="message info petit">Ouvrez l’application une fois avec internet sur votre appareil (et sur chaque tablette), idéalement ajoutée à l’écran d’accueil. Ensuite, elle fonctionne sans réseau au gymnase. Avec vos vraies classes (mode établissement), elle s’ouvre avec votre code de verrouillage et se verrouille seule après 10 minutes sans activité : retapez simplement votre code. Ce code n’est pas le code à 4 chiffres du mode élève, et ne se tape jamais sur une tablette d’élève.</div>
       </Chapitre>
