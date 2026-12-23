@@ -1,7 +1,6 @@
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import Recherche from './Recherche.jsx';
 import RappelFinAnnee from './RappelFinAnnee.jsx';
-import Logo from './Logo.jsx';
 import VerrouAuto from './VerrouAuto.jsx';
 import Icone from './Icone.jsx';
 import { deconnexion, modeDonnees } from '../../lib/accesDonnees.js';
@@ -39,7 +38,7 @@ export default function Coque({ utilisateur, children }) {
     <div className={`coque espace-${espace}`}>
       <VerrouAuto />
       <nav className="lateral" aria-label="Navigation principale">
-        <div className="marque">ÉvalEPS</div>
+        <div className="marque"><img className="logo-nom" src={`${import.meta.env.BASE_URL}logo-nom-v3.png`} alt="ÉvalEPS" width="96" height="96" /></div>
         {ESPACES.map((e) => (
           <NavLink key={e.chemin} className={`teinte-${e.ico}`} to={e.chemin} end={e.fin}><Icone nom={e.ico} />{e.libelle}</NavLink>
         ))}
@@ -55,7 +54,7 @@ export default function Coque({ utilisateur, children }) {
       </nav>
       <div className="principal">
         <header className="entete">
-          <span className="marque">ÉvalEPS</span>
+          <span className="marque"><img className="logo-nom" src={`${import.meta.env.BASE_URL}logo-nom-v3.png`} alt="ÉvalEPS" width="52" height="52" /></span>
           <Recherche />
           {etablissement && <button type="button" className="pastille-compte" onClick={deconnexion} aria-label="Verrouiller" title="Verrouiller"><Icone nom="verrou" /></button>}
           <Link className="pastille-compte" to="/compte" aria-label="Mon compte">{initiales}</Link>
@@ -65,7 +64,6 @@ export default function Coque({ utilisateur, children }) {
           {avecBandeau && (
             <div className="bandeau-zone" data-bandeau-logo>
               <div className="bandeau-espace" style={{ '--decor': `url(${decor})` }} aria-hidden="true" />
-              <Logo taille={56} />
             </div>
           )}
           <RappelFinAnnee />{children}
