@@ -362,16 +362,17 @@ input:focus, select:focus, textarea:focus { border-color: #3b82c4; box-shadow: 0
 /* Illustrations d'espace : bandeau discret et filigrane */
 /* Le filigrane est placé avant le contenu : sans z-index ici, les fenêtres (z-index) restent au-dessus de la barre du bas. */
 .contenu { position: relative; }
-.bandeau-espace { height: 92px; margin: -16px -16px 16px; border-radius: 0 0 18px 18px; background:
+.bandeau-zone { position: relative; margin: -16px -16px 16px; }
+.bandeau-espace { height: 92px; border-radius: 0 0 18px 18px; background:
     linear-gradient(90deg, var(--c-pale, #eef5fd) 0%, color-mix(in srgb, var(--c-pale, #eef5fd) 70%, transparent) 30%, transparent 62%),
     var(--decor) right 30% / cover no-repeat;
   -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); }
 @media (min-width: 700px) { .bandeau-espace { height: 120px; } }
-@media (min-width: 900px) { .bandeau-espace { margin: 0 0 16px; border-radius: 18px; height: 128px; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); } }
+@media (min-width: 900px) { .bandeau-zone { margin: 0 0 16px; } .bandeau-espace { border-radius: 18px; height: 128px; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); } }
 .filigrane-espace { position: fixed; right: 0; bottom: 0; width: min(560px, 70vw); aspect-ratio: 2 / 1; background: var(--decor) center / cover no-repeat; opacity: .10; pointer-events: none;
   -webkit-mask-image: radial-gradient(ellipse at 100% 100%, #000 25%, transparent 70%); mask-image: radial-gradient(ellipse at 100% 100%, #000 25%, transparent 70%); }
 @media (max-width: 899px) { .filigrane-espace { bottom: calc(var(--barre) + env(safe-area-inset-bottom)); } }
-@media print { .bandeau-espace, .filigrane-espace { display: none; } }
+@media print { .bandeau-zone, .filigrane-espace { display: none; } }
 
 /* Couleurs d'espace harmonisées avec leurs illustrations */
 .espace-accueil, .teinte-accueil         { --c: #1b5c9e; --c2: #3d9be6; --c-clair: #d6eafc; --c-pale: #eef6fe; --c-nav: #8fd0ff; }
@@ -385,6 +386,7 @@ input:focus, select:focus, textarea:focus { border-color: #3b82c4; box-shadow: 0
 .qr-connexion-app { display: flex; justify-content: center; align-self: center; border-radius: 12px; }
 .qr-connexion-app .qr-image { border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
 
-/* Logo de l'application à côté du titre des écrans d'accueil */
-.titre-logo { display: flex; align-items: center; gap: 14px; }
-.logo-app { flex: none; border-radius: 22%; box-shadow: 0 6px 16px rgba(91, 42, 134, .25); }
+/* Logo de l'application, dans chaque bandeau d'espace */
+.bandeau-zone .logo-app { position: absolute; left: 16px; top: 14px; width: 52px !important; height: 52px !important; border-radius: 22%; box-shadow: 0 6px 16px rgba(91, 42, 134, .28); }
+@media (min-width: 700px) { .bandeau-zone .logo-app { top: 16px; width: 64px !important; height: 64px !important; } }
+@media (min-width: 900px) { .bandeau-zone .logo-app { left: 20px; top: 18px; width: 72px !important; height: 72px !important; } }

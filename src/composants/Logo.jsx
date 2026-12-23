@@ -6,11 +6,3 @@ export default function Logo({ taille = 64 }) {
   );
 }
 
-/** Titre « ÉvalEPS » précédé du logo, pour les écrans d'accueil. */
-export function TitreAvecLogo() {
-  return (
-    <h1 className="titre-logo" style={{ fontSize: '2rem' }} data-logo-accueil>
-      <Logo taille={72} /> ÉvalEPS
-    </h1>
-  );
-}
