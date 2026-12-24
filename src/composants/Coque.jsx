@@ -1,6 +1,7 @@
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import Recherche from './Recherche.jsx';
 import RappelFinAnnee from './RappelFinAnnee.jsx';
+import RappelSauvegarde from './RappelSauvegarde.jsx';
 import VerrouAuto from './VerrouAuto.jsx';
 import Icone from './Icone.jsx';
 import { deconnexion, modeDonnees } from '../../lib/accesDonnees.js';
@@ -66,7 +67,7 @@ export default function Coque({ utilisateur, children }) {
               <div className="bandeau-espace" style={{ '--decor': `url(${decor})` }} aria-hidden="true" />
             </div>
           )}
-          <RappelFinAnnee />{children}
+          <RappelFinAnnee /><RappelSauvegarde utilisateurId={utilisateur.id} visible={!/^\/(observations|compte|outils\/.)/.test(pathname)} />{children}
         </main>
       </div>
       <nav className="onglets-bas" aria-label="Navigation principale">

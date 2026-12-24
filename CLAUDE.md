@@ -148,6 +148,7 @@ lib/                  logique métier, sans React
   protectionDonnees.js  demande au navigateur de conserver les données
   fileSynchro.js      file d'attente hors connexion (IndexedDB)
   sauvegarde.js       fichier de sauvegarde, chiffrement
+  sauvegardeAuto.js   sauvegarde automatique dans un dossier, rappel
   donneesFictives.js  jeu de démonstration et activités modèles
   tests/              tests Vitest
 src/
