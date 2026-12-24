@@ -6,7 +6,7 @@ const PAUSE = 150; // ms entre deux images : laisse l'écran réagir aux toucher
 
 /**
  * Caméra qui lit en continu les fiches d'équipe. Appelle `lu(fiche)` à chaque image où une fiche est reconnue :
- * { equipe, nb, empreinte, noircis, trous } (trous seulement si `avecTrous`) ou { …, probleme: 'cadrage' | 'loin' }. `photo` est vrai pour une photo choisie.
+ * { equipe, nb, empreinte, marques, trous } (trous seulement si `avecTrous`) ou { …, probleme: 'cadrage' | 'loin' }. `photo` est vrai pour une photo choisie.
  * Les images restent en mémoire le temps de la lecture : rien n'est enregistré ni envoyé.
  */
 export default function LecteurCarton({ lu, avecTrous = false, children }) {

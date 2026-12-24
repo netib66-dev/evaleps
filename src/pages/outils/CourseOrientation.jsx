@@ -77,7 +77,7 @@ export default function CourseOrientation() {
     }));
     afficher('Pinces enregistrées');
   };
-  // Motifs à noircir : créés à la première impression, copiés dans la course si elle a les mêmes balises. Renvoie les balises.
+  // Motifs à cocher : créés à la première impression, copiés dans la course si elle a les mêmes balises. Renvoie les balises.
   const donnerSignes = (parcours, nouveaux = false) => {
     const balises = attribuerSignes(nouveaux ? parcours.balises.map(({ signe, ...b }) => b) : parcours.balises);
     const empreinte = empreinteBalises(balises);

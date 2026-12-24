@@ -62,7 +62,7 @@ export function PreparerCartons({ parcours, nbEquipes, dehors, donnerSignes, app
 
   return (
     <div className="pile" data-cartons>
-      <p className="muet" style={{ marginBottom: 0 }}>À chaque balise, l’équipe recopie un motif au crayon et poinçonne sa fiche. Au retour, la caméra lit les motifs : l’heure et les balises se remplissent seules, sans réseau. Le poinçon prouve le passage.</p>
+      <p className="muet" style={{ marginBottom: 0 }}>À chaque balise, l’équipe recopie un motif avec des croix et poinçonne sa fiche. Au retour, la caméra lit les croix : l’heure et les balises se remplissent seules, sans réseau. Le poinçon prouve le passage.</p>
       <h3>1. Affiches des balises</h3>
       <div className="ligne">
         <button type="button" className="btn" disabled={enCours} onClick={affiches} data-imprimer-affiches><Icone nom="pdf" /> Affiches (PDF)</button>
@@ -76,7 +76,7 @@ export function PreparerCartons({ parcours, nbEquipes, dehors, donnerSignes, app
         <label className="ligne" style={{ gap: 6 }}><input aria-label="Nombre de fiches" type="number" min="1" max="60" inputMode="numeric" value={n} onChange={(e) => setNombre(e.target.value)} style={{ width: 80 }} /> équipes</label>
         <button type="button" className="btn" disabled={enCours || !(Number(n) >= 1)} onClick={fiches} data-imprimer><Icone nom="pdf" /> Fiches (PDF)</button>
       </div>
-      <p className="petit muet" style={{ marginBottom: 0 }}>Quatre fiches par feuille A4. Prévoyez un support rigide et un crayon bien noir ou un stylo.</p>
+      <p className="petit muet" style={{ marginBottom: 0 }}>Deux fiches par feuille A4, les cases à poinçonner sur tout le tour. Prévoyez un support rigide et un crayon bien noir ou un stylo.</p>
       {erreur && <div className="message erreur" role="alert">{erreur}</div>}
       <details>
         <summary className="co-resume">Faire contrôler aussi les poinçons par la caméra (facultatif)</summary>
@@ -178,9 +178,9 @@ export function BorneCartons({ course, bilan, retour, appliquer, lirePoincons, c
     }
     const recu = suivi.current.retour ? `Équipe ${c.equipe} : retour enregistré.` : `Équipe ${c.equipe}.`;
     if (c.probleme) { setInfo({ type: 'info', texte: `${recu} ${CONSEILS[c.probleme]}` }); return; }
-    let etats = c.noircis.map((v, i) => ca.controlerSigne(v, i, signes));
+    let etats = c.marques.map((v, i) => ca.controlerSigne(v, i, signes));
     // Fiche entièrement vide : on ne met pas zéro sans demander.
-    if (etats.every((e) => e === 'vide')) { suivi.current.lectures = []; setInfo({ type: 'alerte', equipe: c.equipe, etats, vide: true, texte: `${recu} Aucun motif noirci sur cette fiche.` }); return; }
+    if (etats.every((e) => e === 'vide')) { suivi.current.lectures = []; setInfo({ type: 'alerte', equipe: c.equipe, etats, vide: true, texte: `${recu} Aucune croix sur cette fiche.` }); return; }
     if (avecTrous && c.trous) {
       const poincons = c.trous.map((x, i) => ca.controlerCase(x, i, motifs));
       // Aucun trou nulle part : le plus souvent, le fond n'est pas assez sombre.
@@ -211,7 +211,7 @@ export function BorneCartons({ course, bilan, retour, appliquer, lirePoincons, c
       </LecteurCarton>
       {pinces
         ? <label className="case" style={{ marginTop: 8 }}><input type="checkbox" checked={lirePoincons} onChange={(e) => changerPoincons(e.target.checked)} data-lire-poincons />Contrôler aussi les poinçons (fond noir)</label>
-        : <p className="petit muet" style={{ margin: '8px 0 0' }}>La caméra lit les motifs noircis. Contrôlez les poinçons d’un coup d’œil : ils prouvent le passage.</p>}
+        : <p className="petit muet" style={{ margin: '8px 0 0' }}>La caméra lit les croix. Contrôlez les poinçons d’un coup d’œil : ils prouvent le passage.</p>}
     </div>
   );
 }
