@@ -77,9 +77,9 @@ L'application sert dans des gymnases sans réseau : tout doit fonctionner en mod
 
 ## Cible iOS (Capacitor)
 
-**État : première phase faite.** Capacitor 9 est installé (`capacitor.config.json`, identifiant `fr.evaleps.app`) et `ios/` est généré (Swift Package Manager, iOS 16 minimum, iPhone et iPad). Jamais compilé ni essayé sur un vrai appareil : il faut un Mac avec Xcode.
+**État : phases 1 et 2 faites.** Capacitor 9 est installé (`capacitor.config.json`, identifiant `fr.evaleps.app`) et `ios/` est généré (Swift Package Manager, iOS 16 minimum, iPhone et iPad). Copie de sécurité des données, partage des fichiers et adresse des QR codes sont adaptés, et vérifiés dans un navigateur avec le pont Capacitor simulé. Jamais compilé ni essayé sur un vrai appareil : il faut un Mac avec Xcode.
 
-**Reste à faire avant toute utilisation avec de vraies classes** (ne pas commencer sans demande explicite) : stockage natif, exports de fichiers, adresse publique des QR codes.
+**Reste à faire** (ne pas commencer sans demande explicite) : essai sur un vrai appareil, accord de l'établissement ou du DPO avant de vraies classes, App Store (dont le fichier `PrivacyInfo.xcprivacy` de l'application, demandé par `@capacitor/filesystem`).
 
 - Capacitor 9 demande **Node 24 ou plus**.
 - `npm run ios` construit `dist/` puis le copie dans `ios/`. À relancer après chaque modification.
@@ -98,9 +98,9 @@ Principes :
 
 | Sujet | Où | Pourquoi |
 |---|---|---|
-| Stockage | `charger` et `sauvegarder` dans `lib/accesDonnees.js` ; aussi `modeEleve.js`, `synchroDirect.js`, `fileSynchro.js` | iOS peut effacer le stockage web. Le stockage natif est asynchrone : charger les données avant le premier affichage. |
-| Adresse des QR codes | `PreparerModeEleve.jsx`, `PartagerApplication.jsx` | Ils utilisent `window.location`, interne dans l'application iOS. Il faudra l'adresse publique du site. |
-| Fichiers exportés | `src/outils/fichiers.js`, `lib/exports.js` | Le téléchargement par lien ne convient pas : passer par le partage iOS. |
+| Stockage | `lib/copieDurable.js`, `src/natif/demarrer.jsx` | **Fait** : le stockage web reste la source. Dans l'application iOS, chaque changement est recopié dans un fichier (`Library/NoCloud`, hors iCloud), relu avant le premier affichage si iOS a vidé le stockage. Toute clé `localStorage` qui commence par `evaleps` est copiée d'office. |
+| Adresse des QR codes | `src/outils/adresse.js` | **Fait** : l'application iOS utilise l'adresse publique du site (`SITE_PUBLIC`). Ne pas lire `window.location` pour une adresse destinée à un autre appareil. |
+| Fichiers exportés | `lib/livraison.js`, `src/natif/partage.js` | **Fait** : feuille de partage iOS, puis fichier temporaire supprimé. Tout nouvel export passe par `livrerPdf` ou `partagerFichier`, jamais par `doc.save` seul. |
 | Appareil photo | `ScannerQr.jsx` | Texte d'autorisation `NSCameraUsageDescription` obligatoire. |
 | Mise à jour, installation | `BandeauMiseAJour.jsx`, `Installer.jsx`, `AvisNouveauLogo.jsx` | **Fait** : masqués dans l'application iOS, l'App Store s'en charge. |
 | Service worker | `vite.config.js` | Utile au web seulement ; dans l'application iOS, les fichiers sont déjà embarqués. |

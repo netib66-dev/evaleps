@@ -1,5 +1,7 @@
 // Échange de fichiers sans serveur : partage (AirDrop, ENT, e-mail…) quand l'appareil le permet, sinon téléchargement.
 
+import { partageInstalle, partagerFichier } from '../../lib/livraison.js';
+
 const nomSur = (texte) => String(texte || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
 
 export function nomFichier(...morceaux) {
@@ -10,6 +12,10 @@ export function nomFichier(...morceaux) {
 export async function envoyerFichier(nom, objet, titre = 'ÉvalEPS') {
   const texte = JSON.stringify(objet);
   const fichier = new File([texte], nom, { type: 'application/json' });
+  if (partageInstalle()) { // application iOS
+    if (await partagerFichier(fichier, nom, titre) === 'annule') throw new Error('Envoi annulé.');
+    return 'partage';
+  }
   if (navigator.canShare?.({ files: [fichier] })) {
     try {
       await navigator.share({ files: [fichier], title: titre });

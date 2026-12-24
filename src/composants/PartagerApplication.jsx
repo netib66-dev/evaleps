@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import CodeQr from './CodeQr.jsx';
 import Icone from './Icone.jsx';
-
-/** Adresse publique de l'application, sans la page ouverte ni aucun paramètre. */
-export const adresseApplication = () => `${window.location.origin}${window.location.pathname}`;
+import { adresseApplication } from '../outils/adresse.js';
+import { estNatif } from '../outils/natif.js';
 
 /**
  * QR code de connexion : à faire scanner par un collègue ou une tablette pour ouvrir ÉvalEPS.
@@ -14,6 +13,7 @@ export default function PartagerApplication() {
   const adresse = adresseApplication();
   const partager = async () => {
     try {
+      if (estNatif()) { await (await import('../natif/partage.js')).partagerLienNatif({ title: 'ÉvalEPS', text: 'Ouvrir ÉvalEPS', url: adresse }); return; }
       if (navigator.share) { await navigator.share({ title: 'ÉvalEPS', text: 'Ouvrir ÉvalEPS', url: adresse }); return; }
       await navigator.clipboard.writeText(adresse);
       setMessage('Adresse copiée.');

@@ -10,6 +10,7 @@ import ScannerQr from './ScannerQr.jsx';
 import PanneauDirect from './PanneauDirect.jsx';
 import * as sd from '../../../lib/synchroDirect.js';
 import Icone from '../../composants/Icone.jsx';
+import { adressePourSeance } from '../../outils/adresse.js';
 
 export default function PreparerModeEleve() {
   const { id } = useParams();
@@ -80,7 +81,7 @@ export default function PreparerModeEleve() {
   });
 
   const afficherQr = () => executer(async () => {
-    const adresse = await modeEleve.adresseSeance(await paquet(), window.location.href.split('#')[0]);
+    const adresse = await modeEleve.adresseSeance(await paquet(), adressePourSeance());
     if (adresse.length > modeEleve.TAILLE_MAX_QR) throw new Error('Trop d’élèves ou de critères pour un QR code lisible : utilisez le fichier de séance.');
     setQr(adresse);
   });

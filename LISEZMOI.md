@@ -133,7 +133,9 @@ npx cap open ios   # ouvre le projet dans Xcode
 
 Dans Xcode : cible **App → Signing & Capabilities**, choisir son compte Apple, puis lancer sur un iPhone ou un simulateur.
 
-**Première phase seulement, à essayer avec des données fictives.** Le stockage durable, l'export des fichiers et l'adresse des QR codes ne sont pas encore adaptés à iOS. Ne jamais déposer ici de certificat ni de clé Apple.
+Dans l'application iOS, les données sont aussi copiées dans un fichier de l'application, hors iCloud, et retrouvées si iOS vide le stockage. Elles disparaissent si l'application est supprimée ou l'appareil perdu : faites des sauvegardes. Les exports passent par la feuille de partage, et les QR codes ouvrent la version web.
+
+**À essayer d'abord avec des données fictives** : l'application n'a pas encore été testée sur un vrai appareil. Ne jamais déposer ici de certificat ni de clé Apple.
 
 ## Mode élève (tablettes, sans serveur)
 

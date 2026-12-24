@@ -4,6 +4,7 @@ import { exporterTout, restaurer, restaurationAnnulable, annulerRestauration, ut
 import { etatProtection, PROTEGEES, NON_PROTEGEES } from '../../lib/protectionDonnees.js';
 import { envoyerFichier, nomFichier } from '../outils/fichiers.js';
 import { dejaInstallee } from './Installer.jsx';
+import { estNatif } from '../outils/natif.js';
 import Icone, { avecIcone } from './Icone.jsx';
 
 export const CLE_DERNIERE = 'evaleps:derniereSauvegarde:v1';
@@ -73,13 +74,14 @@ export default function Sauvegarde({ ouvert = false, titre = '💾 Sauvegarder /
     <details className="carte" data-sauvegarde open={ouvert || undefined}>
       <summary style={{ cursor: 'pointer', minHeight: 40, fontWeight: 700 }}>{avecIcone(titre)}</summary>
       <div className="pile" style={{ marginTop: 10 }}>
-        <p className="petit muet" style={{ margin: 0 }}>Vos données sont enregistrées dans ce navigateur, sur cet appareil seulement. Une sauvegarde les protège (navigateur effacé, appareil perdu) et permet de les retrouver sur un autre appareil.</p>
+        <p className="petit muet" style={{ margin: 0 }}>Vos données sont enregistrées {estNatif() ? 'dans l’application' : 'dans ce navigateur'}, sur cet appareil seulement. Une sauvegarde les protège ({estNatif() ? 'application supprimée' : 'navigateur effacé'}, appareil perdu) et permet de les retrouver sur un autre appareil.</p>
         <p className={`petit ${ancienne ? '' : 'muet'}`} style={{ margin: 0, color: ancienne ? '#8a5a00' : undefined }}>
           {derniere ? `Dernière sauvegarde sur cet appareil : ${date(derniere)}.` : 'Aucune sauvegarde faite depuis cet appareil.'}{ancienne ? ' Pensez à en faire une.' : ''}
         </p>
 
-        {protection === PROTEGEES && <p className="petit muet" style={{ margin: 0 }} data-protection={protection}><Icone nom="valider" /> Le navigateur garde ces données même si l’appareil manque de place. Elles restent effaçables à la main : la sauvegarde reste indispensable.</p>}
-        {protection === NON_PROTEGEES && <p className="petit" style={{ margin: 0, color: '#8a5a00' }} data-protection={protection}><Icone nom="alerte" /> Le navigateur peut effacer ces données si l’appareil manque de place. {dejaInstallee() ? 'Sauvegardez régulièrement.' : 'Installez l’application sur l’écran d’accueil et sauvegardez régulièrement.'}</p>}
+        {estNatif() && <p className="petit muet" style={{ margin: 0 }} data-protection="copie"><Icone nom="valider" /> L’application garde une copie de vos données si l’appareil vide son stockage. Cette copie ne va pas dans iCloud et disparaît avec l’application : la sauvegarde reste indispensable.</p>}
+        {!estNatif() && protection === PROTEGEES && <p className="petit muet" style={{ margin: 0 }} data-protection={protection}><Icone nom="valider" /> Le navigateur garde ces données même si l’appareil manque de place. Elles restent effaçables à la main : la sauvegarde reste indispensable.</p>}
+        {!estNatif() && protection === NON_PROTEGEES && <p className="petit" style={{ margin: 0, color: '#8a5a00' }} data-protection={protection}><Icone nom="alerte" /> Le navigateur peut effacer ces données si l’appareil manque de place. {dejaInstallee() ? 'Sauvegardez régulièrement.' : 'Installez l’application sur l’écran d’accueil et sauvegardez régulièrement.'}</p>}
 
         <h3 style={{ margin: '6px 0 0' }}>Sauvegarder</h3>
         <label className="champ"><span>Mot de passe de la sauvegarde (conseillé, 8 caractères minimum)</span>

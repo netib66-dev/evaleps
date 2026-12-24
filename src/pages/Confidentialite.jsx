@@ -64,7 +64,7 @@ export default function Confidentialite() {
               <option value="">Choisir un élève…</option>
               {elevesExportables.map((e) => <option key={e.id} value={e.id}>{e.nom} {e.prenom} ({classes.find((c) => c.id === e.classeId)?.nom})</option>)}
             </select>
-            <button type="button" className="btn" disabled={!eleveId} onClick={() => executer(async () => { const d = await donneesEleve(eleveId); telechargerJson(`donnees_${d.eleve.nom}_${d.eleve.prenom}`, d); })}>Télécharger (JSON)</button>
+            <button type="button" className="btn" disabled={!eleveId} onClick={() => executer(async () => { const d = await donneesEleve(eleveId); await telechargerJson(`donnees_${d.eleve.nom}_${d.eleve.prenom}`, d); })}>Télécharger (JSON)</button>
           </div>
         </>
       )}
