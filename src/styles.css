@@ -476,3 +476,4 @@ main.contenu.ecran-ouverture { padding-top: max(40px, calc(16px + env(safe-area-
 .champ-minutes { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; max-width: 280px; }
 .carte.efficience { display: grid; gap: 8px; border-left: 8px solid var(--bleu); }
 .efficience-ratio { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.co-numeros { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin-bottom: 10px; }
