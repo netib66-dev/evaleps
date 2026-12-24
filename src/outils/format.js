@@ -33,12 +33,14 @@ export function note(n, noteMax = 20) {
   if (n === null || n === undefined) return 'Non évaluable';
   return `${String(n).replace('.', ',')}/${noteMax}`;
 }
+/** Temps en minutes et secondes, sans centièmes : 1530 → « 25:30 ». */
+export const minSec = (s) => { const t = Math.round(Number(s) || 0); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 export function valeurObservation(critere, valeur) {
   if (valeur === null || valeur === undefined || valeur === '') return '—';
   switch (critere.typeSaisie) {
     case 'case': return valeur === true || valeur === 'true' ? 'Oui' : 'Non';
     case 'echelle': return critere.bareme?.niveaux?.[Number(valeur)]?.libelle ?? String(valeur);
-    case 'temps': return formaterTemps(valeur);
+    case 'temps': return critere.bareme?.saisie === 'minutes' ? minSec(valeur) : formaterTemps(valeur);
     case 'texte': return String(valeur);
     default: return `${String(valeur).replace('.', ',')}${critere.unite ? ` ${critere.unite}` : ''}`;
   }

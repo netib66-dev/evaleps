@@ -5,6 +5,8 @@ import { useEcranAllume } from '../../outils/useEcranAllume.js';
 import { bip, preparerSon, vibrer } from '../../outils/bip.js';
 import { lireOutil, garderOutil } from '../../../lib/accesDonnees.js';
 import { formatTemps, tirerEquipes } from '../../../lib/outils.js';
+import { estEfficience } from '../../../lib/bareme.js';
+import { reglagesEfficience } from '../../../lib/efficience.js';
 import * as co from '../../../lib/orientation.js';
 import ChoixEleves, { nomsCourts } from './ChoixEleves.jsx';
 import ReportOrientation from './ReportOrientation.jsx';
@@ -128,6 +130,11 @@ export default function CourseOrientation() {
 function Preparer({ x, maj, noms, dehors, creer, apprendre, donnerSignes }) {
   const { donnee: evaluation, chargement } = useEnregistrement('Evaluation', x.evaluationId);
   const [presents, setPresents] = useState([]);
+  // Évaluation « course au score » : son temps limite et la course individuelle sont repris une fois, puis restent modifiables.
+  const competence = evaluation?.copieCriteres?.competences?.find(estEfficience);
+  const limiteEpreuve = competence ? reglagesEfficience(competence, evaluation).limite : null;
+  const cleEpreuve = competence ? `${evaluation.id}:${limiteEpreuve}` : '';
+  useEffect(() => { if (cleEpreuve && x.epreuveReprise !== cleEpreuve) maj({ limite: limiteEpreuve, taille: 1, format: 'score', epreuveReprise: cleEpreuve }); });
   const [sansNoms, setSansNoms] = useState(8);
   const parcours = x.parcours.find((p) => p.id === x.parcoursId) || x.parcours[0];
   const probleme = co.problemeParcours(parcours.balises);

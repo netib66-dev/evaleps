@@ -11,6 +11,7 @@ import { LIBELLES_STATUT, COULEUR_STATUT, dateCourte } from '../../outils/format
 import Toast from '../../composants/Toast.jsx';
 import BaremeDetaille from '../../composants/BaremeDetaille.jsx';
 import { OUTILS } from '../outils/Outils.jsx';
+import { ReglagesEpreuve } from '../../composants/Efficience.jsx';
 import BaremeEvaluation from './BaremeEvaluation.jsx';
 import Icone, { avecIcone } from '../../composants/Icone.jsx';
 
@@ -26,6 +27,7 @@ export default function FicheEvaluation() {
   const { donnees: classes } = useListe('Classe', { archivee: false });
   const { donnees: eleves } = useListe('Eleve', { classeId: ev?.classeId || '-', actif: true });
   const { donnees: observations } = useListe('Observation', { evaluationId: id }, u.role !== 'consultation');
+  const { donnees: groupes } = useListe('Groupe', { classeId: ev?.classeId || '-' });
   const [cibleDuplication, setCible] = useState('');
   const [suppression, setSuppression] = useState(false);
   const [editionBareme, setEditionBareme] = useState(false);
@@ -76,6 +78,8 @@ export default function FicheEvaluation() {
           ))}
         </div>
       )}
+
+      <ReglagesEpreuve evaluation={ev} groupes={groupes} ecriture={ecriture && u.role !== 'consultation'} afficher={afficher} />
 
       <h2>Paramètres</h2>
       <fieldset className="carte" disabled={!ecriture} style={{ margin: 0 }}>

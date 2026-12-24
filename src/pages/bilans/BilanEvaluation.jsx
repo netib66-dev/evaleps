@@ -4,8 +4,11 @@ import { useEnregistrement, useListe, useUtilisateur, useAction, useToast } from
 import { peutEcrireClasse, peutExporter } from '../../../lib/droits.js';
 import { recalculerEvaluation, verrouillerNotes, ajusterNote } from '../../../lib/serviceResultats.js';
 import { resume, histogramme, tauxReussiteParCompetence, comparerPar } from '../../../lib/statistiques.js';
-import { exporterExcel, pdfIndividuels, pdfSynthese } from '../../../lib/exports.js';
-import { classeNiveau, note as fNote, LIBELLES_STATUT, COULEUR_STATUT } from '../../outils/format.js';
+import { efficienceClasse, nomNiveau, pointsCompetences } from '../../../lib/bareme.js';
+import { observationsValides } from '../../../lib/modeEleve.js';
+import { BadgeRecord, ReferencesEfficience, texteRatio } from '../../composants/Efficience.jsx';
+import { exporterCsv, niveauGlobal, exporterExcel, pdfIndividuels, pdfSynthese } from '../../../lib/exports.js';
+import { classeNiveau, minSec, note as fNote, LIBELLES_STATUT, COULEUR_STATUT } from '../../outils/format.js';
 import { Histogramme } from '../../composants/Graphiques.jsx';
 import Onglets from '../../composants/Onglets.jsx';
 import Toast from '../../composants/Toast.jsx';
@@ -57,12 +60,12 @@ function Statistiques({ ev, eleves, resultats, groupes }) {
         </details>
       </div>
       <h3>Réussite par compétence</h3>
-      <p className="muet petit">Part des élèves au niveau « Atteint » ou « Dépassé ».</p>
+      <p className="muet petit">Part des élèves au niveau « {nomNiveau(ev, 'Atteint')} » ou « {nomNiveau(ev, 'Dépassé')} ».</p>
       {taux.map((t) => (
         <div key={t.competenceId} className="carte">
           <div className="ligne entre"><strong>{t.nom}</strong><strong>{t.taux === null ? '—' : `${t.taux} %`}</strong></div>
           <div className="barre-progres" style={{ margin: '6px 0' }}><div style={{ width: `${t.taux || 0}%` }} /></div>
-          <div className="ligne petit" style={{ gap: 6 }}>{Object.entries(t.repartition).map(([n, c]) => <span key={n} className={`badge ${classeNiveau(n)}`} style={{ color: 'var(--texte)' }}>{n} : {c}</span>)}</div>
+          <div className="ligne petit" style={{ gap: 6 }}>{Object.entries(t.repartition).map(([n, c]) => <span key={n} className={`badge ${classeNiveau(n)}`} style={{ color: 'var(--texte)' }}>{nomNiveau(ev, n)} : {c}</span>)}</div>
         </div>
       ))}
       {usages.length > 0 && (
@@ -96,22 +99,26 @@ export default function BilanEvaluation() {
 
   const eleves = useMemo(() => elevesTous.filter((e) => e.actif !== false || resultats.some((r) => r.eleveId === e.id)), [elevesTous, resultats]);
   const competences = ev?.copieCriteres?.competences || [];
+  const efficience = useMemo(() => (ev && observations.length ? efficienceClasse(ev, eleves, observationsValides(observations), groupes) : null), [ev, eleves, observations, groupes]);
   const lignes = useMemo(() => {
     const l = eleves.map((e) => ({ e, r: resultats.find((x) => x.eleveId === e.id) }));
     const val = ({ e, r }) => {
       if (tri.col === 'nom') return `${e.nom} ${e.prenom}`;
       if (tri.col === 'note') return r?.note ?? -1;
+      if (['balises', 'temps', 'ratio'].includes(tri.col)) return efficience?.parEleve[e.id]?.[tri.col] ?? -1;
       return r?.scoresCompetences?.[tri.col]?.pourcentage ?? -1;
     };
     return l.sort((a, b) => { const x = val(a); const y = val(b); return (typeof x === 'string' ? x.localeCompare(y, 'fr') : x - y) * tri.sens; });
-  }, [eleves, resultats, tri]);
+  }, [eleves, resultats, tri, efficience]);
 
   if (chargement) return null;
   if (!ev) return <div className="vide">Évaluation introuvable.</div>;
   const ecriture = classe && peutEcrireClasse(u, classe);
   const exportable = classe && peutExporter(u, classe);
   const verrouillees = resultats.length > 0 && resultats.every((r) => r.verrouille);
-  const donneesExport = { evaluation: ev, classe, eleves, resultats, observations };
+  const donneesExport = { evaluation: ev, classe, eleves, resultats, observations, groupes };
+  // Course au score : points par compétence au lieu des pourcentages, mesures de course et niveau global.
+  const texteScore = (c, r) => { const p = pointsCompetences(ev, r)[c.id]; return p.points === null ? '' : `${String(p.points).replace('.', ',')}/${String(p.max).replace('.', ',')}`; };
   const trier = (col) => setTri({ col, sens: tri.col === col ? -tri.sens : col === 'nom' ? 1 : -1 });
   const fleche = (col) => (tri.col === col ? (tri.sens > 0 ? ' ▲' : ' ▼') : '');
 
@@ -141,9 +148,11 @@ export default function BilanEvaluation() {
           <button type="button" className="btn" onClick={() => executer(() => pdfIndividuels(donneesExport))}><Icone nom="pdf" /> PDF individuels</button>
           <button type="button" className="btn" onClick={() => executer(() => pdfSynthese(donneesExport))}><Icone nom="pdf" /> PDF de synthèse</button>
           <button type="button" className="btn" onClick={() => executer(() => exporterExcel(donneesExport))}><Icone nom="bilans" /> Excel</button>
+          {efficience && <button type="button" className="btn" onClick={() => executer(() => exporterCsv(donneesExport))} data-csv><Icone nom="tableur" /> CSV</button>}
         </div>
       )}
 
+      <ReferencesEfficience efficience={efficience} eleves={eleves} groupes={groupes} />
       <Onglets onglets={[{ cle: 'tableau', libelle: 'Bilan' }, { cle: 'stats', libelle: 'Statistiques' }]} actif={onglet} changer={setOnglet} />
       {onglet === 'stats' && <Statistiques ev={ev} eleves={eleves} resultats={resultats} groupes={groupes} />}
       {onglet === 'tableau' && (
@@ -153,6 +162,7 @@ export default function BilanEvaluation() {
             <table className="tableau">
               <thead><tr>
                 <th><button type="button" onClick={() => trier('nom')}>Élève{fleche('nom')}</button></th>
+                {efficience && [['balises', 'Balises'], ['temps', 'Temps'], ['ratio', 'Ratio']].map(([k, l]) => <th key={k}><button type="button" onClick={() => trier(k)}>{l}{fleche(k)}</button></th>)}
                 {competences.map((c) => <th key={c.id}><button type="button" onClick={() => trier(c.id)}>{c.nom}{fleche(c.id)}</button></th>)}
                 <th><button type="button" onClick={() => trier('note')}>{ev.statut === 'cloturee' ? 'Note finale' : 'Note provisoire'}{fleche('note')}</button></th>
                 {ecriture && <th />}
@@ -161,8 +171,9 @@ export default function BilanEvaluation() {
                 {lignes.map(({ e, r }) => (
                   <tr key={e.id}>
                     <td><Link to={`/eleves/${e.id}`}>{e.nom} {e.prenom}</Link></td>
-                    {competences.map((c) => { const s = r?.scoresCompetences?.[c.id]; return <td key={c.id} className={classeNiveau(s?.niveau)}>{s?.niveau || '—'}{s ? <span className="muet petit"> ({String(s.pourcentage).replace('.', ',')} %)</span> : ''}</td>; })}
-                    <td><strong>{r ? fNote(r.note, ev.noteMax) : '—'}</strong>{r?.verrouille && <> <Icone nom="verrou" /></>}{r?.ajusteManuellement && <div className="petit muet">ajustée : {r.motifAjustement}</div>}{r?.motif && !r.ajusteManuellement && <div className="petit muet">{r.motif}</div>}</td>
+                    {efficience && (() => { const m = efficience.parEleve[e.id]; return <><td>{m?.balises ?? '—'}</td><td>{m ? minSec(m.temps) : '—'}</td><td>{texteRatio(m?.ratio)}{efficience.detenteurs.has(e.id) && <> <BadgeRecord /></>}</td></>; })()}
+                    {competences.map((c) => { const s = r?.scoresCompetences?.[c.id]; if (efficience) return <td key={c.id} className={classeNiveau(s?.niveau)}><strong>{texteScore(c, r) || '—'}</strong>{s?.niveau && <div className="petit">{nomNiveau(ev, s.niveau)}</div>}</td>; return <td key={c.id} className={classeNiveau(s?.niveau)}>{nomNiveau(ev, s?.niveau) || '—'}{s ? <span className="muet petit"> ({String(s.pourcentage).replace('.', ',')} %)</span> : ''}</td>; })}
+                    <td><strong>{r ? fNote(r.note, ev.noteMax) : '—'}</strong>{r?.verrouille && <> <Icone nom="verrou" /></>}{efficience && <div className="petit">{niveauGlobal(ev, r)}</div>}{r?.ajusteManuellement && <div className="petit muet">ajustée : {r.motifAjustement}</div>}{r?.motif && !r.ajusteManuellement && <div className="petit muet">{r.motif}</div>}</td>
                     {ecriture && <td>{r && <button type="button" className="btn discret" onClick={() => { setAjuste(r.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Ajuster</button>}</td>}
                   </tr>
                 ))}
@@ -177,8 +188,9 @@ export default function BilanEvaluation() {
             {lignes.map(({ e, r }) => (
               <div key={e.id} className="carte">
                 <div className="ligne entre"><Link to={`/eleves/${e.id}`}><strong>{e.nom} {e.prenom}</strong></Link><strong>{r ? fNote(r.note, ev.noteMax) : '—'}{r?.verrouille && <> <Icone nom="verrou" /></>}</strong></div>
+                {efficience?.parEleve[e.id] && <div className="ligne" style={{ gap: 6, marginTop: 6 }}><span><strong>{texteRatio(efficience.parEleve[e.id].ratio)} bal/min</strong> · {efficience.parEleve[e.id].balises} balises en {minSec(efficience.parEleve[e.id].temps)}</span>{efficience.detenteurs.has(e.id) && <BadgeRecord />}</div>}
                 <div className="ligne" style={{ gap: 6, marginTop: 6 }}>
-                  {competences.map((c) => { const s = r?.scoresCompetences?.[c.id]; return <span key={c.id} className={`badge ${classeNiveau(s?.niveau)}`} style={{ color: 'var(--texte)' }}>{c.nom} : {s?.niveau || '—'}</span>; })}
+                  {competences.map((c) => { const s = r?.scoresCompetences?.[c.id]; return <span key={c.id} className={`badge ${classeNiveau(s?.niveau)}`} style={{ color: 'var(--texte)' }}>{c.nom} : {efficience ? `${texteScore(c, r) || '—'}${s?.niveau ? ` · ${nomNiveau(ev, s.niveau).slice(0, 2)}` : ''}` : nomNiveau(ev, s?.niveau) || '—'}</span>; })}
                 </div>
                 {r?.motif && <div className="petit muet">{r.motif}</div>}
                 {ecriture && r && <button type="button" className="btn discret" onClick={() => { setAjuste(r.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Ajuster la note</button>}

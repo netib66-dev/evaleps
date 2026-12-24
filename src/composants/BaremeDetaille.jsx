@@ -1,4 +1,5 @@
-import { estNote, estParAction, pointsMaxCritere, repartitionPoids } from '../../lib/bareme.js';
+import { NOMS_MAITRISE, estEfficience, estNote, estParAction, pointsMaxCritere, repartitionPoids } from '../../lib/bareme.js';
+import { REFERENCES, reglagesEfficience } from '../../lib/efficience.js';
 import { valeurObservation, LIBELLES_TYPE } from '../outils/format.js';
 import Icone from './Icone.jsx';
 
@@ -54,7 +55,14 @@ function DetailCritere({ critere: k, tous, sexues }) {
   if (k.typeSaisie === 'texte') lignes.push('Observation écrite, sans points.');
   else if (k.typeSaisie === 'case') lignes.push(`Oui → ${pts(b.points || 0)} ; Non → 0.`);
   else if (k.typeSaisie === 'echelle') {
-    bloc = <ul className="petit" style={{ margin: '4px 0', paddingLeft: 18 }}>{(b.niveaux || []).map((n, i) => <li key={i}>{n.libelle} → {pts(n.points)}</li>)}</ul>;
+    if (b.niveaux?.[0]?.maitrise) {
+      const points = (n) => b.niveaux.filter((x) => x.maitrise === n).map((x) => Number(x.points));
+      bloc = (
+        <ul className="petit" style={{ margin: '4px 0', paddingLeft: 18 }}>
+          {[1, 2, 3, 4].filter((n) => points(n).length).map((n) => { const p = points(n); return <li key={n}><strong>{NOMS_MAITRISE[n - 1]}, {p.length > 1 ? `${nb(Math.min(...p))} à ${pts(Math.max(...p))}` : pts(p[0])}</strong> : {b.maitrises?.[n - 1]}</li>; })}
+        </ul>
+      );
+    } else bloc = <ul className="petit" style={{ margin: '4px 0', paddingLeft: 18 }}>{(b.niveaux || []).map((n, i) => <li key={i}>{n.libelle} → {pts(n.points)}</li>)}</ul>;
   } else if (b.mode === 'parAction') lignes.push(`${Number(b.points) > 0 ? '+' : '−'}${pts(Math.abs(b.points))} par action.`);
   else if (b.mode === 'quotient') lignes.push('Compté, sans points propres : sert au calcul de la compétence.');
   else if (b.mode === 'lineaire') {
@@ -91,7 +99,13 @@ function DetailCritere({ critere: k, tous, sexues }) {
 }
 
 /** Explication du calcul d'une compétence et part de la note de chaque critère. */
-function calculCompetence(c, pointsCompetence, tous = []) {
+function calculCompetence(c, pointsCompetence, tous = [], evaluation = null) {
+  if (estEfficience(c)) {
+    const r = reglagesEfficience(c, evaluation);
+    const retard = r.limite > 0 ? (r.retard === 'plafond' ? ` Retard sur ${nb(r.limite)} min : note plafonnée à ${pts(r.plafond)}.` : ` Retard sur ${nb(r.limite)} min : ratio réduit en proportion.`) : '';
+    const reference = r.reference === 'manuel' ? `${nb(r.ratioMax, 3)} balise par minute` : REFERENCES[r.reference].toLowerCase();
+    return { texte: `Ratio = balises validées ÷ temps en minutes. Points = ratio ÷ référence × ${nb(pointsCompetence)}, au plus ${nb(pointsCompetence)}, arrondis au pas de ${nb(r.pas)}. Référence : ${reference}.${retard} Aucune balise : 0.`, parts: {} };
+  }
   const notes = (c.criteres || []).filter(estNote);
   if (c.gardien?.encaisses && c.gardien?.tentes) {
     const nom = (id) => (tous.find((k) => k.id === id)?.libelle || id).replace(/^gardien\s*[–-]\s*/i, '').toLowerCase();
@@ -136,7 +150,7 @@ export default function BaremeDetaille({ evaluation: ev }) {
       </table></div>
       {competences.map((c, i) => {
         const pointsC = (pc[i] / 100) * noteMax;
-        const calc = calculCompetence(c, pointsC, tous);
+        const calc = calculCompetence(c, pointsC, tous, ev);
         return (
           <div className="carte" key={c.id} data-bareme-competence={c.id}>
             <div className="ligne entre"><strong>{c.nom}</strong><span className="badge vert">{nb(pointsC)} / {noteMax} pts</span></div>
