@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { oublierEtablissement } from '../outils/sauvegardeAuto.js';
 import { comptesAppareil, aUnCode, deverrouiller, creerCompteEtablissement, choisirMode, effacerDonneesEtablissement } from '../../lib/accesDonnees.js';
 import { LIBELLES_ROLES } from '../../lib/droits.js';
 import { LONGUEUR_MIN } from '../../lib/codeVerrou.js';
@@ -59,7 +60,7 @@ function CodeOublie() {
       <p>Si personne ne connaît de code, il faut effacer les données de l’application sur cet appareil, créer un nouveau compte, puis <strong>restaurer votre dernière sauvegarde</strong>. Ce qui n’a pas été sauvegardé sera perdu.</p>
       <label className="champ"><span>Pour effacer, tapez EFFACER</span><input value={texte} onChange={(e) => setTexte(e.target.value)} /></label>
       <button type="button" className="btn danger plein" disabled={texte !== 'EFFACER'} onClick={() => {
-        if (window.confirm('Effacer définitivement toutes les données de l’établissement sur cet appareil ?')) effacerDonneesEtablissement();
+        if (window.confirm('Effacer définitivement toutes les données de l’établissement sur cet appareil ?')) { effacerDonneesEtablissement(); oublierEtablissement(); }
       }}>Effacer les données de cet appareil</button>
     </details>
   );

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { deconnexion, reinitialiserDemo, modeDonnees, choisirMode, changerCode, comptesAppareil, aUnCode, peutGererAppareil } from '../../lib/accesDonnees.js';
 import { LONGUEUR_MIN } from '../../lib/codeVerrou.js';
 import { DELAI_VERROU_MIN } from '../composants/VerrouAuto.jsx';
@@ -61,6 +61,8 @@ function ComptesAppareil({ u, executer }) {
 }
 
 export default function Compte() {
+  const { hash } = useLocation(); // « #sauvegarde » : arrivée par le bandeau de rappel
+  useEffect(() => { if (hash === '#sauvegarde') document.getElementById('sauvegarde')?.scrollIntoView(); }, [hash]);
   const u = useUtilisateur();
   const { erreur, executer } = useAction();
   if (!u) return null;
@@ -84,7 +86,7 @@ export default function Compte() {
       </ul>
       {etablissement && <ChangerCode u={u} />}
       {etablissement && peutGererAppareil(u) && <ComptesAppareil u={u} executer={executer} />}
-      {u.role !== 'consultation' && <Sauvegarde />}
+      {u.role !== 'consultation' && <div id="sauvegarde" style={{ scrollMarginTop: 90 }}><Sauvegarde key={hash} ouvert={hash === '#sauvegarde'} avecAuto /></div>}
       {u.role !== 'consultation' && <ConfigSynchro />}
       <Installer />
       <PartagerApplication />

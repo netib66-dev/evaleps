@@ -5,14 +5,15 @@ import { etatProtection, PROTEGEES, NON_PROTEGEES } from '../../lib/protectionDo
 import { envoyerFichier, nomFichier } from '../outils/fichiers.js';
 import { dejaInstallee } from './Installer.jsx';
 import { estNatif } from '../outils/natif.js';
+import SauvegardeAuto from './SauvegardeAuto.jsx';
+import { auto, CLE_DERNIERE, useSauvegardeAuto } from '../outils/sauvegardeAuto.js';
 import Icone, { avecIcone } from './Icone.jsx';
 
-export const CLE_DERNIERE = 'evaleps:derniereSauvegarde:v1';
 const date = (iso) => new Date(iso).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 const texteResume = (r) => [pluriel(r.classes, 'classe'), pluriel(r.eleves, 'élève'), pluriel(r.evaluations, 'évaluation'), pluriel(r.observations, 'observation')].join(' · ');
 
-export default function Sauvegarde({ ouvert = false, titre = '💾 Sauvegarder / restaurer mes données', apresSauvegarde }) {
+export default function Sauvegarde({ ouvert = false, titre = '💾 Sauvegarder / restaurer mes données', apresSauvegarde, avecAuto = false }) {
   const [motDePasse, setMotDePasse] = useState('');
   const [message, setMessage] = useState(null);
   const [occupe, setOccupe] = useState(false);
@@ -41,6 +42,7 @@ export default function Sauvegarde({ ouvert = false, titre = '💾 Sauvegarder /
     const maintenant = new Date().toISOString();
     localStorage.setItem(CLE_DERNIERE, maintenant); setDerniere(maintenant);
     setMotDePasse('');
+    auto.noterManuelle(donnees).catch(() => {});
     apresSauvegarde?.(maintenant);
     setMessage({ type: 'ok', texte: `Sauvegarde ${mode === 'partage' ? 'envoyée' : 'téléchargée'} (${texteResume(f.resume)})${f.chiffre ? ', protégée par mot de passe' : ''}. Rangez-la en lieu sûr (clé USB, espace de l’ENT…).` });
   });
@@ -68,16 +70,17 @@ export default function Sauvegarde({ ouvert = false, titre = '💾 Sauvegarder /
     setMessage({ type: 'ok', texte: 'Restauration annulée : les données d’avant sont revenues.' });
   });
 
-  const ancienne = !derniere || Date.now() - Date.parse(derniere) > 14 * 864e5;
+  const suiviAuto = useSauvegardeAuto().active && avecAuto; // la sauvegarde automatique donne sa propre date
+  const ancienne = !suiviAuto && (!derniere || Date.now() - Date.parse(derniere) > 14 * 864e5);
 
   return (
     <details className="carte" data-sauvegarde open={ouvert || undefined}>
       <summary style={{ cursor: 'pointer', minHeight: 40, fontWeight: 700 }}>{avecIcone(titre)}</summary>
       <div className="pile" style={{ marginTop: 10 }}>
         <p className="petit muet" style={{ margin: 0 }}>Vos données sont enregistrées {estNatif() ? 'dans l’application' : 'dans ce navigateur'}, sur cet appareil seulement. Une sauvegarde les protège ({estNatif() ? 'application supprimée' : 'navigateur effacé'}, appareil perdu) et permet de les retrouver sur un autre appareil.</p>
-        <p className={`petit ${ancienne ? '' : 'muet'}`} style={{ margin: 0, color: ancienne ? '#8a5a00' : undefined }}>
+        {(derniere || !suiviAuto) && <p className={`petit ${ancienne ? '' : 'muet'}`} style={{ margin: 0, color: ancienne ? '#8a5a00' : undefined }}>
           {derniere ? `Dernière sauvegarde sur cet appareil : ${date(derniere)}.` : 'Aucune sauvegarde faite depuis cet appareil.'}{ancienne ? ' Pensez à en faire une.' : ''}
-        </p>
+        </p>}
 
         {estNatif() && <p className="petit muet" style={{ margin: 0 }} data-protection="copie"><Icone nom="valider" /> L’application garde une copie de vos données si l’appareil vide son stockage. Cette copie ne va pas dans iCloud et disparaît avec l’application : la sauvegarde reste indispensable.</p>}
         {!estNatif() && protection === PROTEGEES && <p className="petit muet" style={{ margin: 0 }} data-protection={protection}><Icone nom="valider" /> Le navigateur garde ces données même si l’appareil manque de place. Elles restent effaçables à la main : la sauvegarde reste indispensable.</p>}
@@ -89,6 +92,8 @@ export default function Sauvegarde({ ouvert = false, titre = '💾 Sauvegarder /
         </label>
         <p className="petit muet" style={{ margin: 0 }}>Le fichier contient les noms et les notes de vos élèves : protégez-le par un mot de passe, surtout sur une clé USB ou par e-mail. Sans ce mot de passe, la sauvegarde ne pourra pas être rouverte.</p>
         <button type="button" className="btn principal-btn plein" disabled={occupe} onClick={sauvegarder}><Icone nom="sauver" /> Sauvegarder mes données</button>
+
+        {avecAuto && <SauvegardeAuto />}
 
         <h3 style={{ margin: '6px 0 0' }}>Restaurer</h3>
         <label className="btn plein" style={{ cursor: 'pointer' }}>

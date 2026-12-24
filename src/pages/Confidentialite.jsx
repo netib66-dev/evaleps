@@ -3,7 +3,8 @@ import { useLocation } from 'react-router-dom';
 import { useListe, useUtilisateur, useAction } from '../outils/useDonnees.js';
 import { DONNEES_STOCKEES, archiverAnnee, supprimerAnnee, donneesEleve, anneesSupprimables } from '../../lib/serviceConfidentialite.js';
 import { anneesASupprimer, echeanceSuppression, dateLongue, sauvegardeRecente } from '../../lib/finAnnee.js';
-import Sauvegarde, { CLE_DERNIERE } from '../composants/Sauvegarde.jsx';
+import Sauvegarde from '../composants/Sauvegarde.jsx';
+import { CLE_DERNIERE, useSauvegardeAuto } from '../outils/sauvegardeAuto.js';
 import { telechargerJson } from '../../lib/exports.js';
 import { peutExporter } from '../../lib/droits.js';
 import Icone, { TitrePage, avecIcone } from '../composants/Icone.jsx';
@@ -20,6 +21,7 @@ export default function Confidentialite() {
   const [message, setMessage] = useState(null);
   const { erreur, executer, enCours } = useAction();
   const [derniere, setDerniere] = useState(() => { try { return localStorage.getItem(CLE_DERNIERE); } catch { return null; } });
+  const { active: sauvegardeAuto } = useSauvegardeAuto();
   const [sansSauvegarde, setSansSauvegarde] = useState(false);
   const location = useLocation();
   useEffect(() => { if (location.hash === '#fin-annee') document.getElementById('fin-annee')?.scrollIntoView(); }, [location.hash]);
@@ -85,6 +87,7 @@ export default function Confidentialite() {
             <p className={`petit ${sauvegardeRecente(derniere) ? '' : 'muet'}`} style={{ margin: 0, color: sauvegardeRecente(derniere) ? 'var(--vert)' : undefined }}>
               {avecIcone(sauvegardeRecente(derniere) ? '✓ Sauvegarde faite il y a moins de 24 h.' : 'Aucune sauvegarde depuis moins de 24 h sur cet appareil.')}
             </p>
+            {sauvegardeAuto && <p className="petit" style={{ margin: 0 }} data-auto-fin-annee>La sauvegarde automatique ne suffit pas ici : elle suivra la suppression. Pensez aussi à effacer le fichier « precedente » de son dossier.</p>}
             <h3 style={{ margin: '6px 0 0' }}>2. Supprimer</h3>
             <p className="petit" style={{ margin: 0 }}>Supprime définitivement les classes, élèves, groupes, séances, présences, évaluations, observations et résultats de l’année choisie. L’action est inscrite au journal.</p>
             <select aria-label="Année à supprimer" value={anneeSuppr} onChange={(e) => { setAnneeSuppr(e.target.value); setConfirmation(''); }}>
