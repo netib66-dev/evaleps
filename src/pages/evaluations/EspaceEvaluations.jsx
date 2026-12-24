@@ -5,6 +5,7 @@ import { creer } from '../../../lib/accesDonnees.js';
 import { dupliquerActivite } from '../../../lib/serviceReferentiel.js';
 import Onglets from '../../composants/Onglets.jsx';
 import { CHAMPS_APPRENTISSAGE, LIBELLES_STATUT, COULEUR_STATUT, dateCourte } from '../../outils/format.js';
+import { OUTILS } from '../outils/Outils.jsx';
 import Icone, { TitrePage } from '../../composants/Icone.jsx';
 
 export default function EspaceEvaluations() {
@@ -67,6 +68,7 @@ function Activites({ u }) {
         <div className="ligne" style={{ marginTop: 8 }}>
           <Link className="btn" to={`/activites/${a.id}`}>{modele ? 'Voir' : 'Modifier'}</Link>
           <button type="button" className="btn" onClick={() => executer(async () => { const n = await dupliquerActivite(a.id); navigate(`/activites/${n.id}`); })}>Dupliquer</button>
+          {OUTILS.some((o) => o.id === a.outil) && <Link className="btn vert" to={`/outils/${a.outil}`} data-outil-activite><Icone nom={a.outil} /> Ouvrir l’outil</Link>}
         </div>
       )}
     </div>

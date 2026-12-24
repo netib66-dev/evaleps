@@ -18,12 +18,12 @@ Comptes de démonstration (écran de connexion) :
 | Compte | Profil | Ce qu’il voit |
 |---|---|---|
 | admin@demo.fr | Administrateur | tout ; utilisateurs, réattribution des classes, journal, suppression d’une année |
-| prof@demo.fr | Enseignant | ses classes 4e B et 3e B, les 3 activités modèles et les 3 évaluations |
-| collegue@demo.fr | Enseignant | la 4e B et la 3e B en lecture seule (partagées) ; les 3 activités modèles |
+| prof@demo.fr | Enseignant | ses classes 4e B et 3e B, les 4 activités modèles et les 4 évaluations |
+| collegue@demo.fr | Enseignant | la 4e B et la 3e B en lecture seule (partagées) ; les 4 activités modèles |
 | coord@demo.fr | Consultation | les bilans de la 4e B (lecture seule, sans observations détaillées ni exports) |
-| autre adresse e-mail | Enseignant (compte créé) | la 4e B et la 3e B partagées en modification ; les 3 activités modèles |
+| autre adresse e-mail | Enseignant (compte créé) | la 4e B et la 3e B partagées en modification ; les 4 activités modèles |
 
-Évaluations de démonstration : **Demi-fond – évaluation finale** (4e B, en cours), **Natation – Nager long** (4e B, brouillon) et **Handball – fiche d’observation** (3e B, brouillon). Chaque navigateur a sa propre démonstration : rien n’est partagé entre appareils.
+Évaluations de démonstration : **Demi-fond – évaluation finale** (4e B, en cours), **Natation – Nager long** (4e B, brouillon), **Handball – fiche d’observation** (3e B, brouillon) et **Course d’orientation** (4e B, brouillon). Chaque navigateur a sa propre démonstration : rien n’est partagé entre appareils.
 
 En démonstration, un rappel « noms inventés » s’affiche à la création d’une classe, à l’ajout d’un élève et à l’import, et l’import demande de confirmer que le fichier ne contient que des élèves fictifs (`src/composants/AvertissementDemo.jsx`).
 
@@ -52,6 +52,7 @@ lib/                      logique métier, sans interface
   protectionDonnees.js    demande au navigateur de conserver les données de l'appareil
   finAnnee.js             échéance de suppression des données d'une année
   outils.js               calculs de l'espace Outils
+  orientation.js          calculs de la course d'orientation
   exports.js              PDF (jsPDF) et Excel (SheetJS) générés dans le navigateur
   donneesFictives.js      jeu de démonstration (élèves aux noms inventés)
   tests/                  tests unitaires (Vitest)
@@ -167,7 +168,7 @@ Le rôle Consultation n’a pas accès à la sauvegarde. Le fichier contient des
 
 Pour les vraies classes (`lib/accesDonnees.js`, `lib/codeVerrou.js`, `src/pages/Verrou.jsx`) :
 
-- **Démarrage vide** : aucune donnée fictive, seulement les activités modèles Demi-fond, Natation et Handball. Les données sont stockées sous d’autres clés que la démonstration (`evaleps:etab:*`) : les deux ne se mélangent jamais. On passe de l’une à l’autre depuis Mon compte ou l’écran de verrouillage.
+- **Démarrage vide** : aucune donnée fictive, seulement les activités modèles Demi-fond, Natation, Handball et Course d’orientation. Les données sont stockées sous d’autres clés que la démonstration (`evaleps:etab:*`) : les deux ne se mélangent jamais. On passe de l’une à l’autre depuis Mon compte ou l’écran de verrouillage.
 - **Code de verrouillage** (6 caractères minimum, codes trop simples refusés) : seule une empreinte PBKDF2-SHA256 salée est gardée. Après 5 erreurs, attente de 30 s, puis 1 min, 2 min… (5 min au plus).
 - **Verrouillage** : après 10 minutes sans activité, à la fermeture de l’onglet (session en `sessionStorage`) ou avec le bouton 🔒 Verrouiller.
 - **Comptes** : le premier compte est enseignant et **responsable de l’appareil**. Un autre compte ne peut être ajouté qu’avec son code ; il peut redonner un code (Mon compte → Comptes de cet appareil). Code perdu par tous : « Code oublié ? » efface les données de l’établissement de l’appareil, puis on restaure la dernière sauvegarde.
@@ -241,6 +242,20 @@ Référentiel modèle **Natation – Nager long** (CA1, cycle 4) et évaluation 
 - **Respect des règles et sécurité (2 pts)** et **Assumer des rôles (2 pts)**, mêmes niveaux.
 
 Les navigateurs qui avaient déjà les données de démonstration reçoivent ce référentiel une seule fois, au prochain chargement.
+
+## Course d’orientation (cycle 4)
+
+Activité modèle **Course d’orientation** (CA2, `referentielOrientation`), ajoutée une seule fois aux données déjà enregistrées. Barème proposé sur 20, modifiable : balises justes en % (8, linéaire), lecture de carte et itinéraire (6), retard au retour en minutes et consignes (4), coopération (2).
+
+Outil `src/pages/outils/CourseOrientation.jsx` (calculs dans `lib/orientation.js`, testés), ouvert depuis l’évaluation, l’activité ou le menu Outils :
+
+- **Préparer** : plusieurs parcours enregistrés (60 balises au plus : numéro, code, points) ; formats course au score, parcours complet, étoile ; délai de retour ; équipes au hasard sans élève seul (sauf course individuelle), ou équipes numérotées sans noms. Les balises sont figées à la création de la course.
+- **Course** : départ groupé ou échelonné, temps par équipe, alerte de retard, retour, contrôle des balises, annulation. En étoile, l’outil propose à chaque équipe une balise pas encore trouvée, la moins occupée.
+- **Résultats** : classement aux points puis au temps (à la seconde, ex aequo possibles). Pénalité par minute de retard commencée, en course au score seulement. Report dans une évaluation en cours : chaque critère chiffré reçoit la mesure choisie (proposée d’après son libellé), pour chaque élève de l’équipe.
+
+L’état est gardé dans le `localStorage` (`lireOutil` / `garderOutil`, clés `evaleps:outils:v1` et `evaleps:etab:outils:v1`), par compte, sans aucun nom d’élève. Il n’est pas dans le fichier de sauvegarde. L’alerte sonore demande que l’outil soit ouvert à l’écran ; après un verrouillage, les temps restent exacts.
+
+Une activité peut porter le champ `outil` (identifiant d’un outil de `Outils.jsx`) : le bouton de cet outil apparaît alors sur l’activité et sur ses évaluations.
 
 ## Droits d’auteur
 

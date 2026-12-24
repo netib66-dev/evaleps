@@ -23,7 +23,7 @@ Journal n──1 Utilisateur
 | Groupe | nom, classeId, eleveIds[], usage |
 | Seance | classeId, date, activiteId, evaluationId, notes |
 | Presence | seanceId, eleveId, statut (present, absent, dispense, retard), commentaire |
-| Activite | nom, champApprentissage (CA1 à CA5), niveau, enseignantId, estModele |
+| Activite | nom, champApprentissage (CA1 à CA5), niveau, enseignantId, estModele, outil (facultatif : outil de terrain lié, ex. `orientation` ; repris dans `copieCriteres.activite`) |
 | Competence | activiteId, nom, description, poids, ordre |
 | Critere | competenceId, libelle, typeSaisie (case, echelle, score, temps, distance, nombre, texte), unite, sens (plus_haut, plus_bas), poids, ordre, bareme (JSON), nbEssais, essaiRetenu (meilleur, dernier, moyenne) |
 | Evaluation | nom, activiteId, classeId, dateDebut, dateFin, mode (individuel, collectif), statut (brouillon, en_cours, cloturee), noteMax, pasArrondi, baremesSexues, copieCriteres (JSON) |
@@ -62,6 +62,10 @@ En mode linéaire, `min` est la valeur qui donne 0 point et `max` celle qui donn
   ]
 }
 ```
+
+## État des outils de terrain
+
+`evaleps:outils:v1` (démonstration) et `evaleps:etab:outils:v1` (établissement) : `{ [utilisateurId]: { orientation: { parcours, brouillon, course… } } }`. Seulement des identifiants d’élèves, aucun nom. Structure de `course` décrite en tête de `lib/orientation.js`. Hors sauvegarde.
 
 ## Mode élève (sans serveur)
 
