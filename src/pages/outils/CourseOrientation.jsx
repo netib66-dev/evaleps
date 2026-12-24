@@ -247,11 +247,11 @@ function Preparer({ x, maj, noms, dehors, creer, apprendre, donnerSignes }) {
 }
 
 // ---------------------------------------------------------------- Course
-/** Aussi utilisé dans l'évaluation : `individuel` (une fiche par élève) et `complement(equipe)` (ratio, état de l'enregistrement). */
+/** Aussi utilisé dans l'évaluation : `individuel` (les élèves en titre, sans les points) et `complement(equipe)` (ratio, état de l'enregistrement). */
 export function Course({ course, bilan, maintenant, agir, nomsEquipe, afficher, lireCarton, lirePoincons, changerPoincons, individuel = false, complement }) {
   const [borne, setBorne] = useState(false);
   const [ouverte, setOuverte] = useState(null);
-  const nommer = (numero) => { const e = course.equipes.find((q) => q.numero === numero); return individuel ? `${(e && nomsEquipe(e.eleveIds)) || 'Élève'} (fiche ${numero})` : `Équipe ${numero}`; };
+  const nommer = (numero) => { const e = course.equipes.find((q) => q.numero === numero); return individuel ? `${(e && nomsEquipe(e.eleveIds)) || 'Sans nom'} (équipe ${numero})` : `Équipe ${numero}`; };
   const partiGroupe = () => { bip({ frequence: 1200, duree: 0.6, volume: 0.5 }); vibrer(300); agir((c, t) => co.departGroupe(c, t)); };
   return (
     <div className="pile">
@@ -260,7 +260,7 @@ export function Course({ course, bilan, maintenant, agir, nomsEquipe, afficher, 
           <span className="ligne" style={{ gap: 6 }}>
             {bilan.attente > 0 && <span className="badge">{bilan.attente} à partir</span>}
             <span className={`badge ${bilan.dehors ? 'orange' : ''}`}>{bilan.dehors} dehors</span>
-            <span className="badge vert">{bilan.rentrees} rentré{individuel ? '' : 'e'}{bilan.rentrees > 1 ? 's' : ''}</span>
+            <span className="badge vert">{bilan.rentrees} rentrée{bilan.rentrees > 1 ? 's' : ''}</span>
           </span>
           {bilan.attente > 0 && <button type="button" className="btn principal-btn" onClick={partiGroupe} data-depart-groupe><Icone nom="depart" /> {bilan.rentrees + bilan.dehors ? 'Départ des autres' : 'Départ groupé'}</button>}
         </div>
@@ -268,7 +268,7 @@ export function Course({ course, bilan, maintenant, agir, nomsEquipe, afficher, 
         {!bilan.dehors && !bilan.attente && <div className="message ok" style={{ margin: '8px 0 0' }}><Icone nom="valider" /> Tout le monde est rentré.</div>}
       </div>
       <p className="petit muet" style={{ margin: 0 }}>{course.nom}{!individuel && <> · {co.FORMATS[course.format].nom}</>} · {pluriel(course.balises.length, 'balise')}{course.limite ? ` · retour en ${course.limite} min${course.format === 'etoile' ? ' par sortie' : ''}` : ''}</p>
-      {course.balises.every((b) => b.signe) && !problemeCarton(course.balises) && <button type="button" className="btn" aria-expanded={borne} onClick={() => setBorne(!borne)} data-ouvrir-borne><Icone nom={borne ? 'fermer' : 'camera'} /> {borne ? 'Fermer la caméra' : individuel ? 'Lire les fiches des élèves' : 'Lire les fiches des équipes'}</button>}
+      {course.balises.every((b) => b.signe) && !problemeCarton(course.balises) && <button type="button" className="btn" aria-expanded={borne} onClick={() => setBorne(!borne)} data-ouvrir-borne><Icone nom={borne ? 'fermer' : 'camera'} /> {borne ? 'Fermer la caméra' : individuel ? 'Lire les fiches' : 'Lire les fiches des équipes'}</button>}
       {borne && <BorneCartons key={course.id} course={course} bilan={bilan} retour={(id, t) => agir((c) => retourParCarton(c, id, t))} appliquer={lireCarton} lirePoincons={lirePoincons} changerPoincons={changerPoincons} nommer={nommer} />}
       <div className="co-equipes">
         {course.equipes.map((e) => (
@@ -281,7 +281,7 @@ export function Course({ course, bilan, maintenant, agir, nomsEquipe, afficher, 
 }
 
 function CarteEquipe({ course, equipe, maintenant, agir, noms, ouverte, ouvrir, afficher, individuel, complement }) {
-  const qui = individuel ? noms || `Fiche ${equipe.numero}` : `Équipe ${equipe.numero}`;
+  const qui = individuel ? noms || `Équipe ${equipe.numero}` : `Équipe ${equipe.numero}`;
   const r = co.etatEquipe(course, equipe, maintenant);
   const etoile = course.format === 'etoile';
   const proposee = etoile ? co.prochaineBalise(course, equipe) : null;
@@ -298,7 +298,7 @@ function CarteEquipe({ course, equipe, maintenant, agir, noms, ouverte, ouvrir, 
   return (
     <div className={`carte co-equipe ${r.enRetard ? 'retard' : r.etat}`} data-equipe={equipe.numero} data-etat={r.etat}>
       <div className="ligne entre" style={{ flexWrap: 'nowrap' }}>
-        <span><strong className="co-numero">{qui}</strong>{individuel ? <span className="petit co-noms">Fiche {equipe.numero}</span> : noms && <span className="petit co-noms">{noms}</span>}</span>
+        <span><strong className="co-numero">{qui}</strong>{individuel ? <span className="petit co-noms">Équipe {equipe.numero}</span> : noms && <span className="petit co-noms">{noms}</span>}</span>
         {r.etat !== 'attente' && <button type="button" className="btn discret co-petit-btn" aria-label={`Annuler le dernier ${r.etat === 'dehors' ? 'départ' : 'retour'} : ${qui}`} onClick={annuler}><Icone nom="annuler" /></button>}
       </div>
 

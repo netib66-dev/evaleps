@@ -4,7 +4,8 @@ import { useEcranAllume } from '../../outils/useEcranAllume.js';
 import { bip, vibrer } from '../../outils/bip.js';
 import * as ca from '../../../lib/cartonOrientation.js';
 import { estDehors } from '../../../lib/orientation.js';
-import { telechargerAffiches, telechargerFiches, telechargerFichesEleves, telechargerModele } from '../../../lib/cartonPdf.js';
+import { NB_FICHES } from '../../../lib/courseEvaluation.js';
+import { telechargerAffiches, telechargerFiches, telechargerModele } from '../../../lib/cartonPdf.js';
 import LecteurCarton from './LecteurCarton.jsx';
 import Icone from '../../composants/Icone.jsx';
 
@@ -47,29 +48,25 @@ function Signes({ balises }) {
 }
 
 // ---------------------------------------------------------------- Préparer : motifs, impression, pinces (facultatif)
-// `eleves` ([{ id, numero, nom }]) : une fiche par élève, dans une évaluation ; sinon une fiche par équipe.
-export function PreparerCartons({ parcours, nbEquipes = 0, dehors, donnerSignes, apprendre, eleves = null }) {
+// `noms` ({ [numero]: 'Zoé B. et Lucas C.' }) : dans une évaluation, pour écrire les élèves sur la fiche de leur équipe.
+export function PreparerCartons({ parcours, nbEquipes = 0, dehors, donnerSignes, apprendre, noms = null }) {
   const [nombre, setNombre] = useState(null);
+  const [avecNoms, setAvecNoms] = useState(true);
+  const [pour, setPour] = useState('');
   const { erreur, enCours, executer } = useAction();
   const { balises } = parcours;
   const probleme = ca.problemeCarton(balises);
-  const n = nombre ?? Math.max(nbEquipes, 12);
+  const n = nombre ?? Math.max(nbEquipes, noms ? NB_FICHES : 12);
   const prets = balises.every((b) => b.signe);
   // Les motifs sont créés à la première impression, puis gardés : les affiches restent valables d'une classe à l'autre.
   const affiches = () => executer(async () => telechargerAffiches({ ...parcours, balises: await donnerSignes(parcours) }));
-  const fiches = () => executer(async () => { await donnerSignes(parcours); await telechargerFiches(parcours, Math.min(60, Math.floor(Number(n)))); });
-  const [avecNoms, setAvecNoms] = useState(true);
-  const [pour, setPour] = useState('');
-  const fichesEleves = () => executer(async () => {
-    await donnerSignes(parcours);
-    await telechargerFichesEleves(parcours, eleves.filter((e) => !pour || e.id === pour).map((e) => ({ numero: e.numero, nom: avecNoms ? e.nom : '' })));
-  });
+  const fiches = () => executer(async () => { await donnerSignes(parcours); await telechargerFiches(parcours, pour ? [Number(pour)] : Math.min(60, Math.floor(Number(n))), avecNoms && noms ? noms : {}); });
   const changer = () => { if (window.confirm('Changer tous les motifs ? Il faudra imprimer de nouvelles affiches de balises.')) donnerSignes(parcours, true); };
   if (probleme) return <div className="message alerte" data-cartons>{probleme}</div>;
 
   return (
     <div className="pile" data-cartons>
-      <p className="muet" style={{ marginBottom: 0 }}>À chaque balise, {eleves ? 'l’élève' : 'l’équipe'} recopie un motif avec des croix et poinçonne sa fiche. Au retour, la caméra lit les croix : {eleves ? 'le temps et les balises vont seuls dans l’évaluation' : 'l’heure et les balises se remplissent seules'}, sans réseau. Le poinçon prouve le passage.</p>
+      <p className="muet" style={{ marginBottom: 0 }}>À chaque balise, l’équipe recopie un motif avec des croix et poinçonne sa fiche. Au retour, la caméra lit les croix : {noms ? 'le temps et les balises vont seuls dans l’évaluation' : 'l’heure et les balises se remplissent seules'}, sans réseau. Le poinçon prouve le passage.</p>
       <h3>1. Affiches des balises</h3>
       <div className="ligne">
         <button type="button" className="btn" disabled={enCours} onClick={affiches} data-imprimer-affiches><Icone nom="pdf" /> Affiches (PDF)</button>
@@ -78,23 +75,20 @@ export function PreparerCartons({ parcours, nbEquipes = 0, dehors, donnerSignes,
       <p className="petit muet" style={{ marginBottom: 0 }}>Une affiche par balise, avec son motif. Accrochez la pince à côté.</p>
       {!prets && balises.some((b) => b.signe) && <div className="message alerte" style={{ marginBottom: 0 }}>Sans motif : balise {balises.filter((b) => !b.signe).map((b) => b.numero).join(', ')}. Imprimez de nouveau les affiches ; les autres motifs ne changent pas.</div>}
       {prets && <details><summary className="co-resume">Voir les motifs</summary><Signes balises={balises} /></details>}
-      <h3>2. Fiches des {eleves ? 'élèves' : 'équipes'}</h3>
-      {eleves && !eleves.length && <div className="message alerte" style={{ marginBottom: 0 }}>Aucun élève dans cette classe.</div>}
-      {eleves?.length > 0 && (
+      <h3>2. Fiches des équipes</h3>
+      <div className="ligne">
+        {!pour && <label className="ligne" style={{ gap: 6 }}><input aria-label="Nombre de fiches" type="number" min="1" max="60" inputMode="numeric" value={n} onChange={(e) => setNombre(e.target.value)} style={{ width: 80 }} /> équipes</label>}
+        <button type="button" className="btn" disabled={enCours || !(Number(n) >= 1)} onClick={fiches} data-imprimer><Icone nom="pdf" /> Fiches (PDF)</button>
+      </div>
+      {noms && (
         <>
-          <div className="ligne">
-            <select aria-label="Fiches à imprimer" value={pour} onChange={(e) => setPour(e.target.value)} style={{ flex: '1 1 180px', width: 'auto' }}>
-              <option value="">Toute la classe ({eleves.length})</option>{eleves.map((e) => <option key={e.id} value={e.id}>{e.numero}. {e.nom}</option>)}
-            </select>
-            <button type="button" className="btn" disabled={enCours} onClick={fichesEleves} data-imprimer-eleves><Icone nom="pdf" /> Fiches (PDF)</button>
-          </div>
-          <label className="case"><input type="checkbox" checked={avecNoms} onChange={(e) => setAvecNoms(e.target.checked)} />Écrire le prénom et l’initiale du nom sur chaque fiche</label>
+          <label className="case"><input type="checkbox" checked={avecNoms} onChange={(e) => setAvecNoms(e.target.checked)} data-avec-noms />Écrire les élèves de cette classe (prénom et initiale)</label>
+          <p className="petit muet" style={{ marginBottom: 0 }}>Chaque équipe a sa fiche et son QR code. Pour photocopier le même jeu pour plusieurs classes, décochez : chaque élève écrira son prénom. Photocopiez à 100 %, sans réduire.</p>
+          <label className="champ"><span>Réimprimer une seule fiche</span>
+            <select value={pour} onChange={(e) => setPour(e.target.value)}><option value="">Non, toutes les fiches</option>{Array.from({ length: Math.min(60, Math.max(1, Math.floor(Number(n)) || 1)) }, (_, i) => i + 1).map((k) => <option key={k} value={k}>Équipe {k}{noms[k] ? ` : ${noms[k]}` : ''}</option>)}</select>
+          </label>
         </>
       )}
-      {!eleves && <div className="ligne">
-        <label className="ligne" style={{ gap: 6 }}><input aria-label="Nombre de fiches" type="number" min="1" max="60" inputMode="numeric" value={n} onChange={(e) => setNombre(e.target.value)} style={{ width: 80 }} /> équipes</label>
-        <button type="button" className="btn" disabled={enCours || !(Number(n) >= 1)} onClick={fiches} data-imprimer><Icone nom="pdf" /> Fiches (PDF)</button>
-      </div>}
       <p className="petit muet" style={{ marginBottom: 0 }}>Deux fiches par feuille A4, les cases à poinçonner sur tout le tour. Prévoyez un support rigide et un crayon bien noir ou un stylo.</p>
       {erreur && <div className="message erreur" role="alert">{erreur}</div>}
       <details>

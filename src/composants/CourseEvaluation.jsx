@@ -39,7 +39,7 @@ export function BalisesEpreuve({ evaluation: ev, eleves, ecriture, dehors = 0, o
   const combien = (e) => {
     const n = Number(e.target.value);
     if (n === balises.length || !(n >= 1)) { e.target.value = balises.length; return; }
-    if (imprime && !window.confirm('Le nombre de balises change : il faudra réimprimer les fiches des élèves. Les affiches des balises gardées restent bonnes. Continuer ?')) { e.target.value = balises.length; return; }
+    if (imprime && !window.confirm('Le nombre de balises change : il faudra réimprimer les fiches. Les affiches des balises gardées restent bonnes. Continuer ?')) { e.target.value = balises.length; return; }
     executer(() => garder({ balises: ce.changerNombre(balises, n) }));
   };
   const premier = (e) => {
@@ -55,17 +55,17 @@ export function BalisesEpreuve({ evaluation: ev, eleves, ecriture, dehors = 0, o
     await garder({ balises: nouvelles });
     setBrouillon(null);
   });
-  const numeros = ce.numeroterEleves(ev.epreuve?.numeros, eleves);
+  const equipes = ce.completerEquipes(ev.epreuve?.equipes, eleves);
   const noms = ce.nomsFiches(eleves);
-  const fiches = enOrdre(eleves).map((e) => ({ id: e.id, numero: ce.numeroDe(numeros, e.id), nom: noms[e.id] })).sort((a, b) => a.numero - b.numero);
+  const nomsEquipes = Object.fromEntries(equipes.map((q, i) => [i + 1, q.map((id) => noms[id]).join(' et ')]));
   const donnerSignes = async (p, nouveaux = false) => {
     const marquees = attribuerSignes(nouveaux ? balises.map(({ signe, ...b }) => b) : balises);
-    await garderParcours(ev.id, { parcours: { nom: parcours.nom, balises: marquees }, numeros });
+    await garderParcours(ev.id, { parcours: { nom: parcours.nom, balises: marquees }, equipes });
     return marquees;
   };
   return (
     <details className="carte" data-balises-epreuve open={ouvert || undefined}>
-      <summary className="co-resume"><Icone nom="qr" /> Balises, affiches et fiches des élèves · {balises.length} balise{balises.length > 1 ? 's' : ''}</summary>
+      <summary className="co-resume"><Icone nom="qr" /> Balises, équipes et fiches · {balises.length} balise{balises.length > 1 ? 's' : ''}</summary>
       <fieldset disabled={!modifiable || enCours} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
         {autres.length > 0 && (
           <label className="champ"><span>Reprendre les balises déjà imprimées d’un autre parcours</span>
@@ -89,9 +89,43 @@ export function BalisesEpreuve({ evaluation: ev, eleves, ecriture, dehors = 0, o
           )}
         </details>
         {erreur && <div className="message erreur" role="alert">{erreur}</div>}
-        <PreparerCartons parcours={parcours} dehors={dehors} donnerSignes={donnerSignes} eleves={fiches}
+        <Equipes evaluation={ev} eleves={eleves} equipes={equipes} noms={noms} garder={(liste) => executer(() => garderParcours(ev.id, { equipes: liste }))} />
+        <PreparerCartons parcours={parcours} dehors={dehors} donnerSignes={donnerSignes} noms={nomsEquipes}
           apprendre={(_id, _empreinte, trous) => executer(() => garder({ balises: apprendreMotifs(balises, trous) }))} />
       </fieldset>
+    </details>
+  );
+}
+
+/** Équipes de la classe, en solo ou en duo : leur numéro est celui de la fiche. */
+function Equipes({ evaluation, eleves, equipes, noms, garder }) {
+  const [mixite, setMixite] = useState(false);
+  const duos = equipes.filter((q) => q.length > 1).length;
+  const nombre = equipes.filter((q) => q.length).length;
+  const refaire = (f) => window.confirm('Refaire toutes les équipes de cette classe ? Les fiches déjà imprimées avec des prénoms ne correspondront plus.') && garder(f());
+  if (!eleves.length) return <div className="message alerte">Aucun élève dans cette classe : ajoutez-les pour former les équipes.</div>;
+  return (
+    <details data-equipes-epreuve>
+      <summary className="co-resume">{nombre} équipe{nombre > 1 ? 's' : ''} : {nombre - duos} solo, {duos} duo{duos > 1 ? 's' : ''}</summary>
+      {lireOutil(cleOutil(evaluation))?.course && <div className="message info">Une course est déjà préparée : un changement ici vaudra pour la prochaine.</div>}
+      <div className="ligne">
+        <button type="button" className="btn" onClick={() => refaire(() => ce.equipesSolo(eleves))} data-tous-solo>Tous en solo</button>
+        <button type="button" className="btn" onClick={() => refaire(() => ce.equipesDuo(eleves, { mixite }))} data-duos><Icone nom="des" /> Duos au hasard</button>
+        <label className="case"><input type="checkbox" checked={mixite} onChange={(e) => setMixite(e.target.checked)} />Duos mixtes si possible</label>
+      </div>
+      <p className="petit muet">Ou choisissez l’équipe de chaque élève, deux élèves au plus par équipe.</p>
+      <div className="co-equipes-eleves">
+        {enOrdre(eleves).map((e) => {
+          const numero = ce.numeroDe(equipes, e.id);
+          return (
+            <label key={e.id} className="co-membre"><span>{noms[e.id]}</span>
+              <select aria-label={`Équipe de ${noms[e.id]}`} value={numero} onChange={(v) => garder(ce.changerEquipe(equipes, e.id, Number(v.target.value)))}>
+                {Array.from({ length: Math.max(ce.NB_FICHES, equipes.length) }, (_, i) => i + 1).map((k) => <option key={k} value={k} disabled={k !== numero && (equipes[k - 1]?.length || 0) >= ce.TAILLE_MAX}>Éq. {k}</option>)}
+              </select>
+            </label>
+          );
+        })}
+      </div>
     </details>
   );
 }
@@ -147,26 +181,27 @@ export function CourseEvaluation({ evaluation: ev, eleves, indisponible, valeurD
     agir((c) => appliquerCarton(c, numero, etats, t, { forcer }).course);
     return appliquerCarton(course, numero, etats, t, { forcer });
   };
+  const equipes = ce.completerEquipes(ev.epreuve?.equipes, eleves);
   const presents = eleves.filter((e) => !absents.includes(e.id)).map((e) => e.id);
   const creer = () => executer(async () => {
-    const numeros = ce.numeroterEleves(ev.epreuve?.numeros, eleves);
-    await garderParcours(ev.id, { parcours: { nom: ce.parcoursEpreuve(ev).nom, balises: ce.parcoursEpreuve(ev).balises }, numeros });
-    setX((s) => ({ ...s, envoyes: {}, course: ce.creerCourseEleves({ evaluation: ev, numeros, presents, limite }, Date.now()) }));
+    await garderParcours(ev.id, { parcours: { nom: ce.parcoursEpreuve(ev).nom, balises: ce.parcoursEpreuve(ev).balises }, equipes });
+    setX((s) => ({ ...s, envoyes: {}, course: ce.creerCourseEleves({ evaluation: ev, equipes, presents, limite }, Date.now()) }));
   });
   const ajouter = (id) => executer(async () => {
-    const numeros = ce.numeroterEleves(ev.epreuve?.numeros, eleves);
-    await garderParcours(ev.id, { numeros });
-    agir((c) => ce.ajouterEleve(c, ce.numeroDe(numeros, id), id));
+    const r = ce.ajouterEleve(course, equipes, id);
+    await garderParcours(ev.id, { equipes: r.equipes });
+    agir((c) => ce.ajouterEleve(c, equipes, id).course);
+    afficher(`${noms[id]} : équipe ${ce.numeroDe(r.equipes, id)}`);
   });
   const nouvelle = () => window.confirm('Préparer une nouvelle course ? Les chronos seront effacés. Les résultats déjà dans l’évaluation restent, et seront remplacés quand un élève courra de nouveau.') && setX((s) => ({ ...s, course: null, envoyes: {} }));
   const prets = ce.parcoursEpreuve(ev).balises.every((b) => b.signe);
   const hors = course ? eleves.filter((e) => !course.equipes.some((q) => q.eleveIds.includes(e.id))) : [];
   const attendus = course ? course.equipes.filter((e) => e.sorties.length && e.sorties.at(-1).retour !== null && !ce.estControle(e)) : [];
   // Résultat changé à la main dans « Par élève » : la carte de la course l'indique au lieu de le contredire en silence.
-  const corrige = (e) => {
-    const [b, t] = [competence.efficience.balises, competence.efficience.temps].map((k) => valeurDe(e.eleveIds[0], k));
-    return b === null || t === null || x.envoyes[e.eleveIds[0]] === `${b}|${t}` ? null : `${b} balise${b > 1 ? 's' : ''} en ${minSec(t)}`;
-  };
+  const corrige = (e) => e.eleveIds.map((id) => {
+    const [b, t] = [competence.efficience.balises, competence.efficience.temps].map((k) => valeurDe(id, k));
+    return b === null || t === null || x.envoyes[id] === `${b}|${t}` ? null : `${noms[id]}, ${b} balise${b > 1 ? 's' : ''} en ${minSec(t)}`;
+  }).filter(Boolean).join(' ; ');
   const alertes = [erreur, erreurGarde].filter(Boolean).map((t) => <div key={t} className="message erreur" role="alert">{t}</div>);
 
   if (!course) {
@@ -175,7 +210,7 @@ export function CourseEvaluation({ evaluation: ev, eleves, indisponible, valeurD
         {alertes}
         <div className="carte pile">
           <h3 style={{ marginTop: 0 }}>Élèves au départ</h3>
-          <p className="petit muet" style={{ margin: 0 }}>Une course individuelle, {limite > 0 ? `retour en ${limite} min` : 'sans temps limite'}. Le numéro de chaque élève est celui de sa fiche.</p>
+          <p className="petit muet" style={{ margin: 0 }}>{limite > 0 ? `Retour en ${limite} min` : 'Sans temps limite'}. En duo, les deux élèves reçoivent le même résultat ; si l’un est absent, l’autre court seul.</p>
           {!prets && <div className="message info" style={{ margin: 0 }} data-sans-fiches>Pour lire les fiches avec la caméra, imprimez d’abord les affiches et les fiches ci-dessus. Sans fiches, vous toucherez les balises à la main.</div>}
           <details>
             <summary className="co-resume">{presents.length} élève(s) présent(s) sur {eleves.length} : décocher les absents</summary>
@@ -192,13 +227,13 @@ export function CourseEvaluation({ evaluation: ev, eleves, indisponible, valeurD
     <div className="pile" data-course-evaluation onPointerDown={preparerSon}>
       {alertes}
       {erreurEnvoi && <div className="message erreur" role="alert">Résultats non enregistrés dans l’évaluation : {erreurEnvoi} <button type="button" className="btn" onClick={() => setTour((t) => t + 1)}>Réessayer</button></div>}
-      {attendus.length > 0 && <div className="message alerte" data-attendus>Rentrés, balises pas encore contrôlées : {attendus.map((e) => noms[e.eleveIds[0]] || `fiche ${e.numero}`).join(', ')}.</div>}
+      {attendus.length > 0 && <div className="message alerte" data-attendus>Rentrés, balises pas encore contrôlées : {attendus.map((e) => `équipe ${e.numero} (${e.eleveIds.map((id) => noms[id]).filter(Boolean).join(', ')})`).join(', ')}.</div>}
       <Course course={course} bilan={bilan} maintenant={maintenant} agir={agir} afficher={afficher} lireCarton={lireCarton}
         nomsEquipe={(ids) => ids.map((id) => noms[id]).filter(Boolean).join(', ')} individuel
         lirePoincons={x.lirePoincons} changerPoincons={(lirePoincons) => setX((s) => ({ ...s, lirePoincons }))}
         complement={(e) => (
           <>
-            {ce.estControle(e) && e.sorties.at(-1)?.retour ? <>{mesures(e.eleveIds[0])}<span className="petit muet" data-envoye>{!x.envoyes[e.eleveIds[0]] ? 'Enregistrement…' : corrige(e) ? `Dans l’évaluation, corrigé à la main : ${corrige(e)}` : 'Dans l’évaluation'}</span></> : null}
+            {ce.estControle(e) && e.sorties.at(-1)?.retour ? <>{mesures(e.eleveIds[0])}<span className="petit muet" data-envoye>{!e.eleveIds.every((id) => x.envoyes[id]) ? 'Enregistrement…' : corrige(e) ? `Dans l’évaluation, corrigé à la main : ${corrige(e)}` : 'Dans l’évaluation'}</span></> : null}
             {e.sorties.at(-1)?.retour && !ce.estControle(e) ? <button type="button" className="btn discret" onClick={() => agir((c) => ce.aucuneBalise(c, e.id))} data-aucune>Aucune balise trouvée</button> : null}
           </>
         )} />
