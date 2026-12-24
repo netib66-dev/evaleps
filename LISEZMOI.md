@@ -247,7 +247,15 @@ Les navigateurs qui avaient déjà les données de démonstration reçoivent ce 
 
 ## Course d’orientation (cycle 4)
 
-Activité modèle **Course d’orientation** (CA2, `referentielOrientation`), ajoutée une seule fois aux données déjà enregistrées. Barème proposé sur 20, modifiable : balises justes en % (8, linéaire), lecture de carte et itinéraire (6), retard au retour en minutes et consignes (4), coopération (2).
+Activité modèle **Course d’orientation** (CA2, `referentielOrientation`), ajoutée une seule fois aux données déjà enregistrées. Course au score individuelle, barème sur 20, modifiable : technique et lecture de carte (6), stratégie et gestion des ressources (6), efficience (5), sécurité et citoyenneté (3). La première version du barème est remplacée une seule fois (`mettreAJourOrientation`) ; si l’enseignant l’avait modifiée, elle est gardée et la nouvelle est ajoutée à côté. Les évaluations déjà créées gardent leur barème.
+
+- **Grilles** : quatre niveaux N1 à N4 avec descripteur, et des demi-points dans chaque niveau. Le niveau affiché dans le bilan est celui choisi par l’enseignant.
+- **Efficience** (`lib/efficience.js`) : ratio = balises validées ÷ temps en minutes ; points = min(5, ratio ÷ référence × 5), au demi ou au quart de point. Référence : meilleur ratio de la classe, par sexe, par groupe, ou ratio fixé. Aucune balise : 0 ; balises ou temps manquants : non observé.
+- **Retard** sur le temps limite : ratio × (1 − retard ÷ temps limite), ou note d’efficience plafonnée.
+- **Record** : chaque saisie recalcule toute la classe, sauf les notes verrouillées. Un record obtenu avec moins de la moitié des balises médianes est signalé ; un minimum de balises peut être exigé.
+- **Réglages de l’épreuve** (`Evaluation.epreuve`) : modifiables jusqu’à la clôture, sur la fiche de l’évaluation ou dans Observer.
+- **Bilan** : balises, temps, ratio, points par compétence, niveau global (celui de la note : 25, 50 et 75 % de la note maximale), répartition N1 à N4 dans Statistiques ; Excel, CSV (point-virgule, virgule décimale) et PDF de synthèse en paysage.
+- Les points des balises et la pénalité de l’outil servent au classement, pas à la note.
 
 Outil `src/pages/outils/CourseOrientation.jsx` (calculs dans `lib/orientation.js`, testés), ouvert depuis l’évaluation, l’activité ou le menu Outils :
 

@@ -26,7 +26,7 @@ Journal n──1 Utilisateur
 | Activite | nom, champApprentissage (CA1 à CA5), niveau, enseignantId, estModele, outil (facultatif : outil de terrain lié, ex. `orientation` ; repris dans `copieCriteres.activite`) |
 | Competence | activiteId, nom, description, poids, ordre |
 | Critere | competenceId, libelle, typeSaisie (case, echelle, score, temps, distance, nombre, texte), unite, sens (plus_haut, plus_bas), poids, ordre, bareme (JSON), nbEssais, essaiRetenu (meilleur, dernier, moyenne) |
-| Evaluation | nom, activiteId, classeId, dateDebut, dateFin, mode (individuel, collectif), statut (brouillon, en_cours, cloturee), noteMax, pasArrondi, baremesSexues, copieCriteres (JSON) |
+| Evaluation | nom, activiteId, classeId, dateDebut, dateFin, mode (individuel, collectif), statut (brouillon, en_cours, cloturee), noteMax, pasArrondi, baremesSexues, copieCriteres (JSON), epreuve (facultatif, course au score : lieu, limite en minutes, nbBalises, reference `classe`/`sexe`/`groupe`/`manuel`, usageGroupes, ratioMax, retard `decote`/`plafond`, plafond, pas, minBalises) |
 | Observation | evaluationId, eleveId, groupeId, critereId, valeur, essai, commentaire, saisieLe, saisiePar, idClient, observateurEleveId, tabletteId, douteuse |
 | Resultat | evaluationId, eleveId, note, nonEvaluable, motif, scoresCompetences (JSON), commentaire, calculeLe, verrouille, ajusteManuellement, motifAjustement |
 | Journal | utilisateurId, action, entite, entiteId, details, date |
@@ -62,6 +62,10 @@ En mode linéaire, `min` est la valeur qui donne 0 point et `max` celle qui donn
   ]
 }
 ```
+
+Compétence **efficience** (course au score) : `efficience: { balises, temps, …réglages par défaut }`, où `balises` et `temps` sont les ids de ses deux critères (`bareme.mode` `quotient` : comptés, sans points propres). `bareme.saisie: 'minutes'` fait saisir un temps en minutes et secondes.
+
+Échelle en **niveaux de maîtrise** : chaque entrée de `bareme.niveaux` porte `maitrise` (1 à 4) et ses points ; `bareme.maitrises` contient les quatre descripteurs. La valeur enregistrée reste l’indice dans `niveaux`.
 
 ## État des outils de terrain
 

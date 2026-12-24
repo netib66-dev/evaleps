@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NIVEAUX_ECHELLE_DEFAUT, pointsDepuisValeur, pointsMaxCritere, TYPES_NUMERIQUES } from '../../../lib/bareme.js';
+import { NIVEAUX_ECHELLE_DEFAUT, NOMS_MAITRISE, pointsDepuisValeur, pointsMaxCritere, TYPES_NUMERIQUES } from '../../../lib/bareme.js';
 import { lireTemps } from '../../../lib/temps.js';
 import ChampTemps from '../../composants/ChampTemps.jsx';
 import Icone from '../../composants/Icone.jsx';
@@ -94,6 +94,10 @@ export default function EditeurBareme({ critere, changer, lectureSeule, autresCr
       )}
       {critere.typeSaisie === 'echelle' && (
         <div>
+          {b.maitrises?.map((d, i) => (
+            <label className="champ" key={i}><span>{NOMS_MAITRISE[i]} : ce qu’on observe</span><textarea rows={2} value={d} onChange={(e) => maj({ maitrises: b.maitrises.map((x, j) => (j === i ? e.target.value : x)) })} /></label>
+          ))}
+          {b.maitrises && <p className="muet petit">Points possibles dans chaque niveau :</p>}
           {(b.niveaux || NIVEAUX_ECHELLE_DEFAUT).map((n, i, tous) => (
             <div className="ligne" key={i} style={{ marginBottom: 6 }}>
               <input aria-label={`Niveau ${i + 1}`} value={n.libelle} onChange={(e) => maj({ niveaux: tous.map((x, j) => (j === i ? { ...x, libelle: e.target.value } : x)) })} style={{ flex: 2, minWidth: 140 }} />
@@ -101,7 +105,7 @@ export default function EditeurBareme({ critere, changer, lectureSeule, autresCr
               <button type="button" className="btn discret danger" aria-label="Supprimer le niveau" onClick={() => maj({ niveaux: tous.filter((_, j) => j !== i) })}><Icone nom="fermer" /></button>
             </div>
           ))}
-          <button type="button" className="btn" onClick={() => { const t = b.niveaux || NIVEAUX_ECHELLE_DEFAUT; maj({ niveaux: [...t, { libelle: `Niveau ${t.length + 1}`, points: (t.at(-1)?.points ?? 0) + 1 }] }); }}><Icone nom="ajouter" /> Niveau</button>
+          <button type="button" className="btn" onClick={() => { const t = b.niveaux || NIVEAUX_ECHELLE_DEFAUT; maj({ niveaux: [...t, { libelle: `Niveau ${t.length + 1}`, points: (t.at(-1)?.points ?? 0) + 1, ...(t.at(-1)?.maitrise ? { maitrise: t.at(-1).maitrise } : {}) }] }); }}><Icone nom="ajouter" /> Niveau</button>
         </div>
       )}
       {numerique && (
