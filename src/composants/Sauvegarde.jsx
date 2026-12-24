@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import * as sv from '../../lib/sauvegarde.js';
-import { exporterTout, restaurer, restaurationAnnulable, annulerRestauration, utilisateurCourant } from '../../lib/accesDonnees.js';
+import { abonner, exporterTout, restaurer, restaurationAnnulable, annulerRestauration, utilisateurCourant } from '../../lib/accesDonnees.js';
 import { etatProtection, PROTEGEES, NON_PROTEGEES } from '../../lib/protectionDonnees.js';
 import { envoyerFichier, nomFichier } from '../outils/fichiers.js';
 import { dejaInstallee } from './Installer.jsx';
@@ -20,6 +20,8 @@ export default function Sauvegarde({ ouvert = false, titre = '💾 Sauvegarder /
   const [fichier, setFichier] = useState(null); // { texte, entete }
   const [mdpRestauration, setMdpRestauration] = useState('');
   const [annulable, setAnnulable] = useState(() => restaurationAnnulable());
+  // La suppression de fin d'année, sur la même page, efface la copie : le bouton « Annuler la restauration » disparaît avec elle.
+  useEffect(() => abonner((entite) => { if (entite === '*') setAnnulable(restaurationAnnulable()); }), []);
 
   const [protection, setProtection] = useState(null); // null tant que le navigateur n'a pas répondu
   useEffect(() => {

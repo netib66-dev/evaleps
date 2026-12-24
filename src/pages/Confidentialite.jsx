@@ -89,7 +89,7 @@ export default function Confidentialite() {
             </p>
             {sauvegardeAuto && <p className="petit" style={{ margin: 0 }} data-auto-fin-annee>La sauvegarde automatique ne suffit pas ici : elle suivra la suppression. Pensez aussi à effacer le fichier « precedente » de son dossier.</p>}
             <h3 style={{ margin: '6px 0 0' }}>2. Supprimer</h3>
-            <p className="petit" style={{ margin: 0 }}>Supprime définitivement les classes, élèves, groupes, séances, présences, évaluations, observations et résultats de l’année choisie. L’action est inscrite au journal.</p>
+            <p className="petit" style={{ margin: 0 }}>Supprime définitivement les classes, élèves, groupes, séances, présences, évaluations, observations et résultats de l’année choisie, ainsi que la copie gardée pour annuler une restauration. L’action est inscrite au journal.</p>
             <select aria-label="Année à supprimer" value={anneeSuppr} onChange={(e) => { setAnneeSuppr(e.target.value); setConfirmation(''); }}>
               <option value="">Choisir une année…</option>
               {supprimables.map((a) => <option key={a} value={a}>{a} · {mesClasses(a).length} classe(s) · avant le {echeanceSuppression(a) ? dateLongue(echeanceSuppression(a)) : '?'}</option>)}
