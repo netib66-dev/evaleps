@@ -4,6 +4,7 @@ import { useEcranAllume } from '../../outils/useEcranAllume.js';
 import { bip, vibrer } from '../../outils/bip.js';
 import * as ca from '../../../lib/cartonOrientation.js';
 import { estDehors } from '../../../lib/orientation.js';
+import { NB_FICHES } from '../../../lib/courseEvaluation.js';
 import { telechargerAffiches, telechargerFiches, telechargerModele } from '../../../lib/cartonPdf.js';
 import LecteurCarton from './LecteurCarton.jsx';
 import Icone from '../../composants/Icone.jsx';
@@ -47,22 +48,25 @@ function Signes({ balises }) {
 }
 
 // ---------------------------------------------------------------- Préparer : motifs, impression, pinces (facultatif)
-export function PreparerCartons({ parcours, nbEquipes, dehors, donnerSignes, apprendre }) {
+// `noms` ({ [numero]: 'Zoé B. et Lucas C.' }) : dans une évaluation, pour écrire les élèves sur la fiche de leur équipe.
+export function PreparerCartons({ parcours, nbEquipes = 0, dehors, donnerSignes, apprendre, noms = null }) {
   const [nombre, setNombre] = useState(null);
+  const [avecNoms, setAvecNoms] = useState(true);
+  const [pour, setPour] = useState('');
   const { erreur, enCours, executer } = useAction();
   const { balises } = parcours;
   const probleme = ca.problemeCarton(balises);
-  const n = nombre ?? Math.max(nbEquipes, 12);
+  const n = nombre ?? Math.max(nbEquipes, noms ? NB_FICHES : 12);
   const prets = balises.every((b) => b.signe);
   // Les motifs sont créés à la première impression, puis gardés : les affiches restent valables d'une classe à l'autre.
-  const affiches = () => executer(() => telechargerAffiches({ ...parcours, balises: donnerSignes(parcours) }));
-  const fiches = () => executer(async () => { donnerSignes(parcours); await telechargerFiches(parcours, Math.min(60, Math.floor(Number(n)))); });
+  const affiches = () => executer(async () => telechargerAffiches({ ...parcours, balises: await donnerSignes(parcours) }));
+  const fiches = () => executer(async () => { await donnerSignes(parcours); await telechargerFiches(parcours, pour ? [Number(pour)] : Math.min(60, Math.floor(Number(n))), avecNoms && noms ? noms : {}); });
   const changer = () => { if (window.confirm('Changer tous les motifs ? Il faudra imprimer de nouvelles affiches de balises.')) donnerSignes(parcours, true); };
   if (probleme) return <div className="message alerte" data-cartons>{probleme}</div>;
 
   return (
     <div className="pile" data-cartons>
-      <p className="muet" style={{ marginBottom: 0 }}>À chaque balise, l’équipe recopie un motif avec des croix et poinçonne sa fiche. Au retour, la caméra lit les croix : l’heure et les balises se remplissent seules, sans réseau. Le poinçon prouve le passage.</p>
+      <p className="muet" style={{ marginBottom: 0 }}>À chaque balise, l’équipe recopie un motif avec des croix et poinçonne sa fiche. Au retour, la caméra lit les croix : {noms ? 'le temps et les balises vont seuls dans l’évaluation' : 'l’heure et les balises se remplissent seules'}, sans réseau. Le poinçon prouve le passage.</p>
       <h3>1. Affiches des balises</h3>
       <div className="ligne">
         <button type="button" className="btn" disabled={enCours} onClick={affiches} data-imprimer-affiches><Icone nom="pdf" /> Affiches (PDF)</button>
@@ -73,9 +77,18 @@ export function PreparerCartons({ parcours, nbEquipes, dehors, donnerSignes, app
       {prets && <details><summary className="co-resume">Voir les motifs</summary><Signes balises={balises} /></details>}
       <h3>2. Fiches des équipes</h3>
       <div className="ligne">
-        <label className="ligne" style={{ gap: 6 }}><input aria-label="Nombre de fiches" type="number" min="1" max="60" inputMode="numeric" value={n} onChange={(e) => setNombre(e.target.value)} style={{ width: 80 }} /> équipes</label>
+        {!pour && <label className="ligne" style={{ gap: 6 }}><input aria-label="Nombre de fiches" type="number" min="1" max="60" inputMode="numeric" value={n} onChange={(e) => setNombre(e.target.value)} style={{ width: 80 }} /> équipes</label>}
         <button type="button" className="btn" disabled={enCours || !(Number(n) >= 1)} onClick={fiches} data-imprimer><Icone nom="pdf" /> Fiches (PDF)</button>
       </div>
+      {noms && (
+        <>
+          <label className="case"><input type="checkbox" checked={avecNoms} onChange={(e) => setAvecNoms(e.target.checked)} data-avec-noms />Écrire les élèves de cette classe (prénom et initiale)</label>
+          <p className="petit muet" style={{ marginBottom: 0 }}>Chaque équipe a sa fiche et son QR code. Pour photocopier le même jeu pour plusieurs classes, décochez : chaque élève écrira son prénom. Photocopiez à 100 %, sans réduire.</p>
+          <label className="champ"><span>Réimprimer une seule fiche</span>
+            <select value={pour} onChange={(e) => setPour(e.target.value)}><option value="">Non, toutes les fiches</option>{Array.from({ length: Math.min(60, Math.max(1, Math.floor(Number(n)) || 1)) }, (_, i) => i + 1).map((k) => <option key={k} value={k}>Équipe {k}{noms[k] ? ` : ${noms[k]}` : ''}</option>)}</select>
+          </label>
+        </>
+      )}
       <p className="petit muet" style={{ marginBottom: 0 }}>Deux fiches par feuille A4, les cases à poinçonner sur tout le tour. Prévoyez un support rigide et un crayon bien noir ou un stylo.</p>
       {erreur && <div className="message erreur" role="alert">{erreur}</div>}
       <details>
@@ -140,7 +153,7 @@ const OUBLI = 3000; // ms sans voir la fiche avant de la considérer comme prés
 const TROP_TOT = 20000; // une fiche montrée juste après le départ n'est pas un retour
 
 /** Borne d'arrivée : le QR code enregistre tout de suite le retour, puis les motifs sont lus sur plusieurs images. */
-export function BorneCartons({ course, bilan, retour, appliquer, lirePoincons, changerPoincons }) {
+export function BorneCartons({ course, bilan, retour, appliquer, lirePoincons, changerPoincons, nommer = (n) => `Équipe ${n}` }) {
   const [info, setInfo] = useState(null);
   const suivi = useRef({ equipe: null, vuLe: 0, lectures: [], fini: false, retour: false });
   const cadre = useRef(null);
@@ -163,20 +176,20 @@ export function BorneCartons({ course, bilan, retour, appliquer, lirePoincons, c
   const lu = (c) => {
     const t = Date.now();
     const s = suivi.current;
-    if (c.empreinte !== empreinte || c.equipe === 0) { setInfo({ type: 'alerte', texte: c.equipe === 0 && c.empreinte === empreinte ? 'C’est le carton modèle, pas la fiche d’une équipe.' : 'Cette fiche vient d’un autre parcours.' }); return; }
+    if (c.empreinte !== empreinte || c.equipe === 0) { setInfo({ type: 'alerte', texte: c.equipe === 0 && c.empreinte === empreinte ? 'C’est le carton modèle, pas une fiche de course.' : 'Cette fiche vient d’un autre parcours.' }); return; }
     if (s.equipe !== c.equipe || t - s.vuLe > OUBLI || c.photo) suivi.current = { equipe: c.equipe, vuLe: t, lectures: [], fini: false, retour: false };
     else s.vuLe = t;
     if (suivi.current.fini) return;
     const equipe = course.equipes.find((e) => e.numero === c.equipe);
-    if (!equipe) { setInfo({ type: 'alerte', texte: `Il n’y a pas d’équipe ${c.equipe} dans cette course.` }); return; }
-    if (!equipe.sorties.length) { setInfo({ type: 'alerte', texte: `L’équipe ${c.equipe} n’est pas encore partie.` }); return; }
+    if (!equipe) { setInfo({ type: 'alerte', texte: `La fiche ${c.equipe} n’est pas dans cette course.` }); return; }
+    if (!equipe.sorties.length) { setInfo({ type: 'alerte', texte: `${nommer(c.equipe)} : départ pas encore donné.` }); return; }
     if (estDehors(equipe)) {
-      if (t - equipe.sorties.at(-1).depart < TROP_TOT) { setInfo({ type: 'info', texte: `L’équipe ${c.equipe} vient de partir : son retour n’est pas enregistré.` }); return; }
+      if (t - equipe.sorties.at(-1).depart < TROP_TOT) { setInfo({ type: 'info', texte: `${nommer(c.equipe)} : départ trop récent, retour non enregistré.` }); return; }
       retour(equipe.id, t);
       suivi.current.retour = true;
       vibrer(100); bip({ frequence: 1000, duree: 0.1, volume: 0.3 });
     }
-    const recu = suivi.current.retour ? `Équipe ${c.equipe} : retour enregistré.` : `Équipe ${c.equipe}.`;
+    const recu = suivi.current.retour ? `${nommer(c.equipe)} : retour enregistré.` : `${nommer(c.equipe)}.`;
     if (c.probleme) { setInfo({ type: 'info', texte: `${recu} ${CONSEILS[c.probleme]}` }); return; }
     let etats = c.marques.map((v, i) => ca.controlerSigne(v, i, signes));
     // Fiche entièrement vide : on ne met pas zéro sans demander.
@@ -203,8 +216,8 @@ export function BorneCartons({ course, bilan, retour, appliquer, lirePoincons, c
         <div className={`message ${info?.type || 'info'} co-borne-info`} role="status" data-borne-info>
           {!info && (avecTrous ? 'Posez la fiche à plat, sur un fond noir et mat.' : 'Posez la fiche à plat devant la caméra.')}
           {info?.texte}
-          {info?.deja && <>Équipe {info.equipe} : fiche déjà lue. Vos corrections sont gardées.</>}
-          {info?.statut === 'lu' && <><strong>Équipe {info.equipe}</strong> : {pluriel(info.justes, 'juste')}, {pluriel(info.fausses, 'fausse')}{info.aVerifier.length > 0 && <> · à vérifier : {ca.texteAVerifier(info)}</>}</>}
+          {info?.deja && <>{nommer(info.equipe)} : fiche déjà lue. Vos corrections sont gardées.</>}
+          {info?.statut === 'lu' && <><strong>{nommer(info.equipe)}</strong> : {pluriel(info.justes, 'juste')}, {pluriel(info.fausses, 'fausse')}{info.aVerifier.length > 0 && <> · à vérifier : {ca.texteAVerifier(info)}</>}</>}
         </div>
         {info?.sansTrou && <button type="button" className="btn" onClick={() => { changerPoincons(false); setInfo(null); }}>Continuer sans lire les poinçons</button>}
         {(info?.deja || info?.vide) && <button type="button" className="btn" onClick={() => conclure(info.equipe, info.etats, true)}>{info.deja ? 'Remplacer par cette lecture' : 'Aucune balise trouvée : enregistrer'}</button>}

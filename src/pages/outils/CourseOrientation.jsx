@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useListe, useEnregistrement, useToast } from '../../outils/useDonnees.js';
-import { useEcranAllume } from '../../outils/useEcranAllume.js';
+import { useCourseEnDirect } from '../../outils/useCourseEnDirect.js';
 import { bip, preparerSon, vibrer } from '../../outils/bip.js';
 import { lireOutil, garderOutil } from '../../../lib/accesDonnees.js';
 import { formatTemps, tirerEquipes } from '../../../lib/outils.js';
@@ -40,32 +40,12 @@ export default function CourseOrientation() {
     return { ...garde, evaluationId, brouillon: [], onglet: garde.course?.equipes.some(co.estDehors) ? 'course' : 'preparer' };
   });
   const [erreur, setErreur] = useState(null);
-  const [maintenant, setMaintenant] = useState(Date.now);
   const { donnees: eleves } = useListe('Eleve');
   const { toast, afficher, fermer } = useToast();
-  const alertes = useRef(new Set());
   const { course } = x;
-  const bilan = course ? co.bilanCourse(course, maintenant) : null;
-  const dehors = bilan?.dehors || 0;
+  const { maintenant, setMaintenant, bilan, dehors } = useCourseEnDirect(course);
 
   useEffect(() => { try { garderOutil(OUTIL, x); setErreur(null); } catch (e) { setErreur(e.message); } }, [x]);
-  useEcranAllume(dehors > 0);
-  useEffect(() => {
-    if (!dehors) return undefined;
-    const t = setInterval(() => setMaintenant(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, [dehors]);
-
-  // Délai de retour dépassé : une alerte par sortie.
-  useEffect(() => {
-    if (!course) return;
-    let nouvelle = false;
-    for (const e of course.equipes) {
-      const cle = `${course.id}-${e.id}-${e.sorties.length}`;
-      if (co.etatEquipe(course, e, maintenant).enRetard && !alertes.current.has(cle)) { alertes.current.add(cle); nouvelle = true; }
-    }
-    if (nouvelle) { bip({ frequence: 500, duree: 0.8 }); vibrer(600); }
-  }, [course, maintenant]);
 
   const maj = (champs) => setX((s) => ({ ...s, ...champs }));
   const agir = (f) => { const t = Date.now(); setMaintenant(t); setX((s) => ({ ...s, course: f(s.course, t) })); };
@@ -267,9 +247,11 @@ function Preparer({ x, maj, noms, dehors, creer, apprendre, donnerSignes }) {
 }
 
 // ---------------------------------------------------------------- Course
-function Course({ course, bilan, maintenant, agir, nomsEquipe, afficher, lireCarton, lirePoincons, changerPoincons }) {
+/** Aussi utilisé dans l'évaluation : `individuel` (les élèves en titre, sans les points) et `complement(equipe)` (ratio, état de l'enregistrement). */
+export function Course({ course, bilan, maintenant, agir, nomsEquipe, afficher, lireCarton, lirePoincons, changerPoincons, individuel = false, complement }) {
   const [borne, setBorne] = useState(false);
   const [ouverte, setOuverte] = useState(null);
+  const nommer = (numero) => { const e = course.equipes.find((q) => q.numero === numero); return individuel ? `${(e && nomsEquipe(e.eleveIds)) || 'Sans nom'} (équipe ${numero})` : `Équipe ${numero}`; };
   const partiGroupe = () => { bip({ frequence: 1200, duree: 0.6, volume: 0.5 }); vibrer(300); agir((c, t) => co.departGroupe(c, t)); };
   return (
     <div className="pile">
@@ -282,15 +264,15 @@ function Course({ course, bilan, maintenant, agir, nomsEquipe, afficher, lireCar
           </span>
           {bilan.attente > 0 && <button type="button" className="btn principal-btn" onClick={partiGroupe} data-depart-groupe><Icone nom="depart" /> {bilan.rentrees + bilan.dehors ? 'Départ des autres' : 'Départ groupé'}</button>}
         </div>
-        {bilan.retards.length > 0 && <div className="message erreur" role="alert" style={{ margin: '8px 0 0' }}><Icone nom="alerte" /> En retard : équipe{bilan.retards.length > 1 ? 's' : ''} {bilan.retards.join(', ')}</div>}
+        {bilan.retards.length > 0 && <div className="message erreur" role="alert" style={{ margin: '8px 0 0' }}><Icone nom="alerte" /> En retard : {individuel ? bilan.retards.map(nommer).join(', ') : `équipe${bilan.retards.length > 1 ? 's' : ''} ${bilan.retards.join(', ')}`}</div>}
         {!bilan.dehors && !bilan.attente && <div className="message ok" style={{ margin: '8px 0 0' }}><Icone nom="valider" /> Tout le monde est rentré.</div>}
       </div>
-      <p className="petit muet" style={{ margin: 0 }}>{course.nom} · {co.FORMATS[course.format].nom} · {pluriel(course.balises.length, 'balise')}{course.limite ? ` · retour en ${course.limite} min${course.format === 'etoile' ? ' par sortie' : ''}` : ''}</p>
-      {course.balises.every((b) => b.signe) && !problemeCarton(course.balises) && <button type="button" className="btn" aria-expanded={borne} onClick={() => setBorne(!borne)} data-ouvrir-borne><Icone nom={borne ? 'fermer' : 'camera'} /> {borne ? 'Fermer la caméra' : 'Lire les fiches des équipes'}</button>}
-      {borne && <BorneCartons key={course.id} course={course} bilan={bilan} retour={(id, t) => agir((c) => retourParCarton(c, id, t))} appliquer={lireCarton} lirePoincons={lirePoincons} changerPoincons={changerPoincons} />}
+      <p className="petit muet" style={{ margin: 0 }}>{course.nom}{!individuel && <> · {co.FORMATS[course.format].nom}</>} · {pluriel(course.balises.length, 'balise')}{course.limite ? ` · retour en ${course.limite} min${course.format === 'etoile' ? ' par sortie' : ''}` : ''}</p>
+      {course.balises.every((b) => b.signe) && !problemeCarton(course.balises) && <button type="button" className="btn" aria-expanded={borne} onClick={() => setBorne(!borne)} data-ouvrir-borne><Icone nom={borne ? 'fermer' : 'camera'} /> {borne ? 'Fermer la caméra' : individuel ? 'Lire les fiches' : 'Lire les fiches des équipes'}</button>}
+      {borne && <BorneCartons key={course.id} course={course} bilan={bilan} retour={(id, t) => agir((c) => retourParCarton(c, id, t))} appliquer={lireCarton} lirePoincons={lirePoincons} changerPoincons={changerPoincons} nommer={nommer} />}
       <div className="co-equipes">
         {course.equipes.map((e) => (
-          <CarteEquipe key={e.id} course={course} equipe={e} maintenant={maintenant} agir={agir} noms={nomsEquipe(e.eleveIds)} afficher={afficher}
+          <CarteEquipe key={e.id} course={course} equipe={e} maintenant={maintenant} agir={agir} noms={nomsEquipe(e.eleveIds)} afficher={afficher} individuel={individuel} complement={complement}
             ouverte={ouverte === e.id} ouvrir={(o) => setOuverte(o ? e.id : null)} />
         ))}
       </div>
@@ -298,7 +280,8 @@ function Course({ course, bilan, maintenant, agir, nomsEquipe, afficher, lireCar
   );
 }
 
-function CarteEquipe({ course, equipe, maintenant, agir, noms, ouverte, ouvrir, afficher }) {
+function CarteEquipe({ course, equipe, maintenant, agir, noms, ouverte, ouvrir, afficher, individuel, complement }) {
+  const qui = individuel ? noms || `Équipe ${equipe.numero}` : `Équipe ${equipe.numero}`;
   const r = co.etatEquipe(course, equipe, maintenant);
   const etoile = course.format === 'etoile';
   const proposee = etoile ? co.prochaineBalise(course, equipe) : null;
@@ -315,8 +298,8 @@ function CarteEquipe({ course, equipe, maintenant, agir, noms, ouverte, ouvrir, 
   return (
     <div className={`carte co-equipe ${r.enRetard ? 'retard' : r.etat}`} data-equipe={equipe.numero} data-etat={r.etat}>
       <div className="ligne entre" style={{ flexWrap: 'nowrap' }}>
-        <span><strong className="co-numero">Équipe {equipe.numero}</strong>{noms && <span className="petit co-noms">{noms}</span>}</span>
-        {r.etat !== 'attente' && <button type="button" className="btn discret co-petit-btn" aria-label={`Annuler le dernier ${r.etat === 'dehors' ? 'départ' : 'retour'} de l’équipe ${equipe.numero}`} onClick={annuler}><Icone nom="annuler" /></button>}
+        <span><strong className="co-numero">{qui}</strong>{individuel ? <span className="petit co-noms">Équipe {equipe.numero}</span> : noms && <span className="petit co-noms">{noms}</span>}</span>
+        {r.etat !== 'attente' && <button type="button" className="btn discret co-petit-btn" aria-label={`Annuler le dernier ${r.etat === 'dehors' ? 'départ' : 'retour'} : ${qui}`} onClick={annuler}><Icone nom="annuler" /></button>}
       </div>
 
       {r.etat === 'dehors' && (
@@ -339,12 +322,13 @@ function CarteEquipe({ course, equipe, maintenant, agir, noms, ouverte, ouvrir, 
 
       {r.etat === 'rentree' && (
         <div className="ligne entre co-bilan">
-          <span><strong>{r.justes}/{r.total}</strong> balises · <strong>{r.score}</strong> pt{r.score > 1 ? 's' : ''}{r.penalite > 0 && <span className="petit"> (−{r.penalite} retard)</span>}</span>
+          <span><strong>{r.justes}/{r.total}</strong> balises{!individuel && <> · <strong>{r.score}</strong> pt{r.score > 1 ? 's' : ''}{r.penalite > 0 && <span className="petit"> (−{r.penalite} retard)</span>}</>}</span>
           <span className="petit">{duree(r.temps)}{r.minutesRetard > 0 && <> · <span className="co-alerte">{r.minutesRetard} min de retard</span></>}</span>
         </div>
       )}
       {r.etat === 'rentree' && r.aLire && <div className="message alerte" style={{ margin: 0 }} data-a-lire>Balises pas encore lues : montrez de nouveau la fiche, ou contrôlez à la main.</div>}
       {r.etat === 'rentree' && r.aVerifier > 0 && <div className="message alerte" style={{ margin: 0 }} data-a-verifier>À vérifier sur la fiche : {texteAVerifier(equipe)}</div>}
+      {complement?.(equipe)}
 
       {peutPartir && (
         <div className={etoile ? 'co-deux' : ''}>

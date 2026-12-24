@@ -256,6 +256,9 @@ Activité modèle **Course d’orientation** (CA2, `referentielOrientation`), aj
 - **Réglages de l’épreuve** (`Evaluation.epreuve`) : modifiables jusqu’à la clôture, sur la fiche de l’évaluation ou dans Observer.
 - **Bilan** : balises, temps, ratio, points par compétence, niveau global (celui de la note : 25, 50 et 75 % de la note maximale), répartition N1 à N4 dans Statistiques ; Excel, CSV (point-virgule, virgule décimale) et PDF de synthèse en paysage.
 - Les points des balises et la pénalité de l’outil servent au classement, pas à la note.
+- **Balises, équipes et fiches** (`src/composants/CourseEvaluation.jsx`, calculs dans `lib/courseEvaluation.js`) : dans l’évaluation, 16 balises au plus, équipes en solo ou en duo, affiches avec motif et une fiche A5 par équipe, deux par feuille A4. Trente-deux fiches d’office, chacune avec son QR code. Le prénom et l’initiale du nom (« Zoé B. », « Zoé BE. » en cas d’homonymes) sont écrits sur le papier, ou laissés vides pour photocopier le même jeu pour plusieurs classes ; jamais dans le QR code. Balises et équipes sont gardées dans l’évaluation (`epreuve.parcours`, `epreuve.equipes`), donc dans la sauvegarde ; une évaluation dupliquée garde les affiches, pas les équipes.
+- **Onglet Course** (Observer) : départ, retours, lecture des fiches par la caméra ou contrôle à la main. Chaque retour contrôlé écrit aussitôt les balises et le temps, pour les deux élèves d’un duo. Rien n’est écrit tant que les balises ne sont pas contrôlées, et une valeur corrigée ensuite à la main n’est pas écrasée. Le chrono est gardé sur l’appareil (`lireOutil`, clé `orientation:<évaluation>`), hors sauvegarde.
+- L’outil du menu Outils reste pour les courses par équipe, en étoile ou sans évaluation, avec son report.
 
 Outil `src/pages/outils/CourseOrientation.jsx` (calculs dans `lib/orientation.js`, testés), ouvert depuis l’évaluation, l’activité ou le menu Outils :
 

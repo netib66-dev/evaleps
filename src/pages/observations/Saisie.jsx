@@ -6,6 +6,7 @@ import { peutEcrireClasse } from '../../../lib/droits.js';
 import { noteFinale, estGardienTitulaire, criteresDeCopie, valeurRetenue, estCritereEcart, avancementSaisie, efficienceClasse, estEfficience } from '../../../lib/bareme.js';
 import { DetailEcart, LigneEfficacite, suffixeEcart, suffixePoints } from '../../composants/Ecart.jsx';
 import { MesuresEfficience, ReferencesEfficience, ReglagesEpreuve, BadgeRecord } from '../../composants/Efficience.jsx';
+import { BalisesEpreuve, CourseEvaluation } from '../../composants/CourseEvaluation.jsx';
 import { fusionnerEnAttente, tauxCompletion } from '../../../lib/resultats.js';
 import { saisirObservation, annulerSaisie } from '../../../lib/serviceResultats.js';
 import * as file from '../../../lib/fileSynchro.js';
@@ -88,7 +89,9 @@ export default function Saisie() {
   const completion = tauxCompletion(eleves, observations);
   // Fiche de match (compteurs) : l'onglet « Match » s'ouvre par défaut.
   const avecMatch = criteres.some((k) => k.compteur);
-  const modeActif = mode || (avecMatch ? 'match' : 'eleve');
+  // Course au score : l'onglet « Course » s'ouvre d'office dès que ses balises sont préparées.
+  const avecCourse = ecriture && criteres.length > 0 && ev.copieCriteres.competences.some(estEfficience);
+  const modeActif = mode || (avecMatch ? 'match' : avecCourse && ev.epreuve?.parcours ? 'course' : 'eleve');
 
   const saisir = async (cibles, critere, essai, valeur, gid = '') => {
     if (!ecriture) return;
@@ -282,7 +285,7 @@ export default function Saisie() {
 
   return (
     <div>
-      <div className="carte bandeau-saisie" style={{ position: 'sticky', top: 'var(--sous-entete)', zIndex: 15, background: 'var(--bleu)', color: '#fff', borderColor: 'var(--bleu)' }}>
+      <div className="carte bandeau-saisie" style={{ position: modeActif === 'course' ? 'static' : 'sticky', top: 'var(--sous-entete)', zIndex: 15, background: 'var(--bleu)', color: '#fff', borderColor: 'var(--bleu)' }}>
         <div className="ligne entre">
           <div>
             <strong style={{ fontSize: '1.1rem' }}>{classe?.nom} · {ev.copieCriteres?.activite?.nom}</strong><br />
@@ -300,11 +303,17 @@ export default function Saisie() {
       {(ev.copieCriteres?.competences || []).some(estEfficience) && <ReglagesEpreuve evaluation={ev} groupes={groupes} ecriture={ecriture} afficher={afficher} />}
       <ReferencesEfficience efficience={efficience} eleves={eleves} groupes={groupes} />
       <div className="ligne entre">
-        <Onglets onglets={[...(avecMatch ? [{ cle: 'match', libelle: '⚔️ Match (2 équipes)' }] : []), { cle: 'eleve', libelle: 'Par élève' }, { cle: 'critere', libelle: 'Par critère' }, { cle: 'groupe', libelle: 'Par groupe' }]} actif={modeActif} changer={setMode} />
+        <Onglets onglets={[...(avecMatch ? [{ cle: 'match', libelle: '⚔️ Match (2 équipes)' }] : []), ...(avecCourse ? [{ cle: 'course', libelle: 'Course' }] : []), { cle: 'eleve', libelle: 'Par élève' }, { cle: 'critere', libelle: 'Par critère' }, { cle: 'groupe', libelle: 'Par groupe' }]} actif={modeActif} changer={setMode} />
         <label className="case petit"><input type="checkbox" checked={notesVisibles} onChange={basculerNotes} />Notes provisoires</label>
       </div>
       <fieldset disabled={!ecriture} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
         {modeActif === 'match' && <Match ev={ev} eleves={eleves} groupes={groupes} criteres={criteres} valeurDe={valeurDe} saisir={saisir} grise={grise} ecriture={ecriture} />}
+        {modeActif === 'course' && avecCourse && (
+          <>
+            <BalisesEpreuve evaluation={ev} eleves={eleves} ecriture={ecriture} />
+            {eleves.length > 0 && <CourseEvaluation key={ev.id} evaluation={ev} eleves={eleves} indisponible={grise} valeurDe={valeurDe} ecriture={ecriture} afficher={afficher} mesures={(id) => efficience?.parEleve[id] && <MesuresEfficience mesure={efficience.parEleve[id]} record={efficience.detenteurs.has(id)} reglages={efficience.reglages} points={notesVisibles} compact />} />}
+          </>
+        )}
         {modeActif === 'eleve' && vueEleve}
         {modeActif === 'critere' && vueCritere}
         {modeActif === 'groupe' && vueGroupe}
