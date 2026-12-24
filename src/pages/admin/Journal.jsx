@@ -23,7 +23,7 @@ export default function Journal() {
         {liste.map((j) => (
           <li key={j.id} className="element" style={{ alignItems: 'flex-start' }}>
             <span style={{ flex: 1 }}>
-              <strong>{LIBELLES[j.action] || j.action}</strong> · {j.entite}{j.details ? ` · ${j.details}` : ''}<br />
+              <strong>{LIBELLES[j.action] || j.action}</strong> · {j.entite === 'Eleve' ? 'Élève' : j.entite}{j.details ? ` · ${j.details}` : ''}<br />
               <span className="muet petit">{dateHeure(j.date)} · {nom(j.utilisateurId)}</span>
             </span>
           </li>
