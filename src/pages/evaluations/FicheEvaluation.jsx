@@ -10,6 +10,7 @@ import { tauxCompletion } from '../../../lib/resultats.js';
 import { LIBELLES_STATUT, COULEUR_STATUT, dateCourte } from '../../outils/format.js';
 import Toast from '../../composants/Toast.jsx';
 import BaremeDetaille from '../../composants/BaremeDetaille.jsx';
+import { OUTILS } from '../outils/Outils.jsx';
 import BaremeEvaluation from './BaremeEvaluation.jsx';
 import Icone, { avecIcone } from '../../composants/Icone.jsx';
 
@@ -33,6 +34,7 @@ export default function FicheEvaluation() {
   if (chargement) return null;
   if (!ev) return <div className="vide">Évaluation introuvable.</div>;
   const ecriture = classe && peutEcrireClasse(u, classe);
+  const outil = OUTILS.find((o) => o.id === ev.copieCriteres?.activite?.outil);
   const brouillon = ev.statut === 'brouillon';
   const comp = tauxCompletion(eleves, observations);
   const maj = (champs) => executer(async () => { await modifier('Evaluation', ev.id, champs); if (!brouillon) await recalculerEvaluation(ev.id); afficher('Enregistré'); });
@@ -57,6 +59,7 @@ export default function FicheEvaluation() {
 
       <div className="grille">
         {ev.statut === 'en_cours' && ecriture && <Link className="btn vert geant" to={`/observations/${ev.id}`}><Icone nom="chrono" /> Observer</Link>}
+        {outil && ev.statut !== 'cloturee' && ecriture && <Link className="btn geant" to={`/outils/${outil.id}?evaluation=${ev.id}`} data-outil-evaluation><Icone nom={outil.ico} /> {outil.nom}</Link>}
         <Link className="btn geant" to={`/bilans/${ev.id}`}><Icone nom="bilans" /> Bilan</Link>
       </div>
       {u.role !== 'consultation' && (

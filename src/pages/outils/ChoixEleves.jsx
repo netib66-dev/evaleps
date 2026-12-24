@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { useListe } from '../../outils/useDonnees.js';
 
 /** Choisir une classe puis les élèves présents (inaptes décochés par défaut). Renvoie la sélection via `changer`. */
-export default function ChoixEleves({ changer, libelle = 'Classe' }) {
+export default function ChoixEleves({ changer, libelle = 'Classe', classeInitiale = '' }) {
   const { donnees: classes } = useListe('Classe');
   const visibles = classes.filter((c) => !c.archivee).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
-  const [classeId, setClasseId] = useState('');
+  const [classeId, setClasseId] = useState(classeInitiale);
   const { donnees: eleves } = useListe('Eleve', { classeId: classeId || '_' }, !!classeId);
   const actifs = eleves.filter((e) => e.actif !== false).sort((a, b) => `${a.nom} ${a.prenom}`.localeCompare(`${b.nom} ${b.prenom}`, 'fr'));
   const [absents, setAbsents] = useState([]);
