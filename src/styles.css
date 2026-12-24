@@ -439,6 +439,15 @@ main.contenu.ecran-ouverture { padding-top: max(40px, calc(16px + env(safe-area-
 .co-poincon .co-code { font-size: .85rem; font-weight: 600; }
 .co-poincon.juste { background: var(--vert); border-color: var(--vert); color: #fff; }
 .co-poincon.faux { background: var(--rouge-clair); border-color: var(--rouge); color: var(--rouge); }
+.co-poincon.doute { background: var(--orange-clair); border-color: var(--orange); color: var(--orange); }
+.co-borne { scroll-margin-top: calc(var(--sous-entete) + 12px); }
+.co-scanner { aspect-ratio: 16 / 9; max-height: 50vh; }
+.co-scanner video { object-fit: contain; }
+.co-miroir { transform: scaleX(-1); }
+.co-borne-info { font-size: 1.15rem; }
+.co-motifs { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.co-motifs figure { margin: 0; text-align: center; font-weight: 700; }
+.co-motifs svg { display: block; width: 100%; background: #fff; border: 1px solid var(--bord); border-radius: 8px; fill: var(--texte); }
 .co-classement td { text-align: left; }
 .co-classement td:nth-child(2) { min-width: 120px; }
 @media (max-width: 699px) {
