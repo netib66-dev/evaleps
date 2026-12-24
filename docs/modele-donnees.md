@@ -65,7 +65,7 @@ En mode linéaire, `min` est la valeur qui donne 0 point et `max` celle qui donn
 
 ## État des outils de terrain
 
-`evaleps:outils:v1` (démonstration) et `evaleps:etab:outils:v1` (établissement) : `{ [utilisateurId]: { orientation: { parcours, brouillon, course… } } }`. Seulement des identifiants d’élèves, aucun nom. Structure de `course` décrite en tête de `lib/orientation.js`. Hors sauvegarde.
+`evaleps:outils:v1` (démonstration) et `evaleps:etab:outils:v1` (établissement) : `{ [utilisateurId]: { orientation: { parcours, brouillon, course… } } }`. Seulement des identifiants d’élèves, aucun nom. Structure de `course` décrite en tête de `lib/orientation.js` (avec `balises[].signe`, motif à cocher, `balises[].motif`, trous des pinces en mm, et par équipe `carton`, `aVerifier`, `sansPoincon`, `aLire`). Aucune image n’est gardée. Hors sauvegarde.
 
 ## Mode élève (sans serveur)
 

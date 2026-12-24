@@ -53,6 +53,8 @@ lib/                      logique métier, sans interface
   finAnnee.js             échéance de suppression des données d'une année
   outils.js               calculs de l'espace Outils
   orientation.js          calculs de la course d'orientation
+  cartonOrientation.js    fiche d'équipe : disposition, lecture des croix et des poinçons
+  cartonPdf.js            PDF des fiches et des affiches de balises
   exports.js              PDF (jsPDF) et Excel (SheetJS) générés dans le navigateur
   donneesFictives.js      jeu de démonstration (élèves aux noms inventés)
   tests/                  tests unitaires (Vitest)
@@ -254,6 +256,15 @@ Outil `src/pages/outils/CourseOrientation.jsx` (calculs dans `lib/orientation.js
 - **Résultats** : classement aux points puis au temps (à la seconde, ex aequo possibles). Pénalité par minute de retard commencée, en course au score seulement. Report dans une évaluation en cours : chaque critère chiffré reçoit la mesure choisie (proposée d’après son libellé), pour chaque élève de l’équipe.
 
 L’état est gardé dans le `localStorage` (`lireOutil` / `garderOutil`, clés `evaleps:outils:v1` et `evaleps:etab:outils:v1`), par compte, sans aucun nom d’élève. Il n’est pas dans le fichier de sauvegarde. L’alerte sonore demande que l’outil soit ouvert à l’écran ; après un verrouillage, les temps restent exacts.
+
+**Fiches lues par la caméra** (`lib/cartonOrientation.js`, `CartonsOrientation.jsx`, `LecteurCarton.jsx`), facultatives, 16 balises au plus :
+
+- Principe : à la balise, l’équipe recopie sur sa fiche le motif de l’affiche (3 × 3 carrés) en y faisant des croix, puis poinçonne la case. Les croix remontent le résultat ; le poinçon prouve le passage. Un carré noirci est lu aussi.
+- Motifs (`SIGNES`, champ `balises[].signe`) : quatre carrés marqués, au moins quatre cases de différence entre deux motifs. Une croix oubliée, en trop ou déplacée ne donne donc jamais une autre balise : la case passe « à vérifier ». Créés à la première impression, puis gardés avec le parcours et la course.
+- Fiche A5 (deux par A4) : quatre carrés noirs, un QR code `EVCO4:empreinte des numéros:équipe:nombre` sans aucun nom, et seize places réparties sur le tour dans le sens des aiguilles d’une montre, à 29 ou 30 mm l’une de l’autre : case de 20 mm au bord, motif vers l’intérieur. Avec moins de balises, elles restent réparties. La ligne « Élève(s) » ne sert que sur le papier.
+- Lecture : le QR code situe la fiche et enregistre le retour (`retourParCarton`, `aLire` tant que les croix ne sont pas lues) ; les carrés redressent l’image ; chaque motif est recalé sur ses carrés imprimés (papier courbé), puis la part de chaque carré couverte par le trait est mesurée, avec un seuil adapté au crayon de la fiche. Deux lectures identiques valident, sinon majorité sur quatre images. Les doutes vont dans `aVerifier` et comptent comme non trouvés jusqu’à la décision de l’enseignant. Une fiche entièrement vide demande une confirmation.
+- Contrôle des poinçons par la caméra (facultatif) : les trous de chaque pince sont appris sur un carton modèle (équipe 0, `balises[].motif`), puis comparés quelles que soient l’orientation et la face. Un motif juste sans le bon poinçon passe « à vérifier » (`sansPoincon`). Demande un papier épais et un fond noir et mat.
+- Fiabilité mesurée seulement sur des photos simulées : à essayer avec de vraies fiches avant une évaluation.
 
 Une activité peut porter le champ `outil` (identifiant d’un outil de `Outils.jsx`) : le bouton de cet outil apparaît alors sur l’activité et sur ses évaluations.
 
