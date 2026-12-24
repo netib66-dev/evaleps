@@ -268,11 +268,20 @@ export default function Aide() {
           <li>Les saisies de <strong>toutes</strong> les tablettes sont importées et vérifiées.</li>
           <li>Chaque tablette est effacée : <Icone nom="verrou" /> Enseignant → code → <strong>Terminer et effacer la séance de cette tablette</strong>. Si des saisies n’ont pas été récupérées, une confirmation est demandée : répondez Annuler et récupérez-les d’abord. En mode « Sur cet appareil » : <strong>Terminer et intégrer les saisies</strong>.</li>
           <li>Avec le wifi : <strong>Fermer la séance et effacer du serveur</strong>.</li>
-          <li>Sauvegarde faite : <Link to="/compte">Mon compte</Link> → <Icone nom="sauver" /> Sauvegarder / restaurer mes données.</li>
+          <li>Sauvegarde faite : <Link to="/compte">Mon compte</Link> → <Icone nom="sauver" /> Sauvegarder / restaurer mes données. Avec la sauvegarde automatique, vérifiez qu’elle est « À jour ».</li>
           <li>Quand tout le monde est observé : ouvrez l’évaluation → <strong><Icone nom="stop" /> Clôturer</strong>. Le bilan est prêt dans <Link to="/bilans"><Icone nom="bilans" /> Bilans</Link>.</li>
         </ul>
         <p><strong>Règle d’or : importer, vérifier, puis effacer.</strong> Une tablette effacée ne garde aucune trace de la séance.</p>
         <p className="muet">L’évaluation peut rester « En cours » sur plusieurs séances : vous reprenez là où vous vous étiez arrêté.</p>
+        <h3>La sauvegarde automatique</h3>
+        <p>Sur ordinateur, avec Chrome ou Edge : <Link to="/compte#sauvegarde">Mon compte → Sauvegarde automatique</Link>.</p>
+        <ol>
+          <li>Tapez deux fois un <strong>mot de passe</strong> et notez-le : sans lui, la sauvegarde ne pourra pas être rouverte.</li>
+          <li><strong><Icone nom="ouvrir" /> Choisir le dossier et activer</strong> : prenez un emplacement validé par votre établissement (clé USB, dossier de l’établissement), pas un espace en ligne personnel.</li>
+          <li>C’est tout : le fichier se met à jour quand vos données changent et qu’ÉvalEPS est ouvert, même sans réseau. Celui du jour d’utilisation précédent est gardé à côté.</li>
+        </ol>
+        <Capture nom="sauvegarde-auto" alt="Sauvegarde automatique : mot de passe à taper deux fois, puis bouton « Choisir le dossier et activer »" />
+        <p className="muet">Sur iPhone, iPad et les autres navigateurs, un bandeau vous rappelle de sauvegarder 7 jours après la dernière sauvegarde, si vos données ont changé. Pour rouvrir une sauvegarde : Mon compte → Restaurer.</p>
         <p className="muet"><strong>Supprimer une évaluation</strong> (erreur, essai, évaluation abandonnée) : ouvrez-la → <strong><Icone nom="supprimer" /> Supprimer l’évaluation</strong>, en bas de la fiche. Ses observations et ses notes sont effacées avec elle : exportez d’abord le bilan si vous voulez en garder une trace.</p>
         <p className="muet"><strong>Supprimer une activité</strong> (le modèle avec ses critères et ses barèmes) : <Link to="/evaluations?onglet=activites">Évaluations → Activités (référentiel)</Link> → ouvrez l’activité → <strong><Icone nom="supprimer" /> Supprimer l’activité</strong>, en bas de la page. Les évaluations déjà créées avec elle gardent leur barème, leurs observations et leurs notes ; seul « Reprendre le barème de l’activité » n’est plus possible. Seuls l’auteur de l’activité et l’administrateur peuvent la supprimer.</p>
         <Capture nom="activite-supprimer" alt="Fenêtre de confirmation avant de supprimer une activité : les évaluations créées avec elle gardent leur barème et leurs notes" />
@@ -302,8 +311,8 @@ export default function Aide() {
           <li><strong>Mode établissement</strong> (vos vraies classes) : l’application démarre vide et s’ouvre avec <strong>votre code de verrouillage</strong> (6 caractères minimum). Elle se verrouille seule après 10 minutes sans activité et à chaque fermeture ; bouton <strong><Icone nom="verrou" /> Verrouiller</strong> pour la fermer tout de suite. Changer le code : <Link to="/compte">Mon compte</Link> → Changer mon code. Le premier compte créé est responsable de l’appareil : il autorise l’ajout d’un collègue et peut lui redonner un code. La démonstration (données fictives) reste à part, sans jamais se mélanger.</li>
           <li><strong>Code du mode élève</strong> : votre code enseignant à 4 chiffres, choisi à chaque lancement du mode élève. Sans lui, impossible d’ouvrir l’espace enseignant de la tablette ni d’en récupérer les saisies.</li>
           <li><strong>Ce qui circule</strong> : le QR code et le fichier de séance contiennent la liste (prénom + initiale, et sexe F / M si l’évaluation a des barèmes filles / garçons), les critères et le barème des critères chiffrés ; les QR codes et fichiers de saisies ne contiennent aucun nom ni aucune note. Le serveur wifi ne reçoit que des identifiants et des valeurs.</li>
-          <li><strong>Où sont les données</strong> : sur votre appareil. Faites des sauvegardes régulières et ne videz pas les données du navigateur.</li>
-          <li><strong>Fin d’année</strong> : à partir du 1er juin, un bandeau rappelle de supprimer les données de l’année <strong>avant le 15 août</strong>. Dans <Link to="/confidentialite#fin-annee">Données et confidentialité → Fin d’année</Link> : 1. sauvegardez (avec mot de passe), 2. choisissez l’année, tapez-la pour confirmer, puis <strong>Supprimer définitivement</strong>. Un enseignant supprime ses classes ; l’administrateur, toutes les classes de l’année. Après le 15 août, le bandeau passe au rouge.</li>
+          <li><strong>Où sont les données</strong> : sur votre appareil. Activez la sauvegarde automatique ou faites des sauvegardes régulières (voir « En fin de séance »), et ne videz pas les données du navigateur.</li>
+          <li><strong>Fin d’année</strong> : à partir du 1er juin, un bandeau rappelle de supprimer les données de l’année <strong>avant le 15 août</strong>. Dans <Link to="/confidentialite#fin-annee">Données et confidentialité → Fin d’année</Link> : 1. sauvegardez (avec mot de passe), 2. choisissez l’année, tapez-la pour confirmer, puis <strong>Supprimer définitivement</strong>. La sauvegarde automatique ne remplace pas l’étape 1 : elle suit la suppression ; effacez aussi son fichier « precedente ». Un enseignant supprime ses classes ; l’administrateur, toutes les classes de l’année. Après le 15 août, le bandeau passe au rouge.</li>
           <li><strong>Pas de dictée vocale</strong> dans l’application, pour qu’aucune voix ne parte vers un service extérieur.</li>
         </ul>
         <p>Voir aussi <Link to="/confidentialite"><Icone nom="verrou" /> Données et confidentialité</Link>.</p>
@@ -317,6 +326,7 @@ export default function Aide() {
             <tr><td>L’application ne s’ouvre pas au gymnase</td><td>Ouvrez-la une fois avec internet sur cet appareil avant le cours</td></tr>
             <tr><td>« Application verrouillée » sur mon appareil</td><td>Tapez votre code de verrouillage ; code oublié : le responsable de l’appareil vous en redonne un (Mon compte → Comptes de cet appareil)</td></tr>
             <tr><td>Voyant orange, ou 🔴 Hors connexion sur une tablette</td><td>Pas de réseau : continuez, rien n’est perdu</td></tr>
+            <tr><td>« La sauvegarde automatique attend votre autorisation » ou « n’a pas pu écrire »</td><td>Touchez Autoriser ; ou branchez la clé USB, puis Réessayer</td></tr>
             <tr><td>Un élève est grisé</td><td>Il est noté inapte dans sa fiche</td></tr>
             <tr><td>Une note provisoire affiche « — »</td><td>Moins de la moitié du barème est observée</td></tr>
             <tr><td>La tablette ne lit pas le QR code de séance</td><td>Luminosité au maximum, ou fichier de séance</td></tr>
