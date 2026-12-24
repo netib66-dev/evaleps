@@ -12,7 +12,6 @@ import { appliquerCarton, apprendreMotifs, attribuerSignes, problemeCarton } fro
 import * as ce from '../../lib/courseEvaluation.js';
 import { Course } from '../pages/outils/CourseOrientation.jsx';
 import { PreparerCartons } from '../pages/outils/CartonsOrientation.jsx';
-import { nomsCourts } from '../pages/outils/ChoixEleves.jsx';
 import Icone from './Icone.jsx';
 
 const competenceDe = (ev) => (ev?.copieCriteres?.competences || []).find(estEfficience);
@@ -57,7 +56,8 @@ export function BalisesEpreuve({ evaluation: ev, eleves, ecriture, dehors = 0, o
     setBrouillon(null);
   });
   const numeros = ce.numeroterEleves(ev.epreuve?.numeros, eleves);
-  const fiches = enOrdre(eleves).map((e) => ({ id: e.id, numero: ce.numeroDe(numeros, e.id), nom: `${e.prenom} ${e.nom}` })).sort((a, b) => a.numero - b.numero);
+  const noms = ce.nomsFiches(eleves);
+  const fiches = enOrdre(eleves).map((e) => ({ id: e.id, numero: ce.numeroDe(numeros, e.id), nom: noms[e.id] })).sort((a, b) => a.numero - b.numero);
   const donnerSignes = async (p, nouveaux = false) => {
     const marquees = attribuerSignes(nouveaux ? balises.map(({ signe, ...b }) => b) : balises);
     await garderParcours(ev.id, { parcours: { nom: parcours.nom, balises: marquees }, numeros });
@@ -140,7 +140,7 @@ export function CourseEvaluation({ evaluation: ev, eleves, indisponible, valeurD
     })();
   }, [x.course, x.envoyes, tour, ecriture]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const noms = nomsCourts(eleves);
+  const noms = ce.nomsFiches(eleves);
   const agir = (f) => { const t = Date.now(); setMaintenant(t); setX((s) => ({ ...s, course: f(vivante(s.course), t) })); };
   const lireCarton = (numero, etats, forcer) => {
     const t = Date.now();

@@ -88,7 +88,7 @@ export function PreparerCartons({ parcours, nbEquipes = 0, dehors, donnerSignes,
             </select>
             <button type="button" className="btn" disabled={enCours} onClick={fichesEleves} data-imprimer-eleves><Icone nom="pdf" /> Fiches (PDF)</button>
           </div>
-          <label className="case"><input type="checkbox" checked={avecNoms} onChange={(e) => setAvecNoms(e.target.checked)} />Écrire le nom de l’élève sur sa fiche</label>
+          <label className="case"><input type="checkbox" checked={avecNoms} onChange={(e) => setAvecNoms(e.target.checked)} />Écrire le prénom et l’initiale du nom sur chaque fiche</label>
         </>
       )}
       {!eleves && <div className="ligne">
