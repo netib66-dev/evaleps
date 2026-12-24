@@ -9,7 +9,7 @@ import * as co from '../../../lib/orientation.js';
 import ChoixEleves, { nomsCourts } from './ChoixEleves.jsx';
 import ReportOrientation from './ReportOrientation.jsx';
 import { BorneCartons, PreparerCartons } from './CartonsOrientation.jsx';
-import { appliquerCarton, apprendreMotifs, empreinteBalises, problemeCarton, retourParCarton } from '../../../lib/cartonOrientation.js';
+import { appliquerCarton, apprendreMotifs, attribuerSignes, empreinteBalises, problemeCarton, retourParCarton, texteAVerifier } from '../../../lib/cartonOrientation.js';
 import Onglets from '../../composants/Onglets.jsx';
 import Toast from '../../composants/Toast.jsx';
 import Icone, { avecIcone } from '../../composants/Icone.jsx';
@@ -18,7 +18,7 @@ const OUTIL = 'orientation';
 const nouveauParcours = (nom) => ({ id: `p_${Date.now()}`, nom, balises: co.creerBalises(10) });
 const vide = () => {
   const p = nouveauParcours('Mon parcours');
-  return { parcours: [p], parcoursId: p.id, format: 'score', limite: 20, penalite: 1, taille: 2, mixite: false, brouillon: [], evaluationId: '', course: null, onglet: 'preparer' };
+  return { parcours: [p], parcoursId: p.id, format: 'score', limite: 20, penalite: 1, taille: 2, mixite: false, brouillon: [], evaluationId: '', lirePoincons: true, course: null, onglet: 'preparer' };
 };
 const duree = (ms) => formatTemps(ms, { dixiemes: false });
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
@@ -77,6 +77,17 @@ export default function CourseOrientation() {
     }));
     afficher('Pinces enregistrées');
   };
+  // Motifs à noircir : créés à la première impression, copiés dans la course si elle a les mêmes balises. Renvoie les balises.
+  const donnerSignes = (parcours, nouveaux = false) => {
+    const balises = attribuerSignes(nouveaux ? parcours.balises.map(({ signe, ...b }) => b) : parcours.balises);
+    const empreinte = empreinteBalises(balises);
+    setX((s) => ({
+      ...s,
+      parcours: s.parcours.map((p) => (p.id === parcours.id ? { ...p, balises } : p)),
+      course: s.course && empreinteBalises(s.course.balises) === empreinte ? { ...s.course, balises: s.course.balises.map((b, i) => ({ ...b, signe: balises[i].signe })) } : s.course,
+    }));
+    return balises;
+  };
   const lireCarton = (numero, etats, forcer) => {
     const t = Date.now();
     setMaintenant(t);
@@ -104,9 +115,9 @@ export default function CourseOrientation() {
         { cle: 'course', libelle: dehors ? `Course (${dehors})` : 'Course' },
         { cle: 'resultats', libelle: 'Résultats' },
       ]} />
-      {x.onglet === 'preparer' && <Preparer x={x} maj={maj} noms={noms} dehors={dehors} creer={creer} apprendre={apprendre} />}
+      {x.onglet === 'preparer' && <Preparer x={x} maj={maj} noms={noms} dehors={dehors} creer={creer} apprendre={apprendre} donnerSignes={donnerSignes} />}
       {x.onglet !== 'preparer' && !course && <div className="vide">Aucune course. Commencez par l’onglet <strong>Préparer</strong>.</div>}
-      {x.onglet === 'course' && course && <Course course={course} bilan={bilan} maintenant={maintenant} agir={agir} nomsEquipe={nomsEquipe} afficher={afficher} lireCarton={lireCarton} />}
+      {x.onglet === 'course' && course && <Course course={course} bilan={bilan} maintenant={maintenant} agir={agir} nomsEquipe={nomsEquipe} afficher={afficher} lireCarton={lireCarton} lirePoincons={x.lirePoincons} changerPoincons={(lirePoincons) => maj({ lirePoincons })} />}
       {x.onglet === 'resultats' && course && <Resultats course={course} dehors={dehors} maintenant={maintenant} nomsEquipe={nomsEquipe} afficher={afficher} />}
       <Toast toast={toast} fermer={fermer} />
     </div>
@@ -114,7 +125,7 @@ export default function CourseOrientation() {
 }
 
 // ---------------------------------------------------------------- Préparer
-function Preparer({ x, maj, noms, dehors, creer, apprendre }) {
+function Preparer({ x, maj, noms, dehors, creer, apprendre, donnerSignes }) {
   const { donnee: evaluation, chargement } = useEnregistrement('Evaluation', x.evaluationId);
   const [presents, setPresents] = useState([]);
   const [sansNoms, setSansNoms] = useState(8);
@@ -196,8 +207,8 @@ function Preparer({ x, maj, noms, dehors, creer, apprendre }) {
       </section>
 
       <details className="carte" data-section-cartons>
-        <summary className="co-resume"><Icone nom="qr" /> Cartons à poinçonner lus par la caméra (facultatif)</summary>
-        {!probleme && <PreparerCartons key={parcours.id} parcours={parcours} nbEquipes={x.brouillon.length} apprendre={apprendre} />}
+        <summary className="co-resume"><Icone nom="qr" /> Fiches lues par la caméra (facultatif)</summary>
+        {!probleme && <PreparerCartons key={parcours.id} parcours={parcours} nbEquipes={x.brouillon.length} dehors={dehors} donnerSignes={donnerSignes} apprendre={apprendre} />}
       </details>
 
       <section className="carte pile">
@@ -249,7 +260,7 @@ function Preparer({ x, maj, noms, dehors, creer, apprendre }) {
 }
 
 // ---------------------------------------------------------------- Course
-function Course({ course, bilan, maintenant, agir, nomsEquipe, afficher, lireCarton }) {
+function Course({ course, bilan, maintenant, agir, nomsEquipe, afficher, lireCarton, lirePoincons, changerPoincons }) {
   const [borne, setBorne] = useState(false);
   const [ouverte, setOuverte] = useState(null);
   const partiGroupe = () => { bip({ frequence: 1200, duree: 0.6, volume: 0.5 }); vibrer(300); agir((c, t) => co.departGroupe(c, t)); };
@@ -268,8 +279,8 @@ function Course({ course, bilan, maintenant, agir, nomsEquipe, afficher, lireCar
         {!bilan.dehors && !bilan.attente && <div className="message ok" style={{ margin: '8px 0 0' }}><Icone nom="valider" /> Tout le monde est rentré.</div>}
       </div>
       <p className="petit muet" style={{ margin: 0 }}>{course.nom} · {co.FORMATS[course.format].nom} · {pluriel(course.balises.length, 'balise')}{course.limite ? ` · retour en ${course.limite} min${course.format === 'etoile' ? ' par sortie' : ''}` : ''}</p>
-      {!problemeCarton(course.balises) && <button type="button" className="btn" aria-expanded={borne} onClick={() => setBorne(!borne)} data-ouvrir-borne><Icone nom={borne ? 'fermer' : 'camera'} /> {borne ? 'Fermer la caméra' : 'Lire les cartons des équipes'}</button>}
-      {borne && <BorneCartons key={course.id} course={course} bilan={bilan} retour={(id, t) => agir((c) => retourParCarton(c, id, t))} appliquer={lireCarton} />}
+      {course.balises.every((b) => b.signe) && !problemeCarton(course.balises) && <button type="button" className="btn" aria-expanded={borne} onClick={() => setBorne(!borne)} data-ouvrir-borne><Icone nom={borne ? 'fermer' : 'camera'} /> {borne ? 'Fermer la caméra' : 'Lire les fiches des équipes'}</button>}
+      {borne && <BorneCartons key={course.id} course={course} bilan={bilan} retour={(id, t) => agir((c) => retourParCarton(c, id, t))} appliquer={lireCarton} lirePoincons={lirePoincons} changerPoincons={changerPoincons} />}
       <div className="co-equipes">
         {course.equipes.map((e) => (
           <CarteEquipe key={e.id} course={course} equipe={e} maintenant={maintenant} agir={agir} noms={nomsEquipe(e.eleveIds)} afficher={afficher}
@@ -325,8 +336,8 @@ function CarteEquipe({ course, equipe, maintenant, agir, noms, ouverte, ouvrir, 
           <span className="petit">{duree(r.temps)}{r.minutesRetard > 0 && <> · <span className="co-alerte">{r.minutesRetard} min de retard</span></>}</span>
         </div>
       )}
-      {r.etat === 'rentree' && r.aLire && <div className="message alerte" style={{ margin: 0 }} data-a-lire>Balises pas encore lues : montrez de nouveau le carton, ou contrôlez à la main.</div>}
-      {r.etat === 'rentree' && r.aVerifier > 0 && <div className="message alerte" style={{ margin: 0 }} data-a-verifier>À vérifier sur le carton : {equipe.aVerifier.join(', ')}</div>}
+      {r.etat === 'rentree' && r.aLire && <div className="message alerte" style={{ margin: 0 }} data-a-lire>Balises pas encore lues : montrez de nouveau la fiche, ou contrôlez à la main.</div>}
+      {r.etat === 'rentree' && r.aVerifier > 0 && <div className="message alerte" style={{ margin: 0 }} data-a-verifier>À vérifier sur la fiche : {texteAVerifier(equipe)}</div>}
 
       {peutPartir && (
         <div className={etoile ? 'co-deux' : ''}>
@@ -345,7 +356,7 @@ function CarteEquipe({ course, equipe, maintenant, agir, noms, ouverte, ouvrir, 
           <button type="button" className="btn plein" aria-expanded={ouverte} onClick={() => ouvrir(!ouverte)} data-controler>{ouverte ? 'Fermer le contrôle' : avecIcone('✓ Contrôler les balises')}</button>
           {ouverte && (
             <div className="pile">
-              <p className="petit muet" style={{ margin: 0 }}>Touchez une balise : 1 fois juste, 2 fois fausse, 3 fois non trouvée.{r.aVerifier > 0 && ' En orange : à vérifier sur le carton.'}</p>
+              <p className="petit muet" style={{ margin: 0 }}>Touchez une balise : 1 fois juste, 2 fois fausse, 3 fois non trouvée.{r.aVerifier > 0 && ' En orange : à vérifier sur la fiche.'}</p>
               <div className="co-poincons">
                 {course.balises.map((b) => {
                   const etat = equipe.poincons[b.numero];
@@ -378,8 +389,8 @@ function Resultats({ course, dehors, maintenant, nomsEquipe, afficher }) {
   if (!lignes.some((l) => l.place)) return <div className="vide">Le classement s’affichera au retour de la première équipe.</div>;
   return (
     <div className="pile">
-      {lignes.some((l) => l.aVerifier) && <div className="message alerte" data-resultats-a-verifier>Balises à vérifier, comptées comme non trouvées : {lignes.filter((l) => l.aVerifier).map((l) => `équipe ${l.equipe.numero} (${l.equipe.aVerifier.join(', ')})`).join(' ; ')}. Corrigez-les dans l’onglet Course avant de reporter.</div>}
-      {lignes.some((l) => l.aLire) && <div className="message alerte" data-resultats-a-lire>Balises pas encore lues : équipe {lignes.filter((l) => l.aLire).map((l) => l.equipe.numero).join(', ')}. Montrez de nouveau le carton ou contrôlez à la main.</div>}
+      {lignes.some((l) => l.aVerifier) && <div className="message alerte" data-resultats-a-verifier>Balises à vérifier, comptées comme non trouvées : {lignes.filter((l) => l.aVerifier).map((l) => `équipe ${l.equipe.numero} (${texteAVerifier(l.equipe)})`).join(' ; ')}. Corrigez-les dans l’onglet Course avant de reporter.</div>}
+      {lignes.some((l) => l.aLire) && <div className="message alerte" data-resultats-a-lire>Balises pas encore lues : équipe {lignes.filter((l) => l.aLire).map((l) => l.equipe.numero).join(', ')}. Montrez de nouveau la fiche ou contrôlez à la main.</div>}
       {dehors > 0 && <div className="message alerte">Classement provisoire : {pluriel(dehors, 'équipe')} encore dehors.</div>}
       <div className="carte">
         <div className="ligne entre"><strong>{course.nom} · {co.FORMATS[course.format].nom}</strong><button type="button" className="btn discret petit" onClick={copier}><Icone nom="copier" /> Copier</button></div>

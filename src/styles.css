@@ -448,6 +448,8 @@ main.contenu.ecran-ouverture { padding-top: max(40px, calc(16px + env(safe-area-
 .co-motifs { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
 .co-motifs figure { margin: 0; text-align: center; font-weight: 700; }
 .co-motifs svg { display: block; width: 100%; background: #fff; border: 1px solid var(--bord); border-radius: 8px; fill: var(--texte); }
+.co-motifs .noir { fill: var(--texte); }
+.co-motifs .blanc { fill: #fff; stroke: var(--bord); stroke-width: .3; }
 .co-classement td { text-align: left; }
 .co-classement td:nth-child(2) { min-width: 120px; }
 @media (max-width: 699px) {

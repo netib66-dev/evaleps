@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import Icone from '../../composants/Icone.jsx';
-import { chargerLecteurQr, chercherCarton, enGris, lireTrous } from '../../../lib/cartonOrientation.js';
+import { chargerLecteurQr, chercherCarton, enGris, lireFiche } from '../../../lib/cartonOrientation.js';
 
 const PAUSE = 150; // ms entre deux images : laisse l'écran réagir aux touchers
 
 /**
- * Caméra qui lit en continu les cartons à poinçonner. Appelle `lu(carton)` à chaque image où un carton est reconnu :
- * { equipe, nb, empreinte, trous } ou { …, probleme: 'cadrage' | 'loin' }. `photo` est vrai pour une photo choisie.
+ * Caméra qui lit en continu les fiches d'équipe. Appelle `lu(fiche)` à chaque image où une fiche est reconnue :
+ * { equipe, nb, empreinte, noircis, trous } (trous seulement si `avecTrous`) ou { …, probleme: 'cadrage' | 'loin' }. `photo` est vrai pour une photo choisie.
  * Les images restent en mémoire le temps de la lecture : rien n'est enregistré ni envoyé.
  */
-export default function LecteurCarton({ lu, children }) {
+export default function LecteurCarton({ lu, avecTrous = false, children }) {
   const video = useRef(null);
   const outils = useRef({ canvas: null, lecteur: null });
   const [avant, setAvant] = useState(false);
@@ -18,6 +18,8 @@ export default function LecteurCarton({ lu, children }) {
   const [photoEnCours, setPhotoEnCours] = useState(false);
   const luRef = useRef(lu);
   luRef.current = lu;
+  const trousRef = useRef(avecTrous);
+  trousRef.current = avecTrous;
 
   const analyser = async (source, w, h, photo) => {
     const o = outils.current;
@@ -28,7 +30,7 @@ export default function LecteurCarton({ lu, children }) {
     ctx.drawImage(source, 0, 0, w, h);
     const gris = enGris(ctx.getImageData(0, 0, w, h).data);
     const carton = chercherCarton(o.lecteur, gris, w, h);
-    if (carton) luRef.current({ ...carton, ...lireTrous(gris, w, h, carton.points, carton.nb), photo });
+    if (carton) luRef.current({ ...carton, ...lireFiche(gris, w, h, carton.points, carton.nb, trousRef.current), photo });
     return !!carton;
   };
 
@@ -42,7 +44,7 @@ export default function LecteurCarton({ lu, children }) {
       if (fini) return;
       try {
         if (v?.videoWidth && !document.hidden) await analyser(v, v.videoWidth, v.videoHeight, false);
-      } catch { if (!fini) { setErreur('La lecture des cartons n’a pas pu démarrer sur cet appareil. Contrôlez les balises à la main.'); setEtat('indisponible'); arreter(); } return; }
+      } catch { if (!fini) { setErreur('La lecture des fiches n’a pas pu démarrer sur cet appareil. Contrôlez les balises à la main.'); setEtat('indisponible'); arreter(); } return; }
       if (!fini) minuterie = setTimeout(boucle, PAUSE);
     };
     setEtat('demarrage'); setErreur(null);
@@ -59,7 +61,7 @@ export default function LecteurCarton({ lu, children }) {
       } catch (e) {
         if (fini) return;
         setEtat('indisponible');
-        setErreur(e?.name === 'NotAllowedError' ? 'Accès à la caméra refusé. Autorisez la caméra pour ÉvalEPS, ou photographiez le carton.' : 'Caméra indisponible sur cet appareil : photographiez le carton.');
+        setErreur(e?.name === 'NotAllowedError' ? 'Accès à la caméra refusé. Autorisez la caméra pour ÉvalEPS, ou photographiez la fiche.' : 'Caméra indisponible sur cet appareil : photographiez la fiche.');
       }
     })();
     return () => { fini = true; arreter(); };
@@ -73,7 +75,7 @@ export default function LecteurCarton({ lu, children }) {
       image.src = url;
       await image.decode();
       const k = Math.min(1, 3200 / Math.max(image.naturalWidth, image.naturalHeight));
-      if (!await analyser(image, Math.round(image.naturalWidth * k), Math.round(image.naturalHeight * k), true)) setErreur('Aucun carton reconnu sur cette photo. Reprenez-la bien à plat, avec le QR code et les quatre carrés noirs visibles.');
+      if (!await analyser(image, Math.round(image.naturalWidth * k), Math.round(image.naturalHeight * k), true)) setErreur('Aucune fiche reconnue sur cette photo. Reprenez-la bien à plat, avec le QR code et les quatre carrés noirs visibles.');
     } catch { setErreur('Cette photo n’a pas pu être lue. Reprenez-la.'); } finally { URL.revokeObjectURL(url); setPhotoEnCours(false); }
   };
 

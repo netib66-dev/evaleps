@@ -53,8 +53,8 @@ lib/                      logique métier, sans interface
   finAnnee.js             échéance de suppression des données d'une année
   outils.js               calculs de l'espace Outils
   orientation.js          calculs de la course d'orientation
-  cartonOrientation.js    carton à poinçonner : disposition, lecture des trous, comparaison des pinces
-  cartonPdf.js            PDF des cartons
+  cartonOrientation.js    fiche d'équipe : disposition, lecture des motifs noircis et des poinçons
+  cartonPdf.js            PDF des fiches et des affiches de balises
   exports.js              PDF (jsPDF) et Excel (SheetJS) générés dans le navigateur
   donneesFictives.js      jeu de démonstration (élèves aux noms inventés)
   tests/                  tests unitaires (Vitest)
@@ -257,13 +257,14 @@ Outil `src/pages/outils/CourseOrientation.jsx` (calculs dans `lib/orientation.js
 
 L’état est gardé dans le `localStorage` (`lireOutil` / `garderOutil`, clés `evaleps:outils:v1` et `evaleps:etab:outils:v1`), par compte, sans aucun nom d’élève. Il n’est pas dans le fichier de sauvegarde. L’alerte sonore demande que l’outil soit ouvert à l’écran ; après un verrouillage, les temps restent exacts.
 
-**Cartons à poinçonner lus par la caméra** (`lib/cartonOrientation.js`, `CartonsOrientation.jsx`, `LecteurCarton.jsx`), facultatifs, 24 balises au plus :
+**Fiches lues par la caméra** (`lib/cartonOrientation.js`, `CartonsOrientation.jsx`, `LecteurCarton.jsx`), facultatives, 16 balises au plus :
 
-- Carton A6 (quatre par A4 paysage) : quatre carrés noirs, un QR code `EVCO2:empreinte des numéros:équipe:nombre` sans aucun nom, une case de 15 mm par balise près des bords. L’équipe 0 est le carton modèle.
-- Apprentissage : les trous lus sur le carton modèle (positions en mm) sont gardés dans `balises[].motif`, dans le parcours et dans la course.
-- Lecture : le QR code situe le carton et enregistre le retour (`retourParCarton`, `aLire` tant que les cases ne sont pas lues) ; les carrés redressent l’image ; les trous, sombres sur fond noir ou clairs devant une lumière, sont comparés aux motifs quelles que soient l’orientation et la face (`ressemblance`). Deux lectures identiques valident, sinon majorité sur quatre images. Dans le doute, la case va dans `aVerifier` et compte comme non trouvée jusqu’à la décision de l’enseignant.
-- Aucun trou sur tout le carton : rien n’est mis à zéro sans confirmation (le fond n’est sans doute pas assez sombre).
-- Fiabilité mesurée seulement sur des photos simulées. Avec de vraies pinces, le papier (160 g ou plus), le fond noir et la lumière comptent beaucoup : à essayer avant une évaluation.
+- Principe : à la balise, l’équipe noircit sur sa fiche le motif de l’affiche (3 × 3 carrés), puis poinçonne la case. Le motif remonte le résultat ; le poinçon prouve le passage.
+- Motifs (`SIGNES`, champ `balises[].signe`) : quatre carrés noirs, au moins quatre cases de différence entre deux motifs. Un carré oublié, en trop ou déplacé ne donne donc jamais une autre balise : la case passe « à vérifier ». Créés à la première impression, puis gardés avec le parcours et la course.
+- Fiche A6 (quatre par A4 paysage) : quatre carrés noirs, un QR code `EVCO3:empreinte des numéros:équipe:nombre` sans aucun nom, et par balise un motif à noircir et une case de 15 mm près du bord, à portée de la pince.
+- Lecture : le QR code situe la fiche et enregistre le retour (`retourParCarton`, `aLire` tant que les motifs ne sont pas lus) ; les carrés redressent l’image ; le noircissement est comparé au papier voisin. Deux lectures identiques valident, sinon majorité sur quatre images. Les doutes vont dans `aVerifier` et comptent comme non trouvés jusqu’à la décision de l’enseignant. Une fiche entièrement vide demande une confirmation.
+- Contrôle des poinçons par la caméra (facultatif) : les trous de chaque pince sont appris sur un carton modèle (équipe 0, `balises[].motif`), puis comparés quelles que soient l’orientation et la face. Un motif juste sans le bon poinçon passe « à vérifier » (`sansPoincon`). Demande un papier épais et un fond noir et mat.
+- Fiabilité mesurée seulement sur des photos simulées : à essayer avec de vraies fiches avant une évaluation.
 
 Une activité peut porter le champ `outil` (identifiant d’un outil de `Outils.jsx`) : le bouton de cet outil apparaît alors sur l’activité et sur ses évaluations.
 
