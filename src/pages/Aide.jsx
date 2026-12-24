@@ -1,21 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import MentionAuteur from '../composants/MentionAuteur.jsx';
+import Capture from '../composants/CaptureAide.jsx';
+import GuidesActivites from './GuidesActivites.jsx';
 import Icone, { TitrePage, avecIcone } from '../composants/Icone.jsx';
 
 // Rubrique Aide : les tutoriels de l'enseignant, avec captures d'écran (données fictives de démonstration).
-// Les images sont dans public/aide/ et mises en cache par la PWA : l'aide reste lisible hors connexion.
-
-const BASE = `${import.meta.env.BASE_URL}aide/`;
-
-function Capture({ nom, alt, tablette }) {
-  return (
-    <figure className={`aide-capture${tablette ? ' tablette' : ''}`}>
-      <img src={`${BASE}${nom}.webp`} alt={alt} loading="lazy" />
-      <figcaption>{alt}</figcaption>
-    </figure>
-  );
-}
 
 const CHAPITRES = [
   { id: 'seance', titre: '🧭 Le déroulé d’une séance' },
@@ -24,6 +14,7 @@ const CHAPITRES = [
   { id: 'eleves', titre: '🎓 Le mode élève sur tablette' },
   { id: 'recuperer', titre: '📲 Récupérer les saisies des tablettes' },
   { id: 'fin', titre: '✅ En fin de séance' },
+  { id: 'activites', titre: '🏅 Guides par activité' },
   { id: 'outils', titre: '🧰 Les outils du cours' },
   { id: 'securite', titre: '🔒 Codes, sécurité et données' },
   { id: 'problemes', titre: '🛠️ Problèmes fréquents' },
@@ -51,7 +42,7 @@ export default function Aide() {
   return (
     <div className="aide" style={{ maxWidth: 860 }}>
       <TitrePage icone="aide" couleur="bleu">Aide</TitrePage>
-      <p className="muet">Les trois tutoriels pas à pas (démarrer une observation, le mode élève sur tablette, récupérer les saisies des tablettes), réunis ici. Les captures montrent des données fictives.</p>
+      <p className="muet">Les trois tutoriels pas à pas (démarrer une observation, le mode élève sur tablette, récupérer les saisies des tablettes) et un guide par activité, réunis ici. Les captures montrent des données fictives.</p>
 
       <nav className="aide-sommaire" aria-label="Sommaire de l’aide">
         {CHAPITRES.map((c) => <button key={c.id} type="button" className="btn petit" onClick={() => aller(c.id)}>{avecIcone(c.titre)}</button>)}
@@ -287,23 +278,24 @@ export default function Aide() {
         <Capture nom="activite-supprimer" alt="Fenêtre de confirmation avant de supprimer une activité : les évaluations créées avec elle gardent leur barème et leurs notes" />
       </Chapitre>
 
+      <Chapitre id="activites" {...p}>
+        <GuidesActivites />
+      </Chapitre>
+
       <Chapitre id="outils" {...p}>
-        <p>Menu <Link to="/outils"><Icone nom="outils" /> Outils</Link> : des outils de terrain, sans réseau. Rien n’est enregistré dans les évaluations ni envoyé.</p>
+        <p>Menu <Link to="/outils"><Icone nom="outils" /> Outils</Link> : des outils de terrain, sans réseau. Rien n’est envoyé, ni enregistré dans les évaluations, sauf si vous reportez les résultats en natation ou en course d’orientation.</p>
         <ul>
           <li><strong><Icone nom="chrono" /> Chronomètre de course</strong> : choisissez la classe (décochez les absents) ou des dossards, indiquez la longueur du tour, puis <strong><Icone nom="lecture" /> Départ</strong>. Touchez un coureur à chaque passage : tours, temps au tour et vitesse moyenne s’affichent ; <Icone nom="annuler" /> annule son dernier passage. Le chronomètre continue si la page se recharge.</li>
           <li><strong><Icone nom="chronos" /> Chronos simultanés</strong> : à chaque ouverture, choisissez le nombre de chronomètres (1 à 12 ; « Reprendre les chronos en cours » si des temps tournent encore, « <Icone nom="nombre" /> Changer le nombre » ensuite). Jusqu’à 6 chronos, ils remplissent l’écran sans défilement, avec de gros boutons. Chacun avec son nom, son <strong><Icone nom="lecture" /> Départ / <Icone nom="stop" /> Stop</strong> et ses temps intermédiaires (<strong><Icone nom="chrono" /> Tour</strong>) ; boutons « Tout démarrer » et « Tout arrêter ». Pratique pour des ateliers ou des départs décalés.</li>
-          <li><strong><Icone nom="natation" /> Chronomètre natation (6 lignes)</strong> : choisissez le bassin (25 m, 50 m…), la classe, un nageur et un contrat par ligne (6, 9, 12 min ou temps libre), puis <strong><Icone nom="lecture" /> Départ</strong>. Touchez <strong>+ Longueur</strong> à chaque mur : longueurs, distance et temps de la dernière longueur s’affichent. Avec un contrat, la ligne s’arrête seule à la fin (bip à 1 min de la fin, puis long bip) ; sinon touchez <strong><Icone nom="fin" /> Arrivée</strong>. <strong>Nouvelle course</strong> garde les résultats dans un tableau. <strong>Reporter dans une évaluation</strong> : choisissez l’évaluation Natation en cours ; les longueurs vont dans le critère du contrat de chaque élève (meilleure course retenue), après un aperçu à cocher. Les nageurs doivent avoir été choisis dans la liste de la classe.</li>
-          <li><strong><Icone nom="competition" /> Compétition natation (6 nageurs)</strong> : sans noms à saisir. <strong><Icone nom="depart" /> Départ</strong> lance les 6 chronos (« Faux départ » l’annule tant que personne n’est arrivé) ; à l’arrivée, touchez le gros bouton <strong>Ligne 1</strong> à <strong>Ligne 6</strong> : le chrono de la ligne s’arrête, place et temps s’affichent (<Icone nom="annuler" /> annule une erreur). <strong><Icone nom="valider" /> Valider la série</strong> range les temps dans le classement de toutes les séries, à copier d’un bouton.</li>
+          <li><strong><Icone nom="natation" /> Chronomètre natation (6 lignes)</strong> et <strong><Icone nom="competition" /> Compétition natation</strong> : voir le guide Natation.</li>
           <li><strong><Icone nom="fractionne" /> Minuteur de fractionné</strong> : travail, récupération, répétitions (raccourcis 30/30, 15/15…). Un bip marque chaque changement, avec un décompte 3-2-1. Montez le son de l’appareil.</li>
           <li><strong><Icone nom="calculs" /> Vitesse et temps de passage</strong> : distance et temps → vitesse et allure ; VMA et % → vitesse visée et temps de passage à chaque plot, pour une distance ou une durée.</li>
           <li><strong><Icone nom="des" /> Tirage d’équipes</strong> : équipes au hasard dans la classe, effectifs égaux à un près, avec mixité filles / garçons. Les élèves inaptes sont décochés d’office.</li>
-          <li><strong><Icone nom="bareme" /> Noter une course au score</strong> (activité Course d’orientation) : technique 6, stratégie 6, efficience 5, sécurité 3. Sur la fiche de l’évaluation, ouvrez <strong>Réglages de l’épreuve</strong> : temps limite, ratio de référence (classe, filles et garçons, groupes ou valeur fixée), retard et arrondi. Dans <strong>Observer</strong>, touchez un niveau N1 à N4, puis ajustez au demi-point. Les balises et le temps se saisissent, ou viennent de la course. Quand un élève bat le record de ratio, les notes des autres sont recalculées, sauf si elles sont verrouillées.</li>
-          <li><strong><Icone nom="qr" /> Course au score : équipes et fiches</strong> : sur la fiche de l’évaluation, ouvrez <strong>Balises, équipes et fiches</strong>. Choisissez le nombre de balises (16 au plus) et les équipes, en <strong>solo ou en duo</strong>, puis imprimez les <strong>affiches</strong> et les <strong>fiches</strong> : 32 fiches différentes, deux par feuille A4, chacune avec le QR code de son équipe. Avec les prénoms, elles valent pour cette classe ; sans les prénoms, vous photocopiez le même jeu pour toutes vos classes (à 100 %, sans réduire). L’élève fait des croix dans les mêmes carrés que sur l’affiche, puis poinçonne la case. Démarrez l’évaluation et, dans <strong>Observer</strong>, onglet <strong>Course</strong> : <strong>Préparer le départ</strong>, <strong>Départ groupé</strong> ou équipe par équipe, puis <strong>Lire les fiches</strong> à l’arrivée. Le temps, les balises, le ratio et la note d’efficience se remplissent seuls, sans réseau, pour les deux élèves d’un duo. Une balise « à vérifier » compte comme non trouvée tant que vous ne l’avez pas touchée. Pour une autre classe, reprenez les mêmes balises : les affiches restent bonnes.</li>
-          <li><strong><Icone nom="orientation" /> Course d’orientation (outil)</strong> : pour une course par équipe, en étoile ou sans évaluation, ouvrez l’outil depuis le menu Outils. <strong>Préparer</strong> : les balises (numéro, code à rapporter, points), le format (course au score, parcours complet ou étoile), le délai de retour, puis les équipes tirées au hasard, à ajuster élève par élève. <strong>Course</strong> : départ groupé ou équipe par équipe ; touchez <strong><Icone nom="fin" /> Retour</strong> à l’arrivée, puis les balises (1 fois juste, 2 fois fausse). Une équipe qui dépasse le délai passe en rouge, avec un bip si l’écran est resté ouvert sur l’outil. <Icone nom="annuler" /> annule un départ ou un retour. <strong>Résultats</strong> : classement, puis <strong>Reporter dans une évaluation</strong> donne à chaque élève le résultat de son équipe, après aperçu. La course reste sur l’appareil si l’application se ferme ou se verrouille ; les parcours aussi, mais ils ne sont pas dans le fichier de sauvegarde.</li>
-          <li><strong><Icone nom="qr" /> Fiches lues par la caméra</strong> (course d’orientation, 16 balises au plus) : dans <strong>Préparer</strong>, imprimez les <strong>affiches</strong> des balises, chacune avec son motif de neuf carrés, et une <strong>fiche</strong> par équipe (deux par feuille A4). À chaque balise, l’équipe fait une croix dans les mêmes carrés sur sa fiche, à côté du bon numéro, puis poinçonne la case au bord : <strong>le motif remonte le résultat, le poinçon prouve le passage</strong>. Pendant la <strong>Course</strong>, touchez <strong>Lire les fiches des équipes</strong> et posez l’appareil à l’arrivée. Le QR code enregistre l’heure de retour, puis chaque motif est comparé à celui de la balise : juste, faux, non trouvée, ou « à vérifier » en orange (croix oubliée, trait trop clair). Vous gardez le dernier mot : touchez la balise pour corriger. Une fiche retirée trop vite est signalée « pas encore lue ». Vous contrôlez les poinçons d’un coup d’œil ; la caméra peut aussi le faire si vous lui apprenez vos pinces (papier épais et fond noir). Les motifs restent les mêmes d’une classe à l’autre : <strong>Changer les motifs</strong> en crée d’autres, avec de nouvelles affiches. Les images ne sont ni gardées ni envoyées.</li>
+          <li><strong><Icone nom="orientation" /> Course d’orientation</strong> : départs, retours et fiches lues par la caméra ; voir le guide Course d’orientation.</li>
           <li><strong><Icone nom="score" /> Tableau de score</strong> : deux équipes, +1 / +2 / +3 / −1, en grand.</li>
         </ul>
         <p className="muet">Pendant le chronomètre, le fractionné et le score, l’écran reste allumé.</p>
+        <button type="button" className="btn petit" onClick={() => aller('activites')}><Icone nom="competition" /> Guides par activité</button>
       </Chapitre>
 
       <Chapitre id="securite" {...p}>
