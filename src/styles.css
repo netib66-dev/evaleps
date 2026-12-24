@@ -411,3 +411,74 @@ main.contenu.ecran-ouverture { padding-top: max(40px, calc(16px + env(safe-area-
 /* Textes volontairement centrés : on les laisse centrés. */
 .carte-maj p, .carte-maj li, .vide p, .stat p, .qr-boite p, .centre p, [style*="text-align: center"] p { text-align: center; }
 .carte-maj ol li { text-align: left; }
+
+/* Outil Course d'orientation (préfixe co-, utilisé seulement par src/pages/outils/CourseOrientation.jsx et ReportOrientation.jsx) */
+.co-resume { cursor: pointer; font-weight: 700; padding: 12px 0; }
+.co-balises { display: grid; grid-template-columns: 1fr 1.4fr 1fr 48px; gap: 6px; align-items: center; max-width: 520px; }
+.co-balise { display: contents; }
+.co-petit-btn { min-width: 48px; padding: 0; flex-shrink: 0; }
+.co-formats { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.co-format { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 2px solid var(--bord); border-radius: 10px; background: #fff; cursor: pointer; }
+.co-format.choisi { border-color: var(--vert); background: var(--vert-clair); }
+.co-format input { width: 22px; height: 22px; flex-shrink: 0; margin: 2px 0 0; accent-color: var(--vert); }
+.co-equipes { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); align-items: start; }
+.co-equipe-brouillon { border: 1px solid var(--bord); border-radius: 10px; padding: 10px; background: #fff; }
+.co-membre { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.co-membre select { width: 104px; padding: 8px; }
+.carte.co-equipe { margin: 0; display: grid; gap: 8px; border-left: 8px solid var(--bord); }
+.carte.co-equipe.dehors { border-left-color: var(--orange); }
+.carte.co-equipe.rentree { border-left-color: var(--vert); }
+.carte.co-equipe.retard { border-left-color: var(--rouge); background: var(--rouge-clair); }
+.co-numero { font-size: 1.15rem; }
+.co-noms { display: block; color: var(--texte-2); }
+.co-chrono { font-size: 2rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 10px; }
+.co-alerte { color: var(--rouge); font-weight: 700; }
+.btn.co-action { min-height: 56px; font-size: 1.1rem; }
+.co-deux { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; }
+.co-controle { display: grid; gap: 8px; }
+.co-controle .btn { min-height: 56px; }
+.co-code { font-weight: 800; letter-spacing: .5px; overflow-wrap: anywhere; }
+.co-poincons { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.co-poincon { min-height: 60px; border: 2px solid var(--bord); border-radius: 10px; background: #fff; cursor: pointer; display: grid; place-items: center; align-content: center; font-weight: 700; padding: 4px; touch-action: manipulation; }
+.co-poincon .co-code { font-size: .85rem; font-weight: 600; }
+.co-poincon.juste { background: var(--vert); border-color: var(--vert); color: #fff; }
+.co-poincon.faux { background: var(--rouge-clair); border-color: var(--rouge); color: var(--rouge); }
+.co-poincon.doute { background: var(--orange-clair); border-color: var(--orange); color: var(--orange); }
+.co-borne { scroll-margin-top: calc(var(--sous-entete) + 12px); }
+.co-scanner { aspect-ratio: 16 / 9; max-height: 50vh; }
+.co-scanner video { object-fit: contain; }
+.co-miroir { transform: scaleX(-1); }
+.co-borne-info { font-size: 1.15rem; }
+.co-motifs { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.co-motifs figure { margin: 0; text-align: center; font-weight: 700; }
+.co-motifs svg { display: block; width: 100%; background: #fff; border: 1px solid var(--bord); border-radius: 8px; fill: var(--texte); }
+.co-motifs .noir { fill: var(--texte); }
+.co-motifs .blanc { fill: #fff; stroke: var(--bord); stroke-width: .3; }
+.co-classement td { text-align: left; }
+.co-classement td:nth-child(2) { min-width: 120px; }
+@media (max-width: 699px) {
+  table.tableau.co-classement th, table.tableau.co-classement td { padding: 8px 4px; font-size: .85rem; }
+  .co-classement td:nth-child(2) { min-width: 84px; }
+  .co-classement .petit { font-size: .78rem; }
+}
+
+/* Niveaux de maîtrise N1 à N4, temps en minutes et ratio (course d'orientation) : lisibles en plein soleil. */
+.maitrise { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.maitrise.detaillee { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.maitrise-niveau { min-height: 56px; padding: 8px 10px; border: 2px solid var(--texte-2); border-radius: 10px; color: #12202e; cursor: pointer; display: grid; align-content: center; justify-items: center; gap: 2px; font: inherit; touch-action: manipulation; }
+.maitrise.detaillee .maitrise-niveau { justify-items: start; align-content: start; text-align: left; }
+.maitrise-niveau strong { font-size: 1.25rem; }
+.maitrise-nom { font-weight: 700; }
+.maitrise-texte { font-size: .95rem; line-height: 1.35; font-weight: 500; }
+.maitrise-niveau.n1 { background: #fbd3cd; }
+.maitrise-niveau.n2 { background: #ffdfb3; }
+.maitrise-niveau.n3 { background: #cdebd6; }
+.maitrise-niveau.n4 { background: #8fd3a6; }
+.maitrise-niveau.choisi { border: 4px solid var(--bleu); box-shadow: inset 0 0 0 2px #fff; }
+.maitrise-points { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.maitrise-points .btn { min-width: 64px; min-height: 52px; font-size: 1.2rem; font-weight: 800; }
+.champ-minutes { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; max-width: 280px; }
+.carte.efficience { display: grid; gap: 8px; border-left: 8px solid var(--bleu); }
+.efficience-ratio { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.co-numeros { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.co-equipes-eleves { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0 20px; }

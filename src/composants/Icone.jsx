@@ -19,7 +19,7 @@ const ICONES = {
   ouvrir: FolderOpen, supprimer: Trash2, pdf: FileText, tableur: FileSpreadsheet, bareme: Ruler, match: Swords, fin: Flag,
   gardien: Hand, depart: Bell, des: Dices, copier: Copy, modifier: Pencil, wifi: Wifi, alerte: TriangleAlert, attente: Hourglass,
   ecran: Sun, calendrier: CalendarClock, installer: Download, photo: Image, nombre: Hash, haut: ArrowUp, bas: ArrowDown,
-  deroule: Compass, fait: CircleCheck,
+  deroule: Compass, orientation: Compass, fait: CircleCheck,
 };
 
 /** Émoji de libellé → icône (boutons, titres, messages). */

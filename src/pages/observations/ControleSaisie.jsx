@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import ChampTemps from '../../composants/ChampTemps.jsx';
 import { ChronoIndividuel } from './Chronos.jsx';
+import { NOMS_MAITRISE } from '../../../lib/bareme.js';
 import Icone, { avecIcone } from '../../composants/Icone.jsx';
 
 const COULEURS_NIVEAUX = ['#fdecea', '#ffe3c2', '#fff6cc', '#d8f0df', '#a8dcb9'];
@@ -84,6 +85,63 @@ function Compteur({ critere, valeur, changer, compact, suffixe }) {
   );
 }
 
+/** Temps en minutes et secondes, dans deux cases : le clavier numérique du téléphone n'a pas de « : ». */
+function ChampMinutes({ valeur, changer, label }) {
+  const lire = (v) => (v === null || v === undefined || v === '' ? ['', ''] : [String(Math.floor(Math.round(v) / 60)), String(Math.round(v) % 60).padStart(2, '0')]);
+  const [[m, s], setTexte] = useState(() => lire(valeur));
+  useEffect(() => setTexte(lire(valeur)), [valeur]);
+  const chiffres = (t) => t.replace(/\D/g, '').slice(0, 3);
+  // Enregistré en quittant les deux cases, pas entre les minutes et les secondes.
+  const valider = (e) => {
+    if (e.currentTarget.contains(e.relatedTarget)) return;
+    if (m === '' && s === '') { if (valeur !== null && valeur !== undefined) changer(null); return; }
+    const total = Number(m || 0) * 60 + Number(s || 0);
+    if (valeur === null || valeur === undefined || total !== Math.round(valeur)) changer(total); else setTexte(lire(valeur));
+  };
+  const style = { fontSize: '1.3rem', textAlign: 'center', fontWeight: 700, minWidth: 0 };
+  return (
+    <div className="champ-minutes" onBlur={valider}>
+      <input type="text" inputMode="numeric" aria-label={`${label} : minutes`} placeholder="min" value={m} onChange={(e) => setTexte([chiffres(e.target.value), s])} style={style} />
+      <strong aria-hidden="true">:</strong>
+      <input type="text" inputMode="numeric" aria-label={`${label} : secondes`} placeholder="s" value={s} onChange={(e) => setTexte([m, chiffres(e.target.value).slice(0, 2)])} style={style} />
+    </div>
+  );
+}
+
+/**
+ * Niveaux de maîtrise N1 à N4 : un gros bouton par niveau, puis les points possibles dans ce niveau.
+ * Toucher un niveau enregistre sa valeur médiane ; toucher le niveau choisi l'efface. Sans points (mode élève), seuls les niveaux s'affichent.
+ */
+function ControleMaitrise({ critere, valeur, changer, compact, label }) {
+  const { niveaux, maitrises = [] } = critere.bareme;
+  const index = valeur === null || valeur === undefined || valeur === '' ? null : Number(valeur);
+  const choisi = index === null ? 0 : niveaux[index]?.maitrise || 0;
+  const [voir, setVoir] = useState(false);
+  const indices = (n) => niveaux.map((x, i) => (x.maitrise === n ? i : -1)).filter((i) => i >= 0);
+  const toucher = (n) => { const l = indices(n); changer(choisi === n ? null : l[l.length >> 1]); };
+  const avecPoints = niveaux[0].points !== undefined;
+  const descriptifs = maitrises.length > 0 && (!compact || voir);
+  return (
+    <div data-maitrise={critere.id}>
+      <div role="radiogroup" aria-label={label} className={`maitrise${descriptifs ? ' detaillee' : ''}`}>
+        {[1, 2, 3, 4].filter((n) => indices(n).length).map((n) => (
+          <button key={n} type="button" role="radio" aria-checked={choisi === n} aria-label={NOMS_MAITRISE[n - 1]} title={maitrises[n - 1]} onClick={() => toucher(n)} className={`maitrise-niveau n${n}${choisi === n ? ' choisi' : ''}`}>
+            <strong>N{n}</strong>
+            {!compact && <span className="maitrise-nom">{NOMS_MAITRISE[n - 1].slice(3)}</span>}
+            {descriptifs && <span className="maitrise-texte">{maitrises[n - 1]}</span>}
+          </button>
+        ))}
+      </div>
+      {compact && maitrises.length > 0 && <button type="button" className="btn discret petit" onClick={() => setVoir(!voir)}>{voir ? 'Masquer les descriptions' : 'Voir les descriptions'}</button>}
+      {avecPoints && choisi > 0 && indices(choisi).length > 1 && (
+        <div role="radiogroup" aria-label={`${label} : points`} className="maitrise-points">
+          {indices(choisi).map((i) => <button key={i} type="button" role="radio" aria-checked={i === index} className={`btn ${i === index ? 'principal-btn' : ''}`} onClick={() => i !== index && changer(i)}>{String(niveaux[i].points).replace('.', ',')}</button>)}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Contrôle de saisie adapté au typeSaisie du critère. changer(valeur) enregistre aussitôt. */
 export default function ControleSaisie({ critere, valeur, changer, cleChrono, compact = false, suffixe = null }) {
   const label = critere.libelle;
@@ -99,6 +157,7 @@ export default function ControleSaisie({ critere, valeur, changer, cleChrono, co
     }
     case 'echelle': {
       const niveaux = critere.bareme?.niveaux || [];
+      if (niveaux[0]?.maitrise) return <ControleMaitrise critere={critere} valeur={valeur} changer={changer} compact={compact} label={label} />;
       return (
         <div role="radiogroup" aria-label={label} style={{ display: 'grid', gridTemplateColumns: compact ? `repeat(${niveaux.length}, minmax(56px, 1fr))` : '1fr', gap: 6 }}>
           {niveaux.map((n, i) => {
@@ -132,7 +191,9 @@ export default function ControleSaisie({ critere, valeur, changer, cleChrono, co
       return (
         <div>
           {!compact && <ChronoIndividuel cle={cleChrono} enregistrer={changer} />}
-          <ChampTemps valeur={valeur} changer={changer} label={label} style={{ fontSize: '1.3rem', textAlign: 'center', fontWeight: 700 }} />
+          {critere.bareme?.saisie === 'minutes'
+            ? <ChampMinutes valeur={valeur} changer={changer} label={label} />
+            : <ChampTemps valeur={valeur} changer={changer} label={label} style={{ fontSize: '1.3rem', textAlign: 'center', fontWeight: 700 }} />}
         </div>
       );
     case 'texte':

@@ -7,6 +7,7 @@ import CompetitionNatation from './CompetitionNatation.jsx';
 import Calculs from './Calculs.jsx';
 import Equipes from './Equipes.jsx';
 import Score from './Score.jsx';
+import CourseOrientation from './CourseOrientation.jsx';
 import { TitrePage, Pastille } from '../../composants/Icone.jsx';
 
 export const OUTILS = [
@@ -17,6 +18,7 @@ export const OUTILS = [
   { id: 'intervalles', image: 'fractionne', ico: 'fractionne', couleur: 'orange', nom: 'Minuteur de fractionné', texte: 'Travail / récupération, répétitions, bips et décompte 3-2-1.', Composant: Intervalles },
   { id: 'calculs', image: 'calculs', ico: 'calculs', couleur: 'bleu', nom: 'Vitesse et temps de passage', texte: 'Distance et temps → vitesse ; VMA et % → temps à chaque plot.', Composant: Calculs },
   { id: 'equipes', image: 'equipes', ico: 'equipes', couleur: 'violet', nom: 'Tirage d’équipes', texte: 'Équipes au hasard dans une classe, avec mixité filles / garçons.', Composant: Equipes },
+  { id: 'orientation', image: 'orientation', ico: 'orientation', couleur: 'vert', nom: 'Course d’orientation', texte: 'Balises et codes, équipes, départs et retours avec alerte de retard, contrôle, classement et report dans l’évaluation.', Composant: CourseOrientation },
   { id: 'score', image: 'score', ico: 'score', couleur: 'orange', nom: 'Tableau de score', texte: 'Deux équipes, +1 / +2 / +3, en grand pour le gymnase.', Composant: Score },
 ];
 

@@ -3,8 +3,10 @@ import { nomObservateur } from '../../../lib/modeEleve.js';
 import { Link, useParams } from 'react-router-dom';
 import { useEnregistrement, useListe, useUtilisateur, useToast } from '../../outils/useDonnees.js';
 import { peutEcrireClasse } from '../../../lib/droits.js';
-import { noteFinale, estGardienTitulaire, criteresDeCopie, valeurRetenue, estCritereEcart, avancementSaisie } from '../../../lib/bareme.js';
+import { noteFinale, estGardienTitulaire, criteresDeCopie, valeurRetenue, estCritereEcart, avancementSaisie, efficienceClasse, estEfficience } from '../../../lib/bareme.js';
 import { DetailEcart, LigneEfficacite, suffixeEcart, suffixePoints } from '../../composants/Ecart.jsx';
+import { MesuresEfficience, ReferencesEfficience, ReglagesEpreuve, BadgeRecord } from '../../composants/Efficience.jsx';
+import { BalisesEpreuve, CourseEvaluation } from '../../composants/CourseEvaluation.jsx';
 import { fusionnerEnAttente, tauxCompletion } from '../../../lib/resultats.js';
 import { saisirObservation, annulerSaisie } from '../../../lib/serviceResultats.js';
 import * as file from '../../../lib/fileSynchro.js';
@@ -65,10 +67,12 @@ export default function Saisie() {
   const observations = useMemo(() => (ev ? fusionnerEnAttente(obsServeur, operations, ev.id) : []), [obsServeur, operations, ev]);
   const criteres = useMemo(() => criteresDeCopie(ev?.copieCriteres), [ev]);
   const statutDuJour = useCallback((eid) => presences.find((p) => p.eleveId === eid)?.statut || 'present', [presences]);
+  // Efficience (course d'orientation) : le record de la classe se recalcule à chaque saisie, avec toutes les notes.
+  const efficience = useMemo(() => (ev ? efficienceClasse(ev, eleves, observationsValides(observations), groupes) : null), [ev, eleves, observations, groupes]);
   const notes = useMemo(() => {
     if (!ev) return {};
-    return Object.fromEntries(eleves.map((e) => [e.id, noteFinale(ev, observationsValides(observations.filter((o) => o.eleveId === e.id)), e)]));
-  }, [ev, eleves, observations]);
+    return Object.fromEntries(eleves.map((e) => [e.id, noteFinale(ev, observationsValides(observations.filter((o) => o.eleveId === e.id)), e, efficience)]));
+  }, [ev, eleves, observations, efficience]);
 
   if (chargement) return null;
   if (!ev) return <div className="vide">Évaluation introuvable.</div>;
@@ -85,7 +89,9 @@ export default function Saisie() {
   const completion = tauxCompletion(eleves, observations);
   // Fiche de match (compteurs) : l'onglet « Match » s'ouvre par défaut.
   const avecMatch = criteres.some((k) => k.compteur);
-  const modeActif = mode || (avecMatch ? 'match' : 'eleve');
+  // Course au score : l'onglet « Course » s'ouvre d'office dès que ses balises sont préparées.
+  const avecCourse = ecriture && criteres.length > 0 && ev.copieCriteres.competences.some(estEfficience);
+  const modeActif = mode || (avecMatch ? 'match' : avecCourse && ev.epreuve?.parcours ? 'course' : 'eleve');
 
   const saisir = async (cibles, critere, essai, valeur, gid = '') => {
     if (!ecriture) return;
@@ -121,6 +127,7 @@ export default function Saisie() {
   const criteresParId = Object.fromEntries(criteres.map((k) => [k.id, k]));
   // Critère « écart » (ex. vitesse projetée) : écart calculé avec la valeur réalisée, points et barème.
   const propsEcart = (e) => ({ observations: observationsValides(observations.filter((o) => o.eleveId === e.id)), criteresParId, sexe: e.sexe, baremesSexues: !!ev.baremesSexues });
+  const mesures = (e, compact) => <MesuresEfficience mesure={efficience.parEleve[e.id]} record={efficience.detenteurs.has(e.id)} reglages={efficience.reglages} points={notesVisibles} compact={compact} />;
   const infoEcart = (e, k, legende = true) => <DetailEcart critere={k} {...propsEcart(e)} points={notesVisibles} legende={legende} />;
   // Points dans la case de saisie : critère « écart » (vitesse projetée) ou valeur notée (vitesse moyenne sur 10).
   const suffixe = (e, k, essai = 1) => {
@@ -163,6 +170,7 @@ export default function Saisie() {
         <section key={c.id}>
           <h3>{c.nom}</h3>
           <LigneEfficacite competence={c} observations={propsEcart(eleve).observations} points={notesVisibles} gardienTitulaire={estGardienTitulaire(ev.copieCriteres, propsEcart(eleve).observations)} />
+          {efficience?.competence.id === c.id && mesures(eleve)}
           {c.criteres.map((k) => blocCritere(eleve, k))}
         </section>
       ))}
@@ -181,6 +189,7 @@ export default function Saisie() {
               {grise(e) && <span className="muet petit"> · {e.aptitude === 'inapte' ? LIBELLES_APTITUDE.inapte : LIBELLES_PRESENCE[statutDuJour(e.id)]}</span>}
               <br /><span className="muet petit">{avancement(e).faits}/{avancement(e).total} critères</span>
             </span>
+            {efficience?.detenteurs.has(e.id) && <BadgeRecord />}
             {badgeNote(e)}
           </button>
         </li>
@@ -219,6 +228,7 @@ export default function Saisie() {
               <div style={{ flex: '2 1 240px' }}>
                 <ControleSaisie compact critere={critere} valeur={valeurDe(e.id, critere.id, essaiActif)} cleChrono={`${ev.id}:${e.id}:${critere.id}:${essaiActif}`} changer={(v) => saisir([e], critere, essaiActif, v)} suffixe={suffixe(e, critere, essaiActif)} />
                 {infoEcart(e, critere, false)}
+                {efficience?.competence.id === critere.competenceId && mesures(e, true)}
               </div>
             </div>
           </li>
@@ -275,7 +285,7 @@ export default function Saisie() {
 
   return (
     <div>
-      <div className="carte bandeau-saisie" style={{ position: 'sticky', top: 'var(--sous-entete)', zIndex: 15, background: 'var(--bleu)', color: '#fff', borderColor: 'var(--bleu)' }}>
+      <div className="carte bandeau-saisie" style={{ position: modeActif === 'course' ? 'static' : 'sticky', top: 'var(--sous-entete)', zIndex: 15, background: 'var(--bleu)', color: '#fff', borderColor: 'var(--bleu)' }}>
         <div className="ligne entre">
           <div>
             <strong style={{ fontSize: '1.1rem' }}>{classe?.nom} · {ev.copieCriteres?.activite?.nom}</strong><br />
@@ -290,12 +300,20 @@ export default function Saisie() {
         <summary style={{ cursor: 'pointer', fontWeight: 700, minHeight: 32 }}><Icone nom="bareme" /> Voir le barème</summary>
         <BaremeDetaille evaluation={ev} />
       </details>
+      {(ev.copieCriteres?.competences || []).some(estEfficience) && <ReglagesEpreuve evaluation={ev} groupes={groupes} ecriture={ecriture} afficher={afficher} />}
+      <ReferencesEfficience efficience={efficience} eleves={eleves} groupes={groupes} />
       <div className="ligne entre">
-        <Onglets onglets={[...(avecMatch ? [{ cle: 'match', libelle: '⚔️ Match (2 équipes)' }] : []), { cle: 'eleve', libelle: 'Par élève' }, { cle: 'critere', libelle: 'Par critère' }, { cle: 'groupe', libelle: 'Par groupe' }]} actif={modeActif} changer={setMode} />
+        <Onglets onglets={[...(avecMatch ? [{ cle: 'match', libelle: '⚔️ Match (2 équipes)' }] : []), ...(avecCourse ? [{ cle: 'course', libelle: 'Course' }] : []), { cle: 'eleve', libelle: 'Par élève' }, { cle: 'critere', libelle: 'Par critère' }, { cle: 'groupe', libelle: 'Par groupe' }]} actif={modeActif} changer={setMode} />
         <label className="case petit"><input type="checkbox" checked={notesVisibles} onChange={basculerNotes} />Notes provisoires</label>
       </div>
       <fieldset disabled={!ecriture} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
         {modeActif === 'match' && <Match ev={ev} eleves={eleves} groupes={groupes} criteres={criteres} valeurDe={valeurDe} saisir={saisir} grise={grise} ecriture={ecriture} />}
+        {modeActif === 'course' && avecCourse && (
+          <>
+            <BalisesEpreuve evaluation={ev} eleves={eleves} ecriture={ecriture} />
+            {eleves.length > 0 && <CourseEvaluation key={ev.id} evaluation={ev} eleves={eleves} indisponible={grise} valeurDe={valeurDe} ecriture={ecriture} afficher={afficher} mesures={(id) => efficience?.parEleve[id] && <MesuresEfficience mesure={efficience.parEleve[id]} record={efficience.detenteurs.has(id)} reglages={efficience.reglages} points={notesVisibles} compact />} />}
+          </>
+        )}
         {modeActif === 'eleve' && vueEleve}
         {modeActif === 'critere' && vueCritere}
         {modeActif === 'groupe' && vueGroupe}

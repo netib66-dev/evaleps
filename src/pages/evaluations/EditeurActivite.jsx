@@ -145,6 +145,7 @@ function BlocCompetence({ competence, criteres, tousCriteres, pourcentage, lectu
           )}
         </div>
       )}
+      {competence.efficience && <p className="petit muet" style={{ margin: '8px 0 0' }}>Calcul automatique : balises validées ÷ temps, comparé au ratio de référence. Temps limite, référence et retard se règlent dans chaque évaluation.</p>}
       <ul className="liste" style={{ marginTop: 10 }}>
         {triees.map((k, i) => (
           <li key={k.id} {...(lectureSeule ? {} : glisserCrit.props(k))}>

@@ -18,12 +18,12 @@ Comptes de démonstration (écran de connexion) :
 | Compte | Profil | Ce qu’il voit |
 |---|---|---|
 | admin@demo.fr | Administrateur | tout ; utilisateurs, réattribution des classes, journal, suppression d’une année |
-| prof@demo.fr | Enseignant | ses classes 4e B et 3e B, les 3 activités modèles et les 3 évaluations |
-| collegue@demo.fr | Enseignant | la 4e B et la 3e B en lecture seule (partagées) ; les 3 activités modèles |
+| prof@demo.fr | Enseignant | ses classes 4e B et 3e B, les 4 activités modèles et les 4 évaluations |
+| collegue@demo.fr | Enseignant | la 4e B et la 3e B en lecture seule (partagées) ; les 4 activités modèles |
 | coord@demo.fr | Consultation | les bilans de la 4e B (lecture seule, sans observations détaillées ni exports) |
-| autre adresse e-mail | Enseignant (compte créé) | la 4e B et la 3e B partagées en modification ; les 3 activités modèles |
+| autre adresse e-mail | Enseignant (compte créé) | la 4e B et la 3e B partagées en modification ; les 4 activités modèles |
 
-Évaluations de démonstration : **Demi-fond – évaluation finale** (4e B, en cours), **Natation – Nager long** (4e B, brouillon) et **Handball – fiche d’observation** (3e B, brouillon). Chaque navigateur a sa propre démonstration : rien n’est partagé entre appareils.
+Évaluations de démonstration : **Demi-fond – évaluation finale** (4e B, en cours), **Natation – Nager long** (4e B, brouillon), **Handball – fiche d’observation** (3e B, brouillon) et **Course d’orientation** (4e B, brouillon). Chaque navigateur a sa propre démonstration : rien n’est partagé entre appareils.
 
 En démonstration, un rappel « noms inventés » s’affiche à la création d’une classe, à l’ajout d’un élève et à l’import, et l’import demande de confirmer que le fichier ne contient que des élèves fictifs (`src/composants/AvertissementDemo.jsx`).
 
@@ -52,6 +52,9 @@ lib/                      logique métier, sans interface
   protectionDonnees.js    demande au navigateur de conserver les données de l'appareil
   finAnnee.js             échéance de suppression des données d'une année
   outils.js               calculs de l'espace Outils
+  orientation.js          calculs de la course d'orientation
+  cartonOrientation.js    fiche d'équipe : disposition, lecture des croix et des poinçons
+  cartonPdf.js            PDF des fiches et des affiches de balises
   exports.js              PDF (jsPDF) et Excel (SheetJS) générés dans le navigateur
   donneesFictives.js      jeu de démonstration (élèves aux noms inventés)
   tests/                  tests unitaires (Vitest)
@@ -181,7 +184,7 @@ Le rôle Consultation n’a pas accès à la sauvegarde. Le fichier contient des
 
 Pour les vraies classes (`lib/accesDonnees.js`, `lib/codeVerrou.js`, `src/pages/Verrou.jsx`) :
 
-- **Démarrage vide** : aucune donnée fictive, seulement les activités modèles Demi-fond, Natation et Handball. Les données sont stockées sous d’autres clés que la démonstration (`evaleps:etab:*`) : les deux ne se mélangent jamais. On passe de l’une à l’autre depuis Mon compte ou l’écran de verrouillage.
+- **Démarrage vide** : aucune donnée fictive, seulement les activités modèles Demi-fond, Natation, Handball et Course d’orientation. Les données sont stockées sous d’autres clés que la démonstration (`evaleps:etab:*`) : les deux ne se mélangent jamais. On passe de l’une à l’autre depuis Mon compte ou l’écran de verrouillage.
 - **Code de verrouillage** (6 caractères minimum, codes trop simples refusés) : seule une empreinte PBKDF2-SHA256 salée est gardée. Après 5 erreurs, attente de 30 s, puis 1 min, 2 min… (5 min au plus).
 - **Verrouillage** : après 10 minutes sans activité, à la fermeture de l’onglet (session en `sessionStorage`) ou avec le bouton 🔒 Verrouiller.
 - **Comptes** : le premier compte est enseignant et **responsable de l’appareil**. Un autre compte ne peut être ajouté qu’avec son code ; il peut redonner un code (Mon compte → Comptes de cet appareil). Code perdu par tous : « Code oublié ? » efface les données de l’établissement de l’appareil, puis on restaure la dernière sauvegarde.
@@ -255,6 +258,40 @@ Référentiel modèle **Natation – Nager long** (CA1, cycle 4) et évaluation 
 - **Respect des règles et sécurité (2 pts)** et **Assumer des rôles (2 pts)**, mêmes niveaux.
 
 Les navigateurs qui avaient déjà les données de démonstration reçoivent ce référentiel une seule fois, au prochain chargement.
+
+## Course d’orientation (cycle 4)
+
+Activité modèle **Course d’orientation** (CA2, `referentielOrientation`), ajoutée une seule fois aux données déjà enregistrées. Course au score individuelle, barème sur 20, modifiable : technique et lecture de carte (6), stratégie et gestion des ressources (6), efficience (5), sécurité et citoyenneté (3). La première version du barème est remplacée une seule fois (`mettreAJourOrientation`) ; si l’enseignant l’avait modifiée, elle est gardée et la nouvelle est ajoutée à côté. Les évaluations déjà créées gardent leur barème.
+
+- **Grilles** : quatre niveaux N1 à N4 avec descripteur, et des demi-points dans chaque niveau. Le niveau affiché dans le bilan est celui choisi par l’enseignant.
+- **Efficience** (`lib/efficience.js`) : ratio = balises validées ÷ temps en minutes ; points = min(5, ratio ÷ référence × 5), au demi ou au quart de point. Référence : meilleur ratio de la classe, par sexe, par groupe, ou ratio fixé. Aucune balise : 0 ; balises ou temps manquants : non observé.
+- **Retard** sur le temps limite : ratio × (1 − retard ÷ temps limite), ou note d’efficience plafonnée.
+- **Record** : chaque saisie recalcule toute la classe, sauf les notes verrouillées. Un record obtenu avec moins de la moitié des balises médianes est signalé ; un minimum de balises peut être exigé.
+- **Réglages de l’épreuve** (`Evaluation.epreuve`) : modifiables jusqu’à la clôture, sur la fiche de l’évaluation ou dans Observer.
+- **Bilan** : balises, temps, ratio, points par compétence, niveau global (celui de la note : 25, 50 et 75 % de la note maximale), répartition N1 à N4 dans Statistiques ; Excel, CSV (point-virgule, virgule décimale) et PDF de synthèse en paysage.
+- Les points des balises et la pénalité de l’outil servent au classement, pas à la note.
+- **Balises, équipes et fiches** (`src/composants/CourseEvaluation.jsx`, calculs dans `lib/courseEvaluation.js`) : dans l’évaluation, 16 balises au plus, équipes en solo ou en duo, affiches avec motif et une fiche A5 par équipe, deux par feuille A4. Trente-deux fiches d’office, chacune avec son QR code. Le prénom et l’initiale du nom (« Zoé B. », « Zoé BE. » en cas d’homonymes) sont écrits sur le papier, ou laissés vides pour photocopier le même jeu pour plusieurs classes ; jamais dans le QR code. Balises et équipes sont gardées dans l’évaluation (`epreuve.parcours`, `epreuve.equipes`), donc dans la sauvegarde ; une évaluation dupliquée garde les affiches, pas les équipes.
+- **Onglet Course** (Observer) : départ, retours, lecture des fiches par la caméra ou contrôle à la main. Chaque retour contrôlé écrit aussitôt les balises et le temps, pour les deux élèves d’un duo. Rien n’est écrit tant que les balises ne sont pas contrôlées, et une valeur corrigée ensuite à la main n’est pas écrasée. Le chrono est gardé sur l’appareil (`lireOutil`, clé `orientation:<évaluation>`), hors sauvegarde.
+- L’outil du menu Outils reste pour les courses par équipe, en étoile ou sans évaluation, avec son report.
+
+Outil `src/pages/outils/CourseOrientation.jsx` (calculs dans `lib/orientation.js`, testés), ouvert depuis l’évaluation, l’activité ou le menu Outils :
+
+- **Préparer** : plusieurs parcours enregistrés (60 balises au plus : numéro, code, points) ; formats course au score, parcours complet, étoile ; délai de retour ; équipes au hasard sans élève seul (sauf course individuelle), ou équipes numérotées sans noms. Les balises sont figées à la création de la course.
+- **Course** : départ groupé ou échelonné, temps par équipe, alerte de retard, retour, contrôle des balises, annulation. En étoile, l’outil propose à chaque équipe une balise pas encore trouvée, la moins occupée.
+- **Résultats** : classement aux points puis au temps (à la seconde, ex aequo possibles). Pénalité par minute de retard commencée, en course au score seulement. Report dans une évaluation en cours : chaque critère chiffré reçoit la mesure choisie (proposée d’après son libellé), pour chaque élève de l’équipe.
+
+L’état est gardé dans le `localStorage` (`lireOutil` / `garderOutil`, clés `evaleps:outils:v1` et `evaleps:etab:outils:v1`), par compte, sans aucun nom d’élève. Il n’est pas dans le fichier de sauvegarde. L’alerte sonore demande que l’outil soit ouvert à l’écran ; après un verrouillage, les temps restent exacts.
+
+**Fiches lues par la caméra** (`lib/cartonOrientation.js`, `CartonsOrientation.jsx`, `LecteurCarton.jsx`), facultatives, 16 balises au plus :
+
+- Principe : à la balise, l’équipe recopie sur sa fiche le motif de l’affiche (3 × 3 carrés) en y faisant des croix, puis poinçonne la case. Les croix remontent le résultat ; le poinçon prouve le passage. Un carré noirci est lu aussi.
+- Motifs (`SIGNES`, champ `balises[].signe`) : quatre carrés marqués, au moins quatre cases de différence entre deux motifs. Une croix oubliée, en trop ou déplacée ne donne donc jamais une autre balise : la case passe « à vérifier ». Créés à la première impression, puis gardés avec le parcours et la course.
+- Fiche A5 (deux par A4) : quatre carrés noirs, un QR code `EVCO4:empreinte des numéros:équipe:nombre` sans aucun nom, et seize places réparties sur le tour dans le sens des aiguilles d’une montre, à 29 ou 30 mm l’une de l’autre : case de 20 mm au bord, motif vers l’intérieur. Avec moins de balises, elles restent réparties. La ligne « Élève(s) » ne sert que sur le papier.
+- Lecture : le QR code situe la fiche et enregistre le retour (`retourParCarton`, `aLire` tant que les croix ne sont pas lues) ; les carrés redressent l’image ; chaque motif est recalé sur ses carrés imprimés (papier courbé), puis la part de chaque carré couverte par le trait est mesurée, avec un seuil adapté au crayon de la fiche. Deux lectures identiques valident, sinon majorité sur quatre images. Les doutes vont dans `aVerifier` et comptent comme non trouvés jusqu’à la décision de l’enseignant. Une fiche entièrement vide demande une confirmation.
+- Contrôle des poinçons par la caméra (facultatif) : les trous de chaque pince sont appris sur un carton modèle (équipe 0, `balises[].motif`), puis comparés quelles que soient l’orientation et la face. Un motif juste sans le bon poinçon passe « à vérifier » (`sansPoincon`). Demande un papier épais et un fond noir et mat.
+- Fiabilité mesurée seulement sur des photos simulées : à essayer avec de vraies fiches avant une évaluation.
+
+Une activité peut porter le champ `outil` (identifiant d’un outil de `Outils.jsx`) : le bouton de cet outil apparaît alors sur l’activité et sur ses évaluations.
 
 ## Droits d’auteur
 

@@ -6,10 +6,14 @@ import { peutEcrireClasse } from '../../../lib/droits.js';
 import { changerStatut, dupliquerEvaluation, actualiserCopie, supprimerEvaluation, TRANSITIONS } from '../../../lib/serviceReferentiel.js';
 import { fermerSeance } from '../../../lib/synchroDirect.js';
 import { recalculerEvaluation } from '../../../lib/serviceResultats.js';
+import { estEfficience } from '../../../lib/bareme.js';
 import { tauxCompletion } from '../../../lib/resultats.js';
 import { LIBELLES_STATUT, COULEUR_STATUT, dateCourte } from '../../outils/format.js';
 import Toast from '../../composants/Toast.jsx';
 import BaremeDetaille from '../../composants/BaremeDetaille.jsx';
+import { OUTILS } from '../outils/Outils.jsx';
+import { ReglagesEpreuve } from '../../composants/Efficience.jsx';
+import { BalisesEpreuve } from '../../composants/CourseEvaluation.jsx';
 import BaremeEvaluation from './BaremeEvaluation.jsx';
 import Icone, { avecIcone } from '../../composants/Icone.jsx';
 
@@ -25,6 +29,7 @@ export default function FicheEvaluation() {
   const { donnees: classes } = useListe('Classe', { archivee: false });
   const { donnees: eleves } = useListe('Eleve', { classeId: ev?.classeId || '-', actif: true });
   const { donnees: observations } = useListe('Observation', { evaluationId: id }, u.role !== 'consultation');
+  const { donnees: groupes } = useListe('Groupe', { classeId: ev?.classeId || '-' });
   const [cibleDuplication, setCible] = useState('');
   const [suppression, setSuppression] = useState(false);
   const [editionBareme, setEditionBareme] = useState(false);
@@ -33,6 +38,9 @@ export default function FicheEvaluation() {
   if (chargement) return null;
   if (!ev) return <div className="vide">Évaluation introuvable.</div>;
   const ecriture = classe && peutEcrireClasse(u, classe);
+  const outil = OUTILS.find((o) => o.id === ev.copieCriteres?.activite?.outil);
+  // Course au score : les balises, les fiches et la course sont dans l'évaluation (section ci-dessous et Observer).
+  const courseIntegree = (ev.copieCriteres?.competences || []).some(estEfficience);
   const brouillon = ev.statut === 'brouillon';
   const comp = tauxCompletion(eleves, observations);
   const maj = (champs) => executer(async () => { await modifier('Evaluation', ev.id, champs); if (!brouillon) await recalculerEvaluation(ev.id); afficher('Enregistré'); });
@@ -57,6 +65,7 @@ export default function FicheEvaluation() {
 
       <div className="grille">
         {ev.statut === 'en_cours' && ecriture && <Link className="btn vert geant" to={`/observations/${ev.id}`}><Icone nom="chrono" /> Observer</Link>}
+        {outil && !courseIntegree && ev.statut !== 'cloturee' && ecriture && <Link className="btn geant" to={`/outils/${outil.id}?evaluation=${ev.id}`} data-outil-evaluation><Icone nom={outil.ico} /> {outil.nom}</Link>}
         <Link className="btn geant" to={`/bilans/${ev.id}`}><Icone nom="bilans" /> Bilan</Link>
       </div>
       {u.role !== 'consultation' && (
@@ -73,6 +82,9 @@ export default function FicheEvaluation() {
           ))}
         </div>
       )}
+
+      <ReglagesEpreuve evaluation={ev} groupes={groupes} ecriture={ecriture && u.role !== 'consultation'} afficher={afficher} />
+      <BalisesEpreuve evaluation={ev} eleves={eleves} ecriture={ecriture && u.role !== 'consultation'} />
 
       <h2>Paramètres</h2>
       <fieldset className="carte" disabled={!ecriture} style={{ margin: 0 }}>
